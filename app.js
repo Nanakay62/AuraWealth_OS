@@ -35,7 +35,8 @@ const I = {
   download: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
   more: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>',
   currency: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9a3 3 0 0 0-2.8-2c-1.7 0-3 1.2-3 2.7 0 1.4 1.1 2.1 3 2.5s3 1.1 3 2.6c0 1.5-1.3 2.7-3 2.7a3 3 0 0 1-2.8-2"/><path d="M12 5v14"/></svg>',
-  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  edit: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>'
 };
 
 const CAT_META = {
@@ -420,8 +421,8 @@ function applyTheme(theme) {
   const thumb = document.getElementById('switchThumb');
   const track = document.getElementById('switchTrack');
   if (thumb && track) {
-    if (theme === 'light') { thumb.style.left = '23px'; track.style.background = 'var(--gold-g)'; }
-    else { thumb.style.left = '3px'; track.style.background = 'var(--glass-h)'; }
+    if (theme === 'light') { thumb.style.left = '23px'; track.style.background = 'var(--primary)'; }
+    else { thumb.style.left = '3px'; track.style.background = 'var(--border-control)'; }
   }
 }
 
@@ -649,7 +650,9 @@ function showAuthTab(tabName) {
   if (magicForm) magicForm.style.display = tabName === 'magic' ? 'block' : 'none';
 
   document.querySelectorAll('#authScreenTabs .auth-tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.authTab === tabName);
+    const isActive = btn.dataset.authTab === tabName;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
 }
 
@@ -945,9 +948,15 @@ function setNwMode(mode) {
   const modeTotal = document.getElementById('nwModeTotal');
   const modeLiquid = document.getElementById('nwModeLiquid');
   const nwCardLabel = document.getElementById('nwCardLabel');
-  if (modeTotal) modeTotal.classList.toggle('active', mode === 'total');
-  if (modeLiquid) modeLiquid.classList.toggle('active', mode === 'liquid');
-  if (nwCardLabel) nwCardLabel.textContent = mode === 'liquid' ? 'Spendable Liquid Cash' : 'Total Net Worth';
+  if (modeTotal) {
+    modeTotal.classList.toggle('active', mode === 'total');
+    modeTotal.setAttribute('aria-pressed', mode === 'total' ? 'true' : 'false');
+  }
+  if (modeLiquid) {
+    modeLiquid.classList.toggle('active', mode === 'liquid');
+    modeLiquid.setAttribute('aria-pressed', mode === 'liquid' ? 'true' : 'false');
+  }
+  if (nwCardLabel) nwCardLabel.textContent = mode === 'liquid' ? 'Spendable liquid cash' : 'Total net worth';
   renderDashboard();
 }
 
@@ -1188,11 +1197,13 @@ function editExpense(id) {
   if (item.category) {
     state.selectedCat = item.category;
     document.querySelectorAll('#catPills .cat-pill').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.cat === item.category);
+      const isMatch = btn.dataset.cat === item.category;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
   }
 
-  if (addBtn) addBtn.textContent = 'Update Expense';
+  if (addBtn) addBtn.textContent = 'Update expense';
   switchView('expenses');
   if (amountEl) amountEl.focus();
 }
@@ -1310,11 +1321,13 @@ function editIncome(id) {
   if (item.category) {
     state.selectedCat = item.category;
     document.querySelectorAll('#catPills .cat-pill').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.cat === item.category);
+      const isMatch = btn.dataset.cat === item.category;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
   }
 
-  if (addBtn) addBtn.textContent = 'Update Income Entry';
+  if (addBtn) addBtn.textContent = 'Update income entry';
   switchView('expenses');
   if (amountEl) amountEl.focus();
 }
@@ -1333,7 +1346,9 @@ function prefillPreset(amount, category, notes) {
 
   state.selectedCat = category;
   document.querySelectorAll('.cat-pill, .chip').forEach(pill => {
-    pill.classList.toggle('active', pill.getAttribute('data-cat') === category);
+    const isMatch = pill.getAttribute('data-cat') === category;
+    pill.classList.toggle('active', isMatch);
+    pill.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
   });
 
   toast(`Preset loaded: GH₵${amount} (${category})`, 'info');
@@ -1353,26 +1368,32 @@ function setTxnMode(mode) {
 
   if (segControl) segControl.setAttribute('data-mode', mode);
   if (formCard) formCard.setAttribute('data-mode', mode);
-  if (segExpBtn) segExpBtn.classList.toggle('active', mode === 'expense');
-  if (segIncBtn) segIncBtn.classList.toggle('active', mode === 'income');
+  if (segExpBtn) {
+    segExpBtn.classList.toggle('active', mode === 'expense');
+    segExpBtn.setAttribute('aria-pressed', mode === 'expense' ? 'true' : 'false');
+  }
+  if (segIncBtn) {
+    segIncBtn.classList.toggle('active', mode === 'income');
+    segIncBtn.setAttribute('aria-pressed', mode === 'income' ? 'true' : 'false');
+  }
 
   if (mode === 'income') {
-    if (amountLabel) amountLabel.textContent = 'Income Amount (GH₵)';
-    if (sourceLabel) sourceLabel.textContent = 'Destination Account';
+    if (amountLabel) amountLabel.textContent = 'Income amount (GH₵)';
+    if (sourceLabel) sourceLabel.textContent = 'Destination account';
     if (addBtn) {
-      addBtn.textContent = '+ Save Income Entry';
-      addBtn.style.background = '#2ec4b6';
-      addBtn.style.color = '#000000';
+      addBtn.innerHTML = `${I.plus}<span>Save income</span>`;
+      addBtn.style.background = '';
+      addBtn.style.color = '';
     }
 
     state.selectedCat = 'salary';
     if (catPills) {
       catPills.innerHTML = `
-        <button class="cat-pill active" data-cat="salary">Salary</button>
-        <button class="cat-pill" data-cat="freelance">Freelance</button>
-        <button class="cat-pill" data-cat="business">Business</button>
-        <button class="cat-pill" data-cat="refund">Refund</button>
-        <button class="cat-pill" data-cat="gift">Gift / Transfer In</button>
+        <button type="button" class="cat-pill active" aria-pressed="true" data-cat="salary">Salary</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="freelance">Freelance</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="business">Business</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="refund">Refund</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="gift">Gift / Transfer In</button>
       `;
     }
 
@@ -1384,23 +1405,23 @@ function setTxnMode(mode) {
       `;
     }
   } else {
-    if (amountLabel) amountLabel.textContent = 'Expense Amount (GH₵)';
-    if (sourceLabel) sourceLabel.textContent = 'Payment Source';
+    if (amountLabel) amountLabel.textContent = 'Expense amount (GH₵)';
+    if (sourceLabel) sourceLabel.textContent = 'Payment source';
     if (addBtn) {
-      addBtn.textContent = '+ Add Expense';
-      addBtn.style.background = 'var(--accent-yellow)';
-      addBtn.style.color = '#000000';
+      addBtn.innerHTML = `${I.plus}<span>Add expense</span>`;
+      addBtn.style.background = '';
+      addBtn.style.color = '';
     }
 
     state.selectedCat = 'food';
     if (catPills) {
       catPills.innerHTML = `
-        <button class="cat-pill active" data-cat="food">Food</button>
-        <button class="cat-pill" data-cat="transport">Transport</button>
-        <button class="cat-pill" data-cat="bills">Bills</button>
-        <button class="cat-pill" data-cat="shopping">Shopping</button>
-        <button class="cat-pill" data-cat="data_airtime">Data & Airtime</button>
-        <button class="cat-pill" data-cat="misc">Misc</button>
+        <button type="button" class="cat-pill active" aria-pressed="true" data-cat="food">Food</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="transport">Transport</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="bills">Bills</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="shopping">Shopping</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="data_airtime">Data &amp; Airtime</button>
+        <button type="button" class="cat-pill" aria-pressed="false" data-cat="misc">Misc</button>
       `;
     }
 
@@ -1409,7 +1430,7 @@ function setTxnMode(mode) {
         <button class="quick-preset-btn" type="button" data-amount="10" data-cat="transport" data-notes="Tro-tro / Bus">+ GH₵10 Transport</button>
         <button class="quick-preset-btn" type="button" data-amount="25" data-cat="food" data-notes="Lunch">+ GH₵25 Lunch</button>
         <button class="quick-preset-btn" type="button" data-amount="50" data-cat="shopping" data-notes="Groceries">+ GH₵50 Groceries</button>
-        <button class="quick-preset-btn" type="button" data-amount="15" data-cat="data_airtime" data-notes="Data / Airtime">+ GH₵15 Data & Airtime</button>
+        <button class="quick-preset-btn" type="button" data-amount="15" data-cat="data_airtime" data-notes="Data / Airtime">+ GH₵15 Data &amp; Airtime</button>
       `;
     }
   }
@@ -1748,22 +1769,24 @@ function renderDashboard() {
   if (activeSpendSpentEl) activeSpendSpentEl.textContent = `- ${fmt(paydayCycleExp)}`;
   if (activeSpendRemainingEl) {
     activeSpendRemainingEl.textContent = fmt(remainingToSpend);
-    activeSpendRemainingEl.style.color = remainingToSpend >= 0 ? '' : 'var(--rose)';
+    activeSpendRemainingEl.style.color = remainingToSpend >= 0 ? '' : 'var(--danger)';
   }
   if (activeSpendGaugeFillEl) {
     activeSpendGaugeFillEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-    activeSpendGaugeFillEl.style.background = pct < 75
-      ? 'linear-gradient(90deg, #34d399, #fbbf24)'
-      : 'linear-gradient(90deg, #fbbf24, #fb7185)';
+    activeSpendGaugeFillEl.style.background = pct >= 100
+      ? 'var(--danger)'
+      : pct >= 75
+        ? 'var(--focus)'
+        : 'var(--primary)';
   }
 
   const { cycleStart, cycleEnd, payday, daysRemaining } = getPaydayCycle();
 
   if (activeSpendBadgeEl) {
     if (limit > 0 && remainingToSpend < 0) {
-      activeSpendBadgeEl.textContent = 'Over Budget!';
+      activeSpendBadgeEl.textContent = 'Over budget';
     } else {
-      activeSpendBadgeEl.textContent = `${Math.max(0, 100 - pct).toFixed(0)}% Available`;
+      activeSpendBadgeEl.textContent = `${Math.max(0, 100 - pct).toFixed(0)}% available`;
     }
   }
 
@@ -1773,7 +1796,7 @@ function renderDashboard() {
     const sDay = cycleStart.getDate();
     const eMonth = cycleEnd.toLocaleDateString('en-US', { month: 'short' });
     const eDay = cycleEnd.getDate();
-    countdownEl.textContent = `🗓️ ${sMonth} ${sDay} – ${eMonth} ${eDay}`;
+    countdownEl.innerHTML = `${I.calendar}<span>${escapeHtml(`${sMonth} ${sDay} – ${eMonth} ${eDay}`)}</span>`;
     countdownEl.setAttribute('title', `Cycle resets automatically on the ${payday}${getOrdinalSuffix(payday)} (${daysRemaining} days left)`);
   }
 
@@ -1816,7 +1839,7 @@ function renderDashboard() {
 
   if (safeAllowanceEl) {
     safeAllowanceEl.textContent = formattedRemaining;
-    safeAllowanceEl.style.color = safeToSpendRemaining < 0 ? 'var(--rose)' : '';
+    safeAllowanceEl.style.color = safeToSpendRemaining < 0 ? 'var(--danger)' : '';
   }
   if (safeSpendLimitEl) safeSpendLimitEl.textContent = formattedDynamic;
   if (staticTargetEl) staticTargetEl.textContent = formattedStatic;
@@ -1828,21 +1851,21 @@ function renderDashboard() {
     baselineSubtextEl.textContent = `Target: ${fmt(staticTarget)}/day across 30 days to hit ${fmt(limit)} budget.`;
   }
 
-  let pacingText = 'ON TRACK';
-  let statusText = 'On Track';
+  let pacingText = 'On track';
+  let statusText = 'On track';
   let pacingClass = 'pacing-badge on-track';
-  let statusColor = 'var(--emerald)';
+  let statusColor = 'var(--primary-text)';
 
   if (limit > 0 && paydayCycleExp >= limit) {
-    pacingText = 'EXHAUSTED';
-    statusText = 'Payday Budget Exhausted';
+    pacingText = 'Exhausted';
+    statusText = 'Payday budget exhausted';
     pacingClass = 'pacing-badge exhausted';
-    statusColor = 'var(--rose)';
+    statusColor = 'var(--danger)';
   } else if (todayStartingAllowance < staticTarget) {
-    pacingText = 'BEHIND PACE';
-    statusText = 'Behind Pace';
+    pacingText = 'Behind pace';
+    statusText = 'Behind pace';
     pacingClass = 'pacing-badge behind-pace';
-    statusColor = '#fbbf24';
+    statusColor = 'var(--text-muted)';
   }
 
   if (pacingBadgeEl) {
@@ -1867,17 +1890,17 @@ function renderDashboard() {
   if (cycleExpVal) cycleExpVal.textContent = fmt(paydayCycleExp);
   if (netCashFlowVal) {
     netCashFlowVal.textContent = fmt(netCashFlow);
-    netCashFlowVal.style.color = netCashFlow >= 0 ? '' : 'var(--rose)';
+    netCashFlowVal.style.color = netCashFlow >= 0 ? '' : 'var(--danger)';
   }
   if (savingsRatePct) savingsRatePct.textContent = `${savingsRate.toFixed(1)}%`;
-  if (savingsRateBadge) savingsRateBadge.textContent = `Savings Rate: ${savingsRate.toFixed(0)}%`;
+  if (savingsRateBadge) savingsRateBadge.textContent = `Savings rate: ${savingsRate.toFixed(0)}%`;
 
   const fill = document.getElementById('spendProgress');
   if (fill) {
     fill.style.width = `${Math.min(100, pct)}%`;
-    if (pct < 60) fill.style.background = 'linear-gradient(90deg,#34d399,#10b981)';
-    else if (pct < 90) fill.style.background = 'linear-gradient(90deg,#fbbf24,#f59e0b)';
-    else fill.style.background = 'linear-gradient(90deg,#fb7185,#ef4444)';
+    if (pct < 60) fill.style.background = 'var(--primary)';
+    else if (pct < 90) fill.style.background = 'var(--focus)';
+    else fill.style.background = 'var(--danger)';
   }
 
   // 7-day Sparkline Bars
@@ -1900,7 +1923,7 @@ function renderDashboard() {
       const spentStr = `${fmt(total)} spent`;
       const dayStatus = total === 0 ? 'No Spend' : (staticTarget > 0 && total > staticTarget ? 'Above Baseline' : 'On Track');
       const payload = `${dateStr} - ${spentStr} (${dayStatus})`;
-      chartHtml.push(`<div class="chart-bar day-bar-item" data-date="${escapeHtml(dateStr)}" data-spent="${escapeHtml(spentStr)}" data-payload="${escapeHtml(payload)}"><div class="bar-fill" style="height:${Math.max(6, h)}%;${isToday ? 'background:linear-gradient(180deg,var(--gold),rgba(251,191,36,0.4));' : ''}"></div><div class="bar-label">${escapeHtml(d.toLocaleDateString('en', { weekday: 'narrow' }))}</div></div>`);
+      chartHtml.push(`<div class="chart-bar day-bar-item" data-date="${escapeHtml(dateStr)}" data-spent="${escapeHtml(spentStr)}" data-payload="${escapeHtml(payload)}"><div class="bar-fill${isToday ? ' is-today' : ''}" style="height:${Math.max(6, h)}%;"></div><div class="bar-label">${escapeHtml(d.toLocaleDateString('en', { weekday: 'narrow' }))}</div></div>`);
     }
     miniChart.innerHTML = chartHtml.join('');
     setupDayBarTooltips(miniChart);
@@ -1959,6 +1982,8 @@ function setupDayBarTooltips(container) {
 
   function hideTooltip() {
     tooltip.classList.remove('visible');
+    tooltip.style.left = '0px';
+    tooltip.style.top = '0px';
     activeBar = null;
   }
 
@@ -1994,10 +2019,10 @@ function setupDayBarTooltips(container) {
 
 function renderDonut(total) {
   const segments = [
-    { label: 'Cash', value: getSpendableLiquidCash(), color: '#fbbf24' },
-    { label: 'T-Bills', value: getTBillTotal(), color: '#34d399' },
-    { label: 'GCB Wealth', value: getGCBTotal(), color: '#818cf8' },
-    { label: 'Stocks', value: getStockTotal(), color: '#f472b6' }
+    { label: 'Cash', value: getSpendableLiquidCash(), color: 'var(--primary)' },
+    { label: 'T-Bills', value: getTBillTotal(), color: 'var(--focus)' },
+    { label: 'GCB Wealth', value: getGCBTotal(), color: 'var(--text-nav)' },
+    { label: 'Stocks', value: getStockTotal(), color: 'var(--border-input)' }
   ].filter(s => s.value > 0);
 
   const donut = document.getElementById('allocDonut');
@@ -2006,9 +2031,9 @@ function renderDonut(total) {
   if (!donut || !center || !legend) return;
 
   if (segments.length === 0) {
-    donut.style.background = 'var(--glass)';
+    donut.style.background = 'var(--border)';
     center.innerHTML = '<div><div class="dc-label">Total</div><div class="dc-value">GH₵0.00</div></div>';
-    legend.innerHTML = '<div style="color:var(--text-m);font-size:13px;text-align:center;padding:12px;">No entries recorded yet.</div>';
+    legend.innerHTML = '<div class="empty-state-inline">No allocation recorded yet.</div>';
     return;
   }
 
@@ -2027,7 +2052,7 @@ function renderDonut(total) {
 
   legend.innerHTML = segments.map(seg => `
     <div class="legend-item">
-      <div class="legend-dot" style="background:${seg.color};box-shadow:0 0 8px ${seg.color}80;"></div>
+      <div class="legend-dot" style="background:${seg.color};"></div>
       <div class="legend-label">${escapeHtml(seg.label)}</div>
       <div class="legend-value">${escapeHtml(fmtCompact(seg.value))}</div>
     </div>
@@ -2039,13 +2064,13 @@ function renderRecent() {
   const container = document.getElementById('recentList');
   if (!container) return;
   if (recent.length === 0) {
-    container.innerHTML = '<div class="card" style="text-align:center;padding:24px;color:var(--text-m);font-size:13px;background:var(--glass);">No entries recorded yet.</div>';
+    container.innerHTML = '<div class="empty-state-inline">No entries recorded yet.</div>';
     return;
   }
   container.innerHTML = recent.map(e => {
     const m = CAT_META[e.category] || CAT_META.misc;
     return `<div class="recent-item">
-      <div class="recent-icon" style="background:${m.bg};color:${m.color}">${I[m.icon]}</div>
+      <div class="recent-icon">${I[m.icon]}</div>
       <div class="recent-info"><div class="recent-cat">${escapeHtml(m.label)}</div><div class="recent-notes">${escapeHtml(e.notes) || '-'}</div></div>
       <div class="recent-amt">${escapeHtml(fmt(e.amount))}</div>
     </div>`;
@@ -2066,7 +2091,7 @@ function renderReminders() {
       if (daysLeft >= 0 && daysLeft <= 14) {
         reminders.push({
           type: 'warning',
-          title: `Badge: ${inv.name} matures in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}!`,
+          title: `${inv.name} matures in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`,
           detail: `Maturity date: ${fmtDate(inv.maturity_date)} · Expected total: ${fmt(getInvestmentValue(inv))}`
         });
       }
@@ -2078,7 +2103,7 @@ function renderReminders() {
   if (limit > 0 && cycleExp >= limit * 0.85) {
     reminders.push({
       type: 'alert',
-      title: 'Badge: Payday budget limit reached!',
+      title: 'Payday budget threshold reached',
       detail: `You have spent ${((cycleExp / limit) * 100).toFixed(0)}% of your payday budget (${fmt(cycleExp)} / ${fmt(limit)}).`
     });
   }
@@ -2088,23 +2113,23 @@ function renderReminders() {
     if (alertType) {
       reminders.push({
         type: 'info',
-        title: `Badge: Stock ${inv.name} ${alertType.toUpperCase()} Target Triggered!`,
-        detail: `Cached price ${fmt(inv.current_price)} vs target ${fmt(inv.target_price)}.`
+        title: `Stock ${inv.name} ${alertType} target reached`,
+        detail: `Current price ${fmt(inv.current_price)} vs target ${fmt(inv.target_price)}.`
       });
     }
   });
 
   if (reminders.length === 0) {
-    container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-d);font-size:13px;">No active target triggers or maturity badges</div>';
+    container.innerHTML = '<div class="empty-state-inline">No active target alerts or maturity reminders.</div>';
     return;
   }
 
   container.innerHTML = reminders.map(r => `
     <div class="reminder-item">
-      <div style="color:${r.type === 'alert' ? 'var(--rose)' : r.type === 'warning' ? 'var(--gold-d)' : 'var(--indigo)'}">${I.bell}</div>
-      <div style="flex:1;">
-        <div style="font-size:13px;font-weight:600;">${escapeHtml(r.title)}</div>
-        <div style="font-size:11px;color:var(--text-d);margin-top:2px;">${escapeHtml(r.detail)}</div>
+      <div class="reminder-icon reminder-icon-${escapeHtml(r.type)}">${I.bell}</div>
+      <div class="reminder-copy">
+        <div class="reminder-title">${escapeHtml(r.title)}</div>
+        <div class="reminder-detail">${escapeHtml(r.detail)}</div>
       </div>
     </div>
   `).join('');
@@ -2133,7 +2158,7 @@ function renderExpenses() {
   if (state.expenses.length === 0) {
     container.innerHTML = `<div class="empty-state">
       <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-      <div class="empty-text">No transactions logged yet. Tap a preset above to log your first expense!</div>
+      <div class="empty-text">No transactions logged yet. Tap a preset above to log your first expense.</div>
     </div>`;
     return;
   }
@@ -2160,15 +2185,15 @@ function renderExpenses() {
         const m = CAT_META[e.category] || CAT_META.misc;
         const safeId = escapeHtml(e.id);
         return `<div class="exp-item">
-          <div class="exp-icon" style="background:${m.bg};color:${m.color}">${I[m.icon]}</div>
+          <div class="exp-icon">${I[m.icon]}</div>
           <div class="exp-info">
             <div class="exp-cat">${escapeHtml(m.label)}</div>
             <div class="exp-notes">${escapeHtml(e.notes) || '-'}</div>
             <div class="exp-time">${escapeHtml(fmtTime(e.created_at))} · ${escapeHtml(getVaultName(e.source || 'mtn_momo_cash'))}</div>
           </div>
           <div class="exp-amt">${escapeHtml(fmt(e.amount))}</div>
-          <button class="edit-btn" type="button" data-action="edit-expense" data-id="${safeId}" title="Edit Expense">✏️</button>
-          <button class="del-btn" type="button" data-action="delete-expense" data-id="${safeId}" title="Delete Expense">${I.trash}</button>
+          <button class="edit-btn" type="button" data-action="edit-expense" data-id="${safeId}" title="Edit expense" aria-label="Edit expense">${I.edit}</button>
+          <button class="del-btn" type="button" data-action="delete-expense" data-id="${safeId}" title="Delete expense" aria-label="Delete expense">${I.trash}</button>
         </div>`;
       }).join('')}
     </div>`;
@@ -2204,20 +2229,20 @@ function renderIncomes() {
     const label = isToday ? 'Today' : isYesterday ? 'Yesterday' : fmtDate(dateKey);
 
     return `<div class="exp-date-group">
-      <div class="exp-date-label"><span>${escapeHtml(label)}</span><span style="color:var(--emerald);">${escapeHtml(fmt(total))}</span></div>
+      <div class="exp-date-label"><span>${escapeHtml(label)}</span><span class="amt-positive">${escapeHtml(fmt(total))}</span></div>
       ${items.map(inc => {
-        const meta = INC_META[inc.category] || { label: inc.category || 'Income', color: 'var(--emerald)' };
+        const meta = INC_META[inc.category] || { label: inc.category || 'Income' };
         const safeId = escapeHtml(inc.id);
-        return `<div class="exp-item" style="background:radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.08) 0%, transparent 55%), var(--glass);">
-          <div class="exp-icon" style="background:rgba(52,211,153,0.15);color:var(--emerald);">${I.income}</div>
+        return `<div class="exp-item exp-item-income">
+          <div class="exp-icon exp-icon-income">${I.income}</div>
           <div class="exp-info">
-            <div class="exp-cat" style="color:var(--emerald);">${escapeHtml(meta.label)}</div>
+            <div class="exp-cat">${escapeHtml(meta.label)}</div>
             <div class="exp-notes">${escapeHtml(inc.notes) || '-'}</div>
             <div class="exp-time">${escapeHtml(fmtTime(inc.created_at))} · ${escapeHtml(getVaultName(inc.dest || 'bank_cash'))}</div>
           </div>
-          <div class="exp-amt" style="color:var(--emerald);">+ ${escapeHtml(fmt(inc.amount))}</div>
-          <button class="edit-btn" type="button" data-action="edit-income" data-id="${safeId}" title="Edit Income">✏️</button>
-          <button class="del-btn" type="button" data-action="delete-income" data-id="${safeId}" title="Delete Income">${I.trash}</button>
+          <div class="exp-amt amt-positive">+ ${escapeHtml(fmt(inc.amount))}</div>
+          <button class="edit-btn" type="button" data-action="edit-income" data-id="${safeId}" title="Edit income" aria-label="Edit income">${I.edit}</button>
+          <button class="del-btn" type="button" data-action="delete-income" data-id="${safeId}" title="Delete income" aria-label="Delete income">${I.trash}</button>
         </div>`;
       }).join('')}
     </div>`;
@@ -2239,13 +2264,13 @@ function renderTransfers() {
     const safeId = escapeHtml(t.id);
     return `
     <div class="exp-item">
-      <div class="exp-icon" style="background:rgba(251,191,36,0.15); color:var(--gold);">${I.transfer || I.misc}</div>
+      <div class="exp-icon">${I.transfer || I.misc}</div>
       <div class="exp-info">
-        <div class="exp-cat">${escapeHtml(getVaultName(t.from_account))} ➔ ${escapeHtml(getVaultName(t.to_account))}</div>
-        <div class="exp-notes">${escapeHtml(t.notes) || 'Internal Transfer'} • ${escapeHtml(fmtDate(t.created_at))}</div>
+        <div class="exp-cat">${escapeHtml(getVaultName(t.from_account))} → ${escapeHtml(getVaultName(t.to_account))}</div>
+        <div class="exp-notes">${escapeHtml(t.notes) || 'Internal transfer'} · ${escapeHtml(fmtDate(t.created_at))}</div>
       </div>
-      <div class="exp-amount" style="color:var(--gold); font-weight:700;">${escapeHtml(fmt(t.amount))}</div>
-      <button class="icon-btn danger" type="button" data-action="delete-transfer" data-id="${safeId}" title="Delete Transfer">${I.trash}</button>
+      <div class="exp-amount">${escapeHtml(fmt(t.amount))}</div>
+      <button class="del-btn" type="button" data-action="delete-transfer" data-id="${safeId}" title="Delete transfer" aria-label="Delete transfer">${I.trash}</button>
     </div>
   `;
   }).join('');
@@ -2283,7 +2308,7 @@ function renderFixed() {
   if (!container) return;
 
   if (items.length === 0) {
-    container.innerHTML = '<div class="card empty-state" style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-m);background:var(--glass);">No entries recorded yet.</div>';
+    container.innerHTML = '<div class="empty-state span-full"><div class="empty-text">No fixed income investments recorded yet.</div></div>';
     return;
   }
 
@@ -2291,7 +2316,6 @@ function renderFixed() {
     const isT = inv.type === 'tbill';
     const cardClass = isT ? 'card-tbill tbill' : 'card-gcb gcb';
     const badgeClass = isT ? 'tbill' : 'gcb';
-    const color = isT ? 'var(--emerald)' : 'var(--indigo)';
     const progress = getInvestmentProgress(inv);
     const value = getInvestmentValue(inv);
     const principal = money(inv.principal_or_shares);
@@ -2309,25 +2333,25 @@ function renderFixed() {
       <div class="inv-header">
         <div>
           <div class="inv-name">${escapeHtml(inv.name)}</div>
-          <div class="inv-badge ${badgeClass}">${isT ? 'Treasury Bill' : 'GCB Master Wealth'}</div>
+          <div class="inv-badge ${badgeClass}">${isT ? 'Treasury bill' : 'GCB Master Wealth'}</div>
         </div>
-        <button class="del-btn" type="button" style="opacity:0.6;" data-action="delete-investment" data-id="${safeId}" title="Delete Investment">${I.trash}</button>
+        <button class="del-btn" type="button" data-action="delete-investment" data-id="${safeId}" title="Delete investment" aria-label="Delete investment">${I.trash}</button>
       </div>
       <div class="inv-metrics">
         <div class="metric"><div class="metric-label">Principal</div><div class="metric-value">${escapeHtml(fmt(principal))}</div></div>
         <div class="metric"><div class="metric-label">Rate</div><div class="metric-value">${rate.toFixed(2)}%</div></div>
-        <div class="metric"><div class="metric-label">Current Value</div><div class="metric-value" style="color:${color};">${escapeHtml(fmt(value))}</div></div>
-        <div class="metric"><div class="metric-label">Interest Earned</div><div class="metric-value" style="color:var(--emerald);">${escapeHtml(fmt(interest))}</div></div>
+        <div class="metric"><div class="metric-label">Current value</div><div class="metric-value metric-value-primary">${escapeHtml(fmt(value))}</div></div>
+        <div class="metric"><div class="metric-label">Interest earned</div><div class="metric-value metric-value-positive">${escapeHtml(fmt(interest))}</div></div>
       </div>
-      <div class="metric-label" style="margin-bottom:4px;">Maturity Progress</div>
-      <div class="mat-bar"><div class="mat-fill" style="width:${progress}%;background:${color};"></div></div>
+      <div class="metric-label">Maturity progress</div>
+      <div class="mat-bar"><div class="mat-fill" style="width:${progress}%;"></div></div>
       <div class="mat-meta">
         <span>${progress.toFixed(0)}% complete</span>
         <span>${daysLeft > 0 ? `${daysLeft} days left` : 'Matured'}</span>
       </div>
-      <div style="margin-top:12px;padding:11px 14px;border-radius:11px;background:var(--target-info-bg);font-size:12px;color:var(--text-m);display:flex;justify-content:space-between;align-items:center;">
-        <span style="display:flex;align-items:center;gap:6px;">${I.calendar}<span>Matures ${escapeHtml(fmtDate(inv.maturity_date))}</span></span>
-        <span style="color:var(--emerald);font-weight:600;">Est. total: ${escapeHtml(fmt(principal + totalInterestAtMaturity))}</span>
+      <div class="inv-maturity-footer">
+        <span class="inv-maturity-date">${I.calendar}<span>Matures ${escapeHtml(fmtDate(inv.maturity_date))}</span></span>
+        <span class="inv-maturity-total">Est. total: ${escapeHtml(fmt(principal + totalInterestAtMaturity))}</span>
       </div>
     </div>`;
   }).join('');
@@ -2339,7 +2363,7 @@ function renderStocks() {
   if (!container) return;
 
   if (items.length === 0) {
-    container.innerHTML = '<div class="card empty-state" style="grid-column:1/-1;text-align:center;padding:32px;color:var(--text-m);background:var(--glass);">No entries recorded yet.</div>';
+    container.innerHTML = '<div class="empty-state span-full"><div class="empty-text">No stock holdings recorded yet.</div></div>';
     return;
   }
 
@@ -2357,18 +2381,18 @@ function renderStocks() {
       <div class="inv-header">
         <div>
           <div class="inv-name">${escapeHtml(inv.name)}</div>
-          <div class="inv-badge stock">${isCustom ? 'Custom Stock' : 'Stock'}</div>
+          <div class="inv-badge stock">${isCustom ? 'Custom stock' : 'Stock'}</div>
         </div>
-        <button class="del-btn" type="button" style="opacity:0.6;" data-action="delete-investment" data-id="${safeId}" title="Delete Stock">${I.trash}</button>
+        <button class="del-btn" type="button" data-action="delete-investment" data-id="${safeId}" title="Delete stock" aria-label="Delete stock">${I.trash}</button>
       </div>
       <div class="inv-metrics">
         <div class="metric"><div class="metric-label">Shares</div><div class="metric-value">${escapeHtml(shares.toLocaleString())}</div></div>
-        <div class="metric"><div class="metric-label">Avg Buy</div><div class="metric-value">GH₵${buyPrice.toFixed(2)}</div></div>
+        <div class="metric"><div class="metric-label">Avg buy</div><div class="metric-value">GH₵${buyPrice.toFixed(2)}</div></div>
         <div class="metric">
           <div class="metric-label">Current</div>
-          <div class="metric-value" style="display:flex;align-items:center;gap:4px;">
-            GH₵${currentPrice.toFixed(2)}
-            <button class="edit-price-btn" type="button" data-action="edit-stock-price" data-id="${safeId}" title="Edit Market Price">✏️</button>
+          <div class="metric-value metric-value-inline">
+            <span>GH₵${currentPrice.toFixed(2)}</span>
+            <button class="edit-price-btn" type="button" data-action="edit-stock-price" data-id="${safeId}" title="Edit market price" aria-label="Edit market price">${I.edit}</button>
           </div>
         </div>
         <div class="metric"><div class="metric-label">Value</div><div class="metric-value">${escapeHtml(fmt(current))}</div></div>
@@ -2379,22 +2403,22 @@ function renderStocks() {
       </div>
       ${inv.target_price ? `
         <div class="target-info">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="color:var(--text-m);display:flex;align-items:center;gap:6px;">${I.target}<span>Target ${inv.target_type === 'buy' ? 'Buy' : 'Sell'} Price</span></span>
-            <span style="font-weight:700;color:var(--gold-d);">GH₵${money(inv.target_price).toFixed(2)}</span>
+          <div class="target-info-row">
+            <span class="target-info-label">${I.target}<span>Target ${inv.target_type === 'buy' ? 'buy' : 'sell'} price</span></span>
+            <span class="target-info-price">GH₵${money(inv.target_price).toFixed(2)}</span>
           </div>
-          <div style="font-size:11px;color:var(--text-d);">
+          <div class="target-info-note">
             ${inv.target_type === 'buy' ? `Alert when price drops to or below GH₵${money(inv.target_price).toFixed(2)}` : `Alert when price rises to or above GH₵${money(inv.target_price).toFixed(2)}`}
           </div>
         </div>
       ` : ''}
       ${alertState ? `
         <div class="target-alert">
-          ${I.bell}<span>${alertState === 'buy' ? 'Buy target reached!' : 'Sell target reached!'}</span>
+          ${I.bell}<span>${alertState === 'buy' ? 'Buy target reached' : 'Sell target reached'}</span>
         </div>
       ` : ''}
-      <div style="margin-top:12px;display:flex;gap:8px;">
-        <button class="btn btn-ghost" type="button" style="flex:1;font-size:13px;padding:9px 12px;" data-action="edit-stock-price" data-id="${safeId}">Update Price</button>
+      <div class="inv-actions">
+        <button class="btn btn-secondary btn-full" type="button" data-action="edit-stock-price" data-id="${safeId}">Update price</button>
       </div>
     </div>`;
   }).join('');
@@ -2411,16 +2435,16 @@ function updatePricePrompt(id) {
 
   modalEl.innerHTML = `
     <div class="modal-header">
-      <div class="modal-title">Update ${escapeHtml(inv.name)} Price</div>
-      <button class="modal-close" type="button" id="modalClose2">${I.x}</button>
+      <div class="modal-title">Update ${escapeHtml(inv.name)} price</div>
+      <button class="modal-close" type="button" id="modalClose2" aria-label="Close modal">${I.x}</button>
     </div>
-    <div class="form-group" style="margin-bottom:16px;">
-      <label class="form-label">Current Price (GH₵)</label>
+    <div class="form-group">
+      <label class="form-label" for="newPriceInput">Current price (GH₵)</label>
       <input type="number" class="form-input" id="newPriceInput" value="${money(inv.current_price || inv.rate_or_buyprice)}" step="0.01" min="0" autofocus>
     </div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn btn-ghost" type="button" style="flex:1;" id="cancelPriceBtn">Cancel</button>
-      <button class="btn btn-primary" type="button" style="flex:1;" id="confirmPriceBtn">Update</button>
+    <div class="modal-row-actions">
+      <button class="btn btn-secondary" type="button" id="cancelPriceBtn">Cancel</button>
+      <button class="btn btn-primary" type="button" id="confirmPriceBtn">Update</button>
     </div>
   `;
   modal.classList.add('active');
@@ -2451,10 +2475,10 @@ function restoreModal() {
   if (!modalEl) return;
   modalEl.innerHTML = `
     <div class="modal-header">
-      <div class="modal-title">Add Investment</div>
-      <button class="modal-close" type="button" id="modalClose">${I.x}</button>
+      <div class="modal-title" id="modalTitle">Add investment</div>
+      <button class="modal-close" type="button" id="modalClose" aria-label="Close modal">${I.x}</button>
     </div>
-    <div class="type-selector" id="typeSelector">
+    <div class="type-selector" id="typeSelector" role="group" aria-label="Investment type">
       <button class="type-opt ${state.selectedType === 'tbill' ? 'active' : ''}" type="button" data-type="tbill">T-Bill</button>
       <button class="type-opt ${state.selectedType === 'gcb_master_wealth' ? 'active' : ''}" type="button" data-type="gcb_master_wealth">GCB Wealth</button>
       <button class="type-opt ${state.selectedType === 'stock' ? 'active' : ''}" type="button" data-type="stock">Stock</button>
@@ -2611,7 +2635,9 @@ function switchTab(tabId) {
     return;
   }
   document.querySelectorAll('.tab[data-tab]').forEach(t => {
-    t.classList.toggle('active', t.dataset.tab === tabId);
+    const isActive = t.dataset.tab === tabId;
+    t.classList.toggle('active', isActive);
+    t.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
   document.querySelectorAll('.tab-content').forEach(c => {
     c.classList.toggle('active', c.id === `tab-${tabId}`);
@@ -2713,7 +2739,7 @@ function renderInvForm() {
     `;
   }
 
-  container.innerHTML = fields + '<button class="btn btn-primary" type="button" id="saveInvBtn" style="width:100%;">Save Investment</button>';
+  container.innerHTML = fields + '<button class="btn btn-primary btn-full" type="button" id="saveInvBtn">Save investment</button>';
   const saveBtn = document.getElementById('saveInvBtn');
   if (saveBtn) saveBtn.addEventListener('click', saveInvestment);
 }
@@ -3501,27 +3527,26 @@ function renderDebts() {
 
   const renderDebtItem = (d, isLent) => {
     const remaining = Math.max(0, money(d.amount) - money(d.amount_repaid || 0));
-    const statusColor = d.status === 'settled' ? 'var(--emerald)' : d.status === 'partial' ? 'var(--gold-d)' : 'var(--rose)';
+    const statusClass = d.status === 'settled' ? 'is-settled' : d.status === 'partial' ? 'is-partial' : 'is-pending';
+    const statusLabel = d.status ? `${d.status.charAt(0).toUpperCase()}${d.status.slice(1)}` : 'Pending';
     const safeId = escapeHtml(d.id);
     return `
-      <div class="exp-item" style="display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid var(--border-subtle);">
-        <div style="display:flex; gap:10px; align-items:center;">
-          <div class="exp-icon" style="background:${isLent ? 'rgba(52,211,153,0.15)' : 'rgba(251,113,133,0.15)'}; color:${isLent ? 'var(--emerald)' : 'var(--rose)'}; border-radius:10px; padding:8px;">${I.accounts}</div>
-          <div>
-            <div style="font-weight:700; font-size:14px; display:flex; gap:8px; align-items:center;">
-              <span>${escapeHtml(d.counterparty)}</span>
-              <span style="font-size:10px; padding:2px 8px; border-radius:6px; background:${statusColor}25; color:${statusColor}; font-weight:800; text-transform:uppercase;">${escapeHtml(d.status)}</span>
-            </div>
-            <div style="font-size:11px; color:var(--text-m); margin-top:2px;">${escapeHtml(d.notes) || 'No notes'} • Due: ${d.due_date ? escapeHtml(fmtDate(d.due_date)) : 'N/A'}</div>
-            <div style="font-size:11px; color:var(--text-d);">Paid: ${escapeHtml(fmt(d.amount_repaid || 0))} / Total: ${escapeHtml(fmt(d.amount))}</div>
+      <div class="exp-item debt-item">
+        <div class="exp-icon">${I.debts}</div>
+        <div class="exp-info">
+          <div class="debt-title-row">
+            <span class="debt-name">${escapeHtml(d.counterparty)}</span>
+            <span class="status-badge ${statusClass}">${escapeHtml(statusLabel)}</span>
           </div>
+          <div class="exp-notes">${escapeHtml(d.notes) || 'No notes'} · Due: ${d.due_date ? escapeHtml(fmtDate(d.due_date)) : 'N/A'}</div>
+          <div class="exp-time">Paid: ${escapeHtml(fmt(d.amount_repaid || 0))} / Total: ${escapeHtml(fmt(d.amount))}</div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-size:15px; font-weight:700; color:${isLent ? 'var(--emerald)' : 'var(--rose)'}">${escapeHtml(fmt(remaining))}</div>
-          <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:4px;">
-            ${d.status !== 'settled' ? `<button class="btn btn-ghost" type="button" style="font-size:10px; padding:3px 8px;" data-action="repay-debt" data-id="${safeId}">Repay</button>` : ''}
-            <button class="btn btn-ghost edit-btn" type="button" style="font-size:10px; padding:3px 8px;" data-action="edit-debt" data-id="${safeId}" title="Edit Debt">✏️ Edit</button>
-            <button class="btn btn-ghost" type="button" style="font-size:10px; padding:3px 8px; color:var(--rose);" data-action="delete-debt" data-id="${safeId}">Delete</button>
+        <div class="debt-right">
+          <div class="exp-amount ${isLent ? 'amt-positive' : 'amt-danger'}">${escapeHtml(fmt(remaining))}</div>
+          <div class="debt-actions">
+            ${d.status !== 'settled' ? `<button class="btn btn-text btn-sm" type="button" data-action="repay-debt" data-id="${safeId}">Repay</button>` : ''}
+            <button class="btn btn-text btn-sm" type="button" data-action="edit-debt" data-id="${safeId}" title="Edit debt">Edit</button>
+            <button class="btn btn-text btn-sm btn-text-danger" type="button" data-action="delete-debt" data-id="${safeId}">Delete</button>
           </div>
         </div>
       </div>
@@ -3530,12 +3555,12 @@ function renderDebts() {
 
   if (recList) {
     recList.innerHTML = lentItems.length === 0
-      ? '<div style="padding:20px; text-align:center; color:var(--text-d); font-size:13px;">No active receivables</div>'
+      ? '<div class="empty-state-inline">No active receivables</div>'
       : lentItems.map(d => renderDebtItem(d, true)).join('');
   }
   if (payList) {
     payList.innerHTML = borrowedItems.length === 0
-      ? '<div style="padding:20px; text-align:center; color:var(--text-d); font-size:13px;">No active payables</div>'
+      ? '<div class="empty-state-inline">No active payables</div>'
       : borrowedItems.map(d => renderDebtItem(d, false)).join('');
   }
 }
@@ -3594,9 +3619,18 @@ function switchHistoryTab(tab) {
   const expView = document.getElementById('historyExpView');
   const incView = document.getElementById('historyIncView');
   const trfView = document.getElementById('historyTrfView');
-  if (tabExp) tabExp.classList.toggle('active', tab === 'expenses');
-  if (tabInc) tabInc.classList.toggle('active', tab === 'income');
-  if (tabTrf) tabTrf.classList.toggle('active', tab === 'transfers');
+  if (tabExp) {
+    tabExp.classList.toggle('active', tab === 'expenses');
+    tabExp.setAttribute('aria-selected', tab === 'expenses' ? 'true' : 'false');
+  }
+  if (tabInc) {
+    tabInc.classList.toggle('active', tab === 'income');
+    tabInc.setAttribute('aria-selected', tab === 'income' ? 'true' : 'false');
+  }
+  if (tabTrf) {
+    tabTrf.classList.toggle('active', tab === 'transfers');
+    tabTrf.setAttribute('aria-selected', tab === 'transfers' ? 'true' : 'false');
+  }
   if (expView) expView.style.display = tab === 'expenses' ? 'block' : 'none';
   if (incView) incView.style.display = tab === 'income' ? 'block' : 'none';
   if (trfView) trfView.style.display = tab === 'transfers' ? 'block' : 'none';
@@ -3765,9 +3799,9 @@ function renderReports(year = new Date().getFullYear()) {
       const pct = data.yearTotal > 0 ? ((amt / data.yearTotal) * 100).toFixed(0) : 0;
       return `
         <div class="month-card">
-          <div class="month-name" style="color:${meta.color}">${escapeHtml(meta.label)}</div>
+          <div class="month-name">${escapeHtml(meta.label)}</div>
           <div class="month-val">${escapeHtml(fmt(amt))}</div>
-          <div style="font-size:11px; color:var(--text-d);">${pct}% of annual spend</div>
+          <div class="month-meta">${pct}% of annual spend</div>
         </div>
       `;
     }).join('');
@@ -3926,8 +3960,12 @@ function bindEvents() {
 
     const catPill = target.closest('.cat-pill[data-cat]');
     if (catPill) {
-      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.cat-pill').forEach(p => {
+        p.classList.remove('active');
+        p.setAttribute('aria-pressed', 'false');
+      });
       catPill.classList.add('active');
+      catPill.setAttribute('aria-pressed', 'true');
       state.selectedCat = catPill.dataset.cat;
     }
   });
@@ -4262,7 +4300,7 @@ function bindEvents() {
             if (amountEl) amountEl.value = '';
             if (notesEl) notesEl.value = '';
             if (dateEl) dateEl.valueAsDate = new Date();
-            addExpBtn.textContent = state.txnMode === 'income' ? '+ Save Income Entry' : '+ Add Expense';
+            addExpBtn.innerHTML = state.txnMode === 'income' ? `${I.plus}<span>Save income</span>` : `${I.plus}<span>Add expense</span>`;
           } catch (err) {
             restoreSettings(snap);
             toast(`Failed to update transaction: ${err.message}`, 'error');

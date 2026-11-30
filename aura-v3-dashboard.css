@@ -19,7 +19,7 @@
 .nw-sparkline-wrap svg { width:100%; height:100%; overflow:visible; display:block; }
 .nw-spark-line { fill:none; stroke:url(#nwSparkGrad); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 .nw-spark-fill { fill:url(#nwSparkFillGrad); opacity:0.9; }
-.nw-spark-dot { fill:var(--emerald); filter:drop-shadow(0 0 6px rgba(52,211,153,0.8)); }
+.nw-spark-dot { fill:var(--primary); }
 
 /* ---------- 2. Icon-badge breakdown row (replaces plain dots) ---------- */
 .bd-item.icon-style { flex-direction:row; align-items:center; gap:10px; }
@@ -33,23 +33,23 @@
 .safe-spend-header.with-ring { align-items:center; }
 .remaining-ring-wrap { position:relative; width:76px; height:76px; flex-shrink:0; overflow:visible; display:flex; align-items:center; justify-content:center; }
 .remaining-ring-wrap svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
-.remaining-ring-track { fill:none; stroke:var(--donut-track); stroke-width:9; }
-.remaining-ring-fill { fill:none; stroke:var(--emerald); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray 1s var(--smooth), stroke 0.4s; }
+.remaining-ring-track { fill:none; stroke:var(--border); stroke-width:9; }
+.remaining-ring-fill { fill:none; stroke:var(--primary); stroke-width:9; stroke-linecap:round; transition:stroke-dasharray 1s var(--smooth), stroke 0.4s; }
 .remaining-ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:visible; width:100%; height:100%; }
-.remaining-ring-pct, .remaining-ring-percent { font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.1; white-space:nowrap; }
-.remaining-ring-label { font-size:8px; color:var(--text-d); text-transform:uppercase; letter-spacing:0.05em; font-weight:700; margin-top:2px; white-space:nowrap; overflow:visible; line-height:1; }
+.remaining-ring-pct, .remaining-ring-percent { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.1; white-space:nowrap; }
+.remaining-ring-label { font-size:9px; color:var(--text-muted); font-weight:600; margin-top:2px; white-space:nowrap; overflow:visible; line-height:1; }
 
 /* ---------- 4. Account vault cards as icon-badge tiles (dashboard "Cash & Accounts") ---------- */
-.cash-account-tile { display:flex; align-items:center; gap:12px; padding:14px; border-radius:14px; background:var(--glass); box-shadow:var(--sh-s); transition:all .2s var(--smooth); }
-.cash-account-tile:hover { background:var(--glass-h); transform:translateY(-2px); }
-.cash-account-icon { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; flex-shrink:0; font-weight:800; font-size:13px; color:#fff; }
+.cash-account-tile { display:flex; align-items:center; gap:12px; padding:14px; border-radius:var(--radius-control, 6px); background:var(--canvas); border:1px solid var(--border); transition:background-color .15s var(--smooth); }
+.cash-account-tile:hover { background:var(--surface); }
+.cash-account-icon { width:38px; height:38px; border-radius:var(--radius-control, 6px); display:grid; place-items:center; flex-shrink:0; font-weight:600; font-size:13px; color:#fff; }
 .cash-account-info { min-width:0; }
-.cash-account-name { font-size:11px; color:var(--text-m); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cash-account-val { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:1px; }
+.cash-account-name { font-size:11px; color:var(--text-muted); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cash-account-val { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; margin-top:1px; }
 .cash-accounts-strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; }
 
 /* ---------- 5. Two-column Cash Flow / Payday row ---------- */
-.dash-two-col-row { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:20px; }
+.dash-two-col-row { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px),1fr)); gap:20px; }
 .dash-two-col-row .card { margin-bottom:0; }
 /* Reused existing #miniChart bars sit fine at this width already -
    just give them a touch more headroom in the narrower column. */

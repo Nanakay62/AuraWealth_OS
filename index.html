@@ -70,88 +70,88 @@
 
   <!-- Full-Screen Boot Splash -->
   <div class="boot-loader" id="appBootLoader">
-    <img src="assets/logo.png" alt="Dycson EconomicOS" style="height:48px; width:auto; border-radius:8px;" />
-    <div class="boot-spinner" id="bootSpinner"></div>
-    <div id="bootStatusText" style="font-size:13px; color:var(--text-m); font-weight:600;">Connecting to your cloud ledger...</div>
-    <button class="btn btn-primary" id="bootRetryBtn" type="button" style="display:none; margin-top:4px;">Retry Connection</button>
+    <img src="assets/logo.png" alt="Dycson EconomicOS" class="boot-logo" />
+    <div class="boot-spinner" id="bootSpinner" aria-hidden="true"></div>
+    <div id="bootStatusText" class="boot-status">Connecting to your cloud ledger...</div>
+    <button class="btn btn-primary boot-retry-btn" id="bootRetryBtn" type="button" style="display:none;">Retry connection</button>
   </div>
 
   <!-- Full-Screen Required Sign-In Gateway -->
   <div class="auth-screen" id="authScreen">
-    <button class="icon-btn auth-screen-theme-btn" id="authThemeToggleBtn" type="button" title="Toggle light / dark"></button>
+    <button class="icon-btn auth-screen-theme-btn" id="authThemeToggleBtn" type="button" title="Toggle light or dark theme" aria-label="Toggle light or dark theme"></button>
     <div class="auth-card">
       <div class="auth-brand">
         <img src="assets/logo.png" alt="Dycson EconomicOS" />
-        <div class="auth-brand-title">Dycson EconomicOS</div>
-        <div class="auth-brand-sub">Sign in to access your real-time cloud wealth ledger across all devices.</div>
+        <h1 class="auth-brand-title">Dycson EconomicOS</h1>
+        <p class="auth-brand-sub">Sign in to access your real-time cloud wealth ledger across all devices.</p>
       </div>
 
-      <div class="auth-tabs" id="authScreenTabs">
-        <button class="auth-tab-btn active" type="button" data-auth-tab="signin">Sign In</button>
-        <button class="auth-tab-btn" type="button" data-auth-tab="signup">Create Account</button>
-        <button class="auth-tab-btn" type="button" data-auth-tab="magic">Magic Link</button>
+      <div class="auth-tabs" id="authScreenTabs" role="tablist" aria-label="Authentication methods">
+        <button class="auth-tab-btn active" type="button" role="tab" aria-selected="true" data-auth-tab="signin">Sign in</button>
+        <button class="auth-tab-btn" type="button" role="tab" aria-selected="false" data-auth-tab="signup">Create account</button>
+        <button class="auth-tab-btn" type="button" role="tab" aria-selected="false" data-auth-tab="magic">Magic link</button>
       </div>
 
       <div class="auth-feedback" id="authFeedback" role="alert"></div>
 
       <!-- Sign In Form -->
-      <form id="authSignInForm">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="authEmail">Email Address</label>
+      <form id="authSignInForm" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="authEmail">Email address</label>
           <input type="email" class="form-input" id="authEmail" autocomplete="email" placeholder="you@example.com" required>
         </div>
-        <div class="form-group" style="margin-bottom:6px;">
+        <div class="form-group">
           <label class="form-label" for="authPassword">Password</label>
-          <input type="password" class="form-input" id="authPassword" autocomplete="current-password" placeholder="••••••••" required>
+          <input type="password" class="form-input" id="authPassword" autocomplete="current-password" placeholder="Enter your password" required>
         </div>
-        <div style="text-align:right; margin-bottom:16px;">
-          <button type="button" class="btn btn-ghost" id="forgotPassBtn" style="font-size:11px; padding:4px 8px; border:none;">Forgot Password?</button>
+        <div class="auth-forgot-row">
+          <button type="button" class="btn btn-text btn-sm" id="forgotPassBtn">Forgot password?</button>
         </div>
-        <button type="submit" class="btn btn-primary" id="signInBtn" style="width:100%;">Sign In</button>
+        <button type="submit" class="btn btn-primary btn-full" id="signInBtn">Sign in</button>
       </form>
 
       <!-- Create Account Form -->
-      <form id="authSignUpForm" style="display:none;">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="signUpName">Display Name (optional)</label>
+      <form id="authSignUpForm" class="auth-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="signUpName">Display name (optional)</label>
           <input type="text" class="form-input" id="signUpName" maxlength="60" placeholder="e.g. Nanakay">
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="signUpEmail">Email Address</label>
+        <div class="form-group">
+          <label class="form-label" for="signUpEmail">Email address</label>
           <input type="email" class="form-input" id="signUpEmail" autocomplete="email" placeholder="you@example.com" required>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
+        <div class="form-group">
           <label class="form-label" for="signUpPassword">Password (min 6 characters)</label>
-          <input type="password" class="form-input" id="signUpPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+          <input type="password" class="form-input" id="signUpPassword" autocomplete="new-password" minlength="6" placeholder="Minimum 6 characters" required>
         </div>
-        <div class="form-group" style="margin-bottom:18px;">
-          <label class="form-label" for="signUpPasswordConfirm">Confirm Password</label>
-          <input type="password" class="form-input" id="signUpPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        <div class="form-group">
+          <label class="form-label" for="signUpPasswordConfirm">Confirm password</label>
+          <input type="password" class="form-input" id="signUpPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="Repeat your password" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="signUpBtn" style="width:100%;">Create Account</button>
+        <button type="submit" class="btn btn-primary btn-full" id="signUpBtn">Create account</button>
       </form>
 
       <!-- Magic Link Form -->
-      <form id="authMagicForm" style="display:none;">
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label" for="magicEmail">Email Address for Magic Link</label>
+      <form id="authMagicForm" class="auth-form" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="magicEmail">Email address for magic link</label>
           <input type="email" class="form-input" id="magicEmail" autocomplete="email" placeholder="you@example.com" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="sendMagicBtn" style="width:100%;">Send Magic Sign-In Link</button>
+        <button type="submit" class="btn btn-primary btn-full" id="sendMagicBtn">Send magic sign-in link</button>
       </form>
 
       <!-- Password Recovery Form -->
-      <form id="authRecoveryForm" style="display:none;">
-        <div style="font-size:13px; color:var(--text-m); margin-bottom:14px;">Enter a new password for your account:</div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="recoveryPassword">New Password (min 6 characters)</label>
-          <input type="password" class="form-input" id="recoveryPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+      <form id="authRecoveryForm" class="auth-form" style="display:none;">
+        <p class="auth-recovery-hint">Enter a new password for your account:</p>
+        <div class="form-group">
+          <label class="form-label" for="recoveryPassword">New password (min 6 characters)</label>
+          <input type="password" class="form-input" id="recoveryPassword" autocomplete="new-password" minlength="6" placeholder="Minimum 6 characters" required>
         </div>
-        <div class="form-group" style="margin-bottom:18px;">
-          <label class="form-label" for="recoveryPasswordConfirm">Confirm New Password</label>
-          <input type="password" class="form-input" id="recoveryPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        <div class="form-group">
+          <label class="form-label" for="recoveryPasswordConfirm">Confirm new password</label>
+          <input type="password" class="form-input" id="recoveryPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="Repeat your new password" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="saveRecoveryPassBtn" style="width:100%;">Update Password</button>
+        <button type="submit" class="btn btn-primary btn-full" id="saveRecoveryPassBtn">Update password</button>
       </form>
 
       <div class="auth-footer-note">Encrypted cloud sync powered by Supabase Auth &amp; Row-Level Security</div>
@@ -218,14 +218,14 @@
         <section class="view active" id="view-dashboard">
           <div class="dash-grid">
 
-            <!-- Card 1 (Top): Net Worth Card with Liquid vs Total Pill Switch -->
-            <div class="net-worth-card">
+            <!-- Card 1: Net Worth Card with Liquid vs Total Toggle -->
+            <div class="card net-worth-card">
               <div class="nw-content">
                 <div class="nw-header-row">
-                  <div class="card-label" id="nwCardLabel">Total Net Worth</div>
-                  <div class="nw-pill-toggle">
-                    <button class="nw-pill-opt active" id="nwModeTotal" onclick="setNwMode('total')">Total Worth</button>
-                    <button class="nw-pill-opt" id="nwModeLiquid" onclick="setNwMode('liquid')">Liquid Cash</button>
+                  <div class="card-label" id="nwCardLabel">Total net worth</div>
+                  <div class="nw-pill-toggle" role="group" aria-label="Net worth scope">
+                    <button type="button" class="nw-pill-opt active" id="nwModeTotal" aria-pressed="true" onclick="setNwMode('total')">Total worth</button>
+                    <button type="button" class="nw-pill-opt" id="nwModeLiquid" aria-pressed="false" onclick="setNwMode('liquid')">Liquid cash</button>
                   </div>
                 </div>
                 <div class="net-worth-value" id="net-worth-val">GH₵0.00</div>
@@ -233,177 +233,177 @@
 
                 <div class="nw-breakdown">
                   <div class="bd-item">
-                    <div class="bd-label"><div class="bd-dot" style="background:var(--gold);color:var(--gold)"></div>Liquid Cash</div>
+                    <div class="bd-label">Liquid cash</div>
                     <div class="bd-value" id="liquidCash">GH₵0.00</div>
                   </div>
                   <div class="bd-item">
-                    <div class="bd-label"><div class="bd-dot" style="background:var(--indigo);color:var(--indigo)"></div>Locked Investments</div>
+                    <div class="bd-label">Locked investments</div>
                     <div class="bd-value" id="lockedInv">GH₵0.00</div>
                   </div>
                   <div class="bd-item">
-                    <div class="bd-label"><div class="bd-dot" style="background:var(--emerald);color:var(--emerald)"></div>Payday Cycle Income</div>
+                    <div class="bd-label">Payday cycle income</div>
                     <div class="bd-value" id="salaryDisplay">GH₵0.00</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Card 2: Safe Daily Spendable Limit Card with Dual-Limit Pacing -->
-            <div class="card safe-spend-card" style="grid-column: 1 / -1;">
+            <!-- Card 2: Daily Allowance & Pacing -->
+            <div class="card safe-spend-card">
               <div class="safe-spend-header">
                 <div>
-                  <div class="card-label">REMAINING TODAY</div>
+                  <div class="card-label">Remaining today</div>
                   <div class="safe-spend-amount" id="remaining-today-val">GH₵0.00 remaining</div>
                   <div id="safe-spend-limit" style="display:none;"></div>
                 </div>
-                <div style="text-align:right;">
-                  <div id="pacing-status-badge" class="pacing-badge on-track" style="margin-top:6px;">ON TRACK</div>
+                <div class="safe-spend-status-wrap">
+                  <div id="pacing-status-badge" class="pacing-badge on-track">On track</div>
                 </div>
               </div>
 
-              <!-- Sub-stat Row displaying Today's Limit and Spent Today side-by-side -->
-              <div style="display:flex; align-items:center; gap:20px; margin-top:12px; margin-bottom:12px; flex-wrap:wrap;">
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="card-label" style="font-size:11px;">Today's Limit:</span>
-                  <span id="todayLimitBadge" style="font-size:15px; font-weight:600; font-variant-numeric:tabular-nums;">GH₵0.00</span>
+              <div class="safe-spend-stats">
+                <div class="safe-spend-stat">
+                  <span class="safe-spend-stat-label">Today's limit</span>
+                  <span id="todayLimitBadge" class="safe-spend-stat-val">GH₵0.00</span>
                 </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <span class="card-label" style="font-size:11px;">Spent Today:</span>
-                  <span id="todaySpentBadge" style="font-size:15px; font-weight:600; font-variant-numeric:tabular-nums;">GH₵0.00</span>
+                <div class="safe-spend-stat">
+                  <span class="safe-spend-stat-label">Spent today</span>
+                  <span id="todaySpentBadge" class="safe-spend-stat-val">GH₵0.00</span>
                 </div>
               </div>
 
-              <!-- Frosted Mica Glass Sub-Box for Static Baseline Target -->
               <div class="baseline-anchor-box">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; color:var(--text-m);">Daily Baseline:</span>
-                    <span class="static-target-value" id="staticDailyTarget" style="font-weight:700; font-size:14px; font-variant-numeric:tabular-nums;">GH₵0.00 / day</span>
+                <div class="baseline-row">
+                  <div class="baseline-target-group">
+                    <span class="baseline-label">Daily baseline:</span>
+                    <span class="static-target-value" id="staticDailyTarget">GH₵0.00 / day</span>
                     <span id="static-daily-target" style="display:none;"></span>
                   </div>
-                  <span id="safeAllowanceStatus" style="font-weight:600; font-size:12px; color:var(--emerald);">On Track</span>
+                  <span id="safeAllowanceStatus" class="baseline-status">On track</span>
                 </div>
-                <div class="baseline-subtext" id="baselineAnchorSubtext" style="font-size:12px; color:var(--text-m); margin-top:4px;">
+                <div class="baseline-subtext" id="baselineAnchorSubtext">
                   Target: GH₵0.00/day across 30 days to hit GH₵0.00 budget.
                 </div>
               </div>
             </div>
 
-            <!-- Card 3: Active Spending Tracker ("Money to Spend") -->
-            <div class="card active-spending-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(52,211,153,0.06));">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-                <div class="card-label">Monthly Budget</div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                  <div id="paydayCountdownBadge" class="tracker-glass-badge" title="Cycle resets automatically on the 25th">🗓️ Cycle</div>
+            <!-- Card 3: Unified Monthly Budget & Payday Cycle -->
+            <div class="card active-spending-card progress-card budget-cycle-card">
+              <div class="card-header-row">
+                <div class="card-label">Monthly budget</div>
+                <div class="badge-group">
+                  <div id="paydayCountdownBadge" class="tracker-glass-badge" title="Cycle resets automatically on the 25th">Cycle</div>
                   <div id="activeSpendBadge" class="tracker-glass-badge">100% Available</div>
                 </div>
               </div>
-              <div class="cashflow-grid">
+              <div class="cashflow-grid cashflow-grid-3">
                 <div>
-                  <div class="metric-label">Spending Target / Budget</div>
-                  <div style="font-size:22px; font-weight:600; color:var(--text);" id="activeSpendTarget">GH₵0.00</div>
+                  <div class="metric-label">Spending target</div>
+                  <div class="metric-val" id="activeSpendTarget">GH₵0.00</div>
                 </div>
                 <div>
-                  <div class="metric-label">Spent So Far</div>
-                  <div style="font-size:22px; font-weight:600; color:var(--rose);" id="activeSpendSpent">- GH₵0.00</div>
+                  <div class="metric-label">Spent so far</div>
+                  <div class="metric-val" id="activeSpendSpent">- GH₵0.00</div>
                 </div>
                 <div>
-                  <div class="metric-label">Remaining Available to Spend</div>
-                  <div style="font-size:24px; font-weight:700; color:var(--text);" id="activeSpendRemaining">GH₵0.00</div>
+                  <div class="metric-label">Remaining available</div>
+                  <div class="metric-val metric-val-lg" id="activeSpendRemaining">GH₵0.00</div>
                 </div>
               </div>
-              <div class="progress-bar" style="margin-top:14px;">
-                <div class="progress-fill" id="activeSpendGaugeFill" style="width:0%; background:linear-gradient(90deg, #34d399, #fbbf24);"></div>
+              <div class="progress-bar progress-bar-spaced">
+                <div class="progress-fill" id="activeSpendGaugeFill" style="width:0%;"></div>
+              </div>
+
+              <div class="budget-section-divider">
+                <div class="progress-header">
+                  <div>
+                    <div class="card-label" id="paydayCycleLabel">Payday countdown</div>
+                  </div>
+                  <div class="cycle-figures">
+                    <span class="cycle-figure-item"><span class="cycle-figure-label">Spent</span> <strong id="spentAmount">GH₵0.00</strong></span>
+                    <span class="cycle-figure-sep">of</span>
+                    <span class="cycle-figure-item"><span class="cycle-figure-label">Limit</span> <strong id="spendLimit">GH₵0.00</strong></span>
+                  </div>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="spendProgress" style="width:0%;"></div>
+                </div>
+                <div class="progress-meta">
+                  <span id="progressPct">0% used</span>
+                  <span id="daysLeft">- days left until payday</span>
+                </div>
+                <div class="mini-chart" id="miniChart"></div>
               </div>
             </div>
 
-            <!-- Card 4: Liquid Assets Location Breakdown Card with Emergency Runway Badge -->
-            <div class="card liquid-breakdown-card" style="grid-column: 1 / -1; background: rgba(255,255,255,0.03);">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-                <div class="card-label">Cash & Accounts</div>
-                <div id="emergencyRunwayBadge" class="runway-badge emerald">Runway: 0.0 Months Covered</div>
+            <!-- Card 4: Cash & Accounts Breakdown -->
+            <div class="card liquid-breakdown-card">
+              <div class="card-header-row">
+                <div class="card-label">Cash &amp; accounts</div>
+                <div class="badge-group">
+                  <div id="emergencyRunwayBadge" class="runway-badge emerald">Runway: 0.0 Months Covered</div>
+                  <button type="button" class="btn btn-text btn-sm" onclick="switchView('accounts')">Manage accounts</button>
+                </div>
               </div>
-              <div class="liquid-breakdown-grid liquid-cash-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
-                <div class="bd-item">
-                  <div class="bd-label"><div class="bd-dot" style="background:var(--blue);color:var(--blue)"></div>Bank Account (Savings)</div>
+              <div class="liquid-breakdown-grid liquid-cash-grid">
+                <div class="bd-item bd-tile">
+                  <div class="bd-label">Bank account (savings)</div>
                   <div class="bd-value" id="bankCashVal">GH₵0.00</div>
                 </div>
-                <div class="bd-item">
-                  <div class="bd-label"><div class="bd-dot" style="background:var(--gold);color:var(--gold)"></div>MTN Mobile Money</div>
+                <div class="bd-item bd-tile">
+                  <div class="bd-label">MTN Mobile Money</div>
                   <div class="bd-value" id="mtnMomoCashVal">GH₵0.00</div>
                 </div>
-                <div class="bd-item">
-                  <div class="bd-label"><div class="bd-dot" style="background:var(--rose);color:var(--rose)"></div>Telecel Cash Wallet</div>
+                <div class="bd-item bd-tile">
+                  <div class="bd-label">Telecel Cash</div>
                   <div class="bd-value" id="telecelCashVal">GH₵0.00</div>
                 </div>
-                <div class="bd-item">
-                  <div class="bd-label"><div class="bd-dot" style="background:#0284c7;color:#0284c7"></div>AT Money (AirtelTigo)</div>
+                <div class="bd-item bd-tile">
+                  <div class="bd-label">AT Money</div>
                   <div class="bd-value" id="atMoneyCashVal">GH₵0.00</div>
                 </div>
-                <div class="bd-item">
-                  <div class="bd-label"><div class="bd-dot" style="background:var(--gold);color:var(--gold)"></div>Physical Home Cash</div>
+                <div class="bd-item bd-tile">
+                  <div class="bd-label">Physical home cash</div>
                   <div class="bd-value" id="homeCashVal">GH₵0.00</div>
                 </div>
-                <div class="bd-item">
-                  <div class="bd-label"><div class="bd-dot" style="background:var(--emerald);color:var(--emerald)"></div>USD Home Cash ($)</div>
+                <div class="bd-item bd-tile">
+                  <div class="bd-label">USD home cash</div>
                   <div class="bd-value" id="usdHomeCashVal">$0.00</div>
-                  <div style="font-size:11px; color:var(--text-m);" id="usdHomeCashGhsVal">(GH₵0.00)</div>
+                  <div class="bd-subval" id="usdHomeCashGhsVal">(GH₵0.00)</div>
                 </div>
               </div>
             </div>
 
-            <!-- Net Cash Flow & Savings Rate Summary Card -->
-            <div class="card card-income" style="grid-column: 1 / -1;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
-                <div class="card-label">Monthly Cash Flow</div>
-                <div style="padding:4px 12px; border-radius:12px; background:rgba(52,211,153,0.15); color:var(--emerald); font-weight:800; font-size:12px;" id="savingsRateBadge">Savings Rate: 0%</div>
+            <!-- Card 5: Monthly Cash Flow Summary -->
+            <div class="card card-income">
+              <div class="card-header-row">
+                <div class="card-label">Monthly cash flow</div>
+                <div class="status-pill" id="savingsRateBadge">Savings Rate: 0%</div>
               </div>
               <div class="cashflow-grid cashflow-grid-4">
                 <div>
-                  <div class="metric-label">Cycle Income</div>
-                  <div style="font-size:22px; font-weight:600; color:var(--emerald);" id="cycleIncomeVal">GH₵0.00</div>
+                  <div class="metric-label">Cycle income</div>
+                  <div class="metric-val metric-val-positive" id="cycleIncomeVal">GH₵0.00</div>
                 </div>
                 <div>
-                  <div class="metric-label">Cycle Expenses</div>
-                  <div style="font-size:22px; font-weight:600; color:var(--rose);" id="cycleExpVal">GH₵0.00</div>
+                  <div class="metric-label">Cycle expenses</div>
+                  <div class="metric-val" id="cycleExpVal">GH₵0.00</div>
                 </div>
                 <div>
-                  <div class="metric-label">Net Cash Flow</div>
-                  <div style="font-size:22px; font-weight:600;" id="netCashFlowVal">GH₵0.00</div>
+                  <div class="metric-label">Net cash flow</div>
+                  <div class="metric-val" id="netCashFlowVal">GH₵0.00</div>
                 </div>
                 <div>
-                  <div class="metric-label">Cycle Savings Rate</div>
-                  <div style="font-size:22px; font-weight:600; color:var(--gold);" id="savingsRatePct">0.0%</div>
+                  <div class="metric-label">Cycle savings rate</div>
+                  <div class="metric-val" id="savingsRatePct">0.0%</div>
                 </div>
               </div>
             </div>
 
-            <!-- Monthly Spending Progress Card & Payday Cycle -->
-            <div class="card progress-card">
-              <div class="progress-header">
-                <div>
-                  <div class="card-label" id="paydayCycleLabel">Payday Countdown</div>
-                  <div class="progress-amount" id="spentAmount">GH₵0.00</div>
-                </div>
-                <div style="text-align:right;">
-                  <div class="card-label">Cycle Budget</div>
-                  <div style="font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;" id="spendLimit">GH₵0.00</div>
-                </div>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" id="spendProgress" style="width:0%;background:linear-gradient(90deg,#34d399,#10b981);"></div>
-              </div>
-              <div class="progress-meta">
-                <span id="progressPct">0% used</span>
-                <span id="daysLeft">- days left until payday</span>
-              </div>
-              <div class="mini-chart" id="miniChart"></div>
-            </div>
-
-            <!-- Ambient Asset Cards -->
+            <!-- Card 6: Portfolio Asset Summary Cards -->
             <div class="asset-cards">
               <div class="card asset-card tbill card-tbill">
-                <div class="asset-name">Treasury Bills</div>
+                <div class="asset-name">Treasury bills</div>
                 <div class="asset-value" id="tbillTotal">GH₵0.00</div>
                 <div class="asset-meta"><span id="tbillCount">0 positions</span></div>
               </div>
@@ -419,7 +419,7 @@
               </div>
             </div>
 
-            <!-- Asset Donut Allocation & Recent Expenses -->
+            <!-- Card 7: Asset Allocation & Recent Expenses -->
             <div class="alloc-section">
               <div class="card donut-card">
                 <div class="donut-wrap">
@@ -429,14 +429,19 @@
                 <div class="legend" id="allocLegend"></div>
               </div>
               <div class="card">
-                <div class="card-label" style="margin-bottom:14px;">Recent Expenses</div>
+                <div class="card-header-row">
+                  <div class="card-label">Recent expenses</div>
+                  <button type="button" class="btn btn-text btn-sm" onclick="switchView('expenses')">View all</button>
+                </div>
                 <div class="recent-list" id="recentList"></div>
               </div>
             </div>
 
-            <!-- Reminders & Notifications -->
-            <div class="card" style="grid-column:1/-1;">
-              <div class="card-label" style="margin-bottom:14px;">Maturity & Target Trigger Badges</div>
+            <!-- Card 8: Reminders & Notifications -->
+            <div class="card span-full">
+              <div class="card-header-row">
+                <div class="card-label">Reminders &amp; alerts</div>
+              </div>
               <div class="reminder-list" id="reminderList"></div>
             </div>
           </div>
@@ -445,56 +450,54 @@
         <!-- ===== Expenses & Income View ===== -->
         <section class="view" id="view-expenses">
           <div class="card exp-form-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-              <div class="card-label">Log Transaction</div>
-              <div class="segment-toggle-container" id="txnSegmentControl" data-mode="expense">
+            <div class="card-header-row">
+              <div class="card-label">Log transaction</div>
+              <div class="segment-toggle-container" id="txnSegmentControl" data-mode="expense" role="group" aria-label="Transaction type">
                 <div class="segment-glider"></div>
-                <button class="segment-btn active" id="segExpenseBtn" type="button" onclick="setTxnMode('expense')">Expense</button>
-                <button class="segment-btn" id="segIncomeBtn" type="button" onclick="setTxnMode('income')">Income</button>
+                <button class="segment-btn active" id="segExpenseBtn" type="button" aria-pressed="true" onclick="setTxnMode('expense')">Expense</button>
+                <button class="segment-btn" id="segIncomeBtn" type="button" aria-pressed="false" onclick="setTxnMode('income')">Income</button>
               </div>
             </div>
 
             <!-- Mobile Compact 2-Tile Summary Strip -->
             <div class="mobile-summary-strip">
               <div class="summary-tile">
-                <span class="summary-tile-label">Today's Spent</span>
+                <span class="summary-tile-label">Today's spending</span>
                 <span class="summary-tile-val" id="mobileTodaySpent">GH₵0.00</span>
               </div>
               <div class="summary-tile">
-                <span class="summary-tile-label">This Week</span>
+                <span class="summary-tile-label">This week</span>
                 <span class="summary-tile-val" id="mobileWeekSpent">GH₵0.00</span>
               </div>
             </div>
 
             <div class="cat-pills" id="catPills">
-              <button class="cat-pill active" data-cat="food">Food</button>
-              <button class="cat-pill" data-cat="transport">Transport</button>
-              <button class="cat-pill" data-cat="bills">Bills</button>
-              <button class="cat-pill" data-cat="shopping">Shopping</button>
-              <button class="cat-pill" data-cat="data_airtime">Data & Airtime</button>
-              <button class="cat-pill" data-cat="misc">Misc</button>
+              <button type="button" class="cat-pill active" aria-pressed="true" data-cat="food">Food</button>
+              <button type="button" class="cat-pill" aria-pressed="false" data-cat="transport">Transport</button>
+              <button type="button" class="cat-pill" aria-pressed="false" data-cat="bills">Bills</button>
+              <button type="button" class="cat-pill" aria-pressed="false" data-cat="shopping">Shopping</button>
+              <button type="button" class="cat-pill" aria-pressed="false" data-cat="data_airtime">Data &amp; Airtime</button>
+              <button type="button" class="cat-pill" aria-pressed="false" data-cat="misc">Misc</button>
             </div>
 
-            <!-- One-Tap Quick Log Presets -->
-            <div style="margin-bottom:16px;">
-              <div class="form-label" id="presetLabel" style="margin-bottom:6px;">One-Tap Quick Presets:</div>
+            <div class="preset-block">
+              <div class="form-label" id="presetLabel">Quick presets</div>
               <div class="quick-preset-row" id="quickPresetRow">
                 <button class="quick-preset-btn" type="button" data-amount="10" data-cat="transport" data-notes="Tro-tro / Bus">+ GH₵10 Transport</button>
                 <button class="quick-preset-btn" type="button" data-amount="25" data-cat="food" data-notes="Lunch">+ GH₵25 Lunch</button>
                 <button class="quick-preset-btn" type="button" data-amount="50" data-cat="shopping" data-notes="Groceries">+ GH₵50 Groceries</button>
-                <button class="quick-preset-btn" type="button" data-amount="15" data-cat="data_airtime" data-notes="Data / Airtime">+ GH₵15 Data & Airtime</button>
+                <button class="quick-preset-btn" type="button" data-amount="15" data-cat="data_airtime" data-notes="Data / Airtime">+ GH₵15 Data &amp; Airtime</button>
               </div>
             </div>
 
-            <!-- Form Layout with Hero Input & Side-by-Side Payment Source and Date -->
-            <div class="form-group" style="margin-bottom:14px;">
-              <label class="form-label" id="amountLabel">Expense Amount (GH₵)</label>
+            <div class="form-group">
+              <label class="form-label" id="amountLabel" for="expAmount">Expense amount (GH₵)</label>
               <input type="number" class="form-input hero-exp-input" id="expAmount" placeholder="0.00" step="0.01" min="0">
             </div>
 
-            <div class="form-row-2col" style="margin-bottom:14px;">
-              <div class="form-group" style="flex:1; min-width:0;">
-                <label class="form-label" id="sourceLabel">Payment Source</label>
+            <div class="form-row-2col">
+              <div class="form-group">
+                <label class="form-label" id="sourceLabel" for="expSource">Payment source</label>
                 <select class="form-input" id="expSource">
                   <option value="bank_cash">Bank Account (Savings)</option>
                   <option value="mtn_momo_cash" selected>MTN Mobile Money</option>
@@ -503,34 +506,36 @@
                   <option value="home_cash">Physical Home Cash</option>
                 </select>
               </div>
-              <div class="form-group" style="flex:1; min-width:0;">
-                <label class="form-label">Date</label>
+              <div class="form-group">
+                <label class="form-label" for="expDate">Date</label>
                 <input type="date" class="form-input" id="expDate">
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom:16px;">
-              <label class="form-label">Notes (optional)</label>
+            <div class="form-group">
+              <label class="form-label" for="expNotes">Notes (optional)</label>
               <input type="text" class="form-input" id="expNotes" maxlength="500" placeholder="What was this for?">
             </div>
-            <button class="btn btn-primary" id="addExpBtn">Add Expense</button>
+            <div class="form-actions-row">
+              <button type="button" class="btn btn-primary" id="addExpBtn">Add expense</button>
+            </div>
           </div>
 
           <div class="stats-row">
             <div class="card stat-card">
-              <div class="stat-label">Today's Spent</div>
+              <div class="stat-label">Today's spending</div>
               <div class="stat-value" id="todayTotal">GH₵0.00</div>
             </div>
             <div class="card stat-card">
-              <div class="stat-label">This Week</div>
+              <div class="stat-label">This week</div>
               <div class="stat-value" id="weekTotal">GH₵0.00</div>
             </div>
             <div class="card stat-card">
-              <div class="stat-label">Cycle Income</div>
-              <div class="stat-value" id="cycleIncomeTotal" style="color:var(--emerald);">GH₵0.00</div>
+              <div class="stat-label">Cycle income</div>
+              <div class="stat-value stat-value-positive" id="cycleIncomeTotal">GH₵0.00</div>
             </div>
             <div class="card stat-card">
-              <div class="stat-label">Cycle Expenses</div>
+              <div class="stat-label">Cycle expenses</div>
               <div class="stat-value" id="monthTotal">GH₵0.00</div>
             </div>
           </div>
@@ -538,17 +543,17 @@
           <!-- Tabbed History (Expenses vs Income vs Transfers) -->
           <div class="card">
             <div class="tabs-row">
-              <div class="tabs">
-                <button class="tab active" id="historyTabExp" onclick="switchHistoryTab('expenses')">Expense History</button>
-                <button class="tab" id="historyTabInc" onclick="switchHistoryTab('income')">Income History</button>
-                <button class="tab" id="historyTabTrf" onclick="switchHistoryTab('transfers')">Transfers Log</button>
+              <div class="tabs" role="tablist" aria-label="Transaction history">
+                <button type="button" class="tab active" id="historyTabExp" role="tab" aria-selected="true" onclick="switchHistoryTab('expenses')">Expenses</button>
+                <button type="button" class="tab" id="historyTabInc" role="tab" aria-selected="false" onclick="switchHistoryTab('income')">Income</button>
+                <button type="button" class="tab" id="historyTabTrf" role="tab" aria-selected="false" onclick="switchHistoryTab('transfers')">Transfers</button>
               </div>
             </div>
             <div id="historyExpView">
               <div class="exp-list" id="expList">
                 <div class="empty-state">
                   <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-                  <div class="empty-text">No transactions logged yet. Tap a preset above to log your first expense!</div>
+                  <div class="empty-text">No transactions logged yet. Tap a preset above to log your first expense.</div>
                 </div>
               </div>
             </div>
@@ -573,87 +578,92 @@
 
         <!-- ===== Accounts / Vaults View ===== -->
         <section class="view" id="view-accounts">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+          <div class="section-toolbar">
             <div>
-              <div class="card-label">Asset Accounts & Liquidity Vaults</div>
-              <div style="font-size:20px; font-weight:700; color:var(--text); margin-top:2px;">Liquid Cash Vaults</div>
+              <div class="section-heading">Liquid cash vaults</div>
+              <div class="section-sub">Manage mobile money pockets, bank savings, and cash balances</div>
             </div>
-            <button class="btn btn-emerald" onclick="openTransferModal()" style="font-size:12px; padding:8px 16px;">+ Transfer Money</button>
+            <button type="button" class="btn btn-primary" onclick="openTransferModal()">Transfer money</button>
           </div>
 
           <!-- Quick Bank -> MoMo Transfer Widget -->
-          <div class="card" style="background: linear-gradient(135deg, rgba(96,165,250,0.1), rgba(244,114,182,0.1)); margin-bottom: 20px;">
-            <div class="card-label" style="margin-bottom: 12px; color:var(--gold);">Quick Internal Transfer (Bank ➔ MoMo)</div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-              <div style="font-size:14px; font-weight:600;">
-                <span style="color:var(--blue)">Bank: <strong id="quickTransferBankVal">GH₵0.00</strong></span>
-                <span style="margin:0 10px; color:var(--text-d)">➔</span>
-                <span style="color:var(--pink)">MoMo: <strong id="quickTransferMomoVal">GH₵0.00</strong></span>
+          <div class="card quick-transfer-card">
+            <div class="card-header-row">
+              <div class="card-label">Quick internal transfer (Bank to MoMo)</div>
+            </div>
+            <div class="quick-transfer-body">
+              <div class="quick-transfer-balances">
+                <span class="quick-balance-chip">Bank <strong id="quickTransferBankVal">GH₵0.00</strong></span>
+                <span class="quick-balance-arrow" aria-hidden="true">→</span>
+                <span class="quick-balance-chip">MoMo <strong id="quickTransferMomoVal">GH₵0.00</strong></span>
               </div>
-              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <input type="number" class="form-input" id="quickTransferAmt" placeholder="Amount (GH₵)" style="width:140px; padding:6px 12px; font-size:13px;" min="0.01" step="0.01">
-                <button class="btn btn-emerald" id="quickBankToMomoBtn" onclick="executeQuickBankToMomo()" style="font-size:12px; padding:8px 14px;">Transfer to MoMo Now</button>
+              <div class="quick-transfer-controls">
+                <div class="quick-transfer-amount-wrap">
+                  <label class="form-label" for="quickTransferAmt">Amount (GH₵)</label>
+                  <input type="number" class="form-input" id="quickTransferAmt" placeholder="0.00" min="0.01" step="0.01">
+                </div>
+                <button type="button" class="btn btn-secondary" id="quickBankToMomoBtn" onclick="executeQuickBankToMomo()">Transfer to MoMo</button>
               </div>
             </div>
           </div>
 
           <!-- Account Vault Cards Grid -->
-          <div class="accounts-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-bottom:20px;">
-            <div class="account-vault-card" id="accountCardBank">
+          <div class="accounts-grid">
+            <div class="card account-vault-card" id="accountCardBank">
               <div class="account-vault-header">
-                <div class="account-vault-title"><div class="bd-dot" style="background:var(--blue);color:var(--blue)"></div>Bank Account (Savings)</div>
-                <button class="btn btn-ghost" onclick="openEditBalanceModal('bank')" style="font-size:11px; padding:4px 8px;">Edit Balance</button>
+                <div class="account-vault-title">Bank account (savings)</div>
+                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('bank')">Edit balance</button>
               </div>
               <div class="account-vault-balance" id="vaultBankVal">GH₵0.00</div>
-              <div style="font-size:12px; color:var(--text-d);">Primary Salary Credit Account</div>
+              <div class="account-vault-meta">Primary salary credit account</div>
             </div>
 
-            <div class="account-vault-card" id="accountCardMtnMomo">
+            <div class="card account-vault-card" id="accountCardMtnMomo">
               <div class="account-vault-header">
-                <div class="account-vault-title"><div class="bd-dot" style="background:var(--gold);color:var(--gold)"></div>MTN Mobile Money</div>
-                <button class="btn btn-ghost" onclick="openEditBalanceModal('mtn_momo')" style="font-size:11px; padding:4px 8px;">Edit Balance</button>
+                <div class="account-vault-title">MTN Mobile Money</div>
+                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('mtn_momo')">Edit balance</button>
               </div>
               <div class="account-vault-balance" id="vaultMtnMomoVal">GH₵0.00</div>
-              <div style="font-size:12px; color:var(--text-d);">Primary MoMo Wallet</div>
+              <div class="account-vault-meta">Primary MoMo wallet</div>
             </div>
 
-            <div class="account-vault-card" id="accountCardTelecel">
+            <div class="card account-vault-card" id="accountCardTelecel">
               <div class="account-vault-header">
-                <div class="account-vault-title"><div class="bd-dot" style="background:var(--rose);color:var(--rose)"></div>Telecel Cash</div>
-                <button class="btn btn-ghost" onclick="openEditBalanceModal('telecel_cash')" style="font-size:11px; padding:4px 8px;">Edit Balance</button>
+                <div class="account-vault-title">Telecel Cash</div>
+                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('telecel_cash')">Edit balance</button>
               </div>
               <div class="account-vault-balance" id="vaultTelecelCashVal">GH₵0.00</div>
-              <div style="font-size:12px; color:var(--text-d);">Secondary Mobile Wallet</div>
+              <div class="account-vault-meta">Secondary mobile wallet</div>
             </div>
 
-            <div class="account-vault-card" id="accountCardAtMoney">
+            <div class="card account-vault-card" id="accountCardAtMoney">
               <div class="account-vault-header">
-                <div class="account-vault-title"><div class="bd-dot" style="background:#0284c7;color:#0284c7"></div>AT Money</div>
-                <button class="btn btn-ghost" onclick="openEditBalanceModal('at_money_cash')" style="font-size:11px; padding:4px 8px;">Edit Balance</button>
+                <div class="account-vault-title">AT Money</div>
+                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('at_money_cash')">Edit balance</button>
               </div>
               <div class="account-vault-balance" id="vaultAtMoneyVal">GH₵0.00</div>
-              <div style="font-size:12px; color:var(--text-d);">AirtelTigo Money</div>
+              <div class="account-vault-meta">AirtelTigo Money</div>
             </div>
 
-            <div class="account-vault-card" id="accountCardHome">
+            <div class="card account-vault-card" id="accountCardHome">
               <div class="account-vault-header">
-                <div class="account-vault-title"><div class="bd-dot" style="background:var(--gold);color:var(--gold)"></div>Physical Home Cash</div>
-                <button class="btn btn-ghost" onclick="openEditBalanceModal('home_cash')" style="font-size:11px; padding:4px 8px;">Edit Balance</button>
+                <div class="account-vault-title">Physical home cash</div>
+                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('home_cash')">Edit balance</button>
               </div>
               <div class="account-vault-balance" id="vaultHomeVal">GH₵0.00</div>
-              <div style="font-size:12px; color:var(--text-d);">Drawer / Bedside Cash</div>
+              <div class="account-vault-meta">Cash on hand</div>
             </div>
 
-            <div class="account-vault-card" id="accountCardUsd">
+            <div class="card account-vault-card" id="accountCardUsd">
               <div class="account-vault-header">
-                <div class="account-vault-title"><div class="bd-dot" style="background:var(--emerald);color:var(--emerald)"></div>USD Home Cash ($)</div>
-                <button class="btn btn-ghost" onclick="openEditBalanceModal('usd_home_cash')" style="font-size:11px; padding:4px 8px;">Edit Balance</button>
+                <div class="account-vault-title">USD home cash</div>
+                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('usd_home_cash')">Edit balance</button>
               </div>
               <div>
                 <div class="account-vault-balance" id="vaultUsdVal">$0.00</div>
-                <div style="font-size:13px; color:var(--emerald); font-weight:600;" id="vaultUsdGhsVal">(GH₵0.00)</div>
+                <div class="account-vault-subval" id="vaultUsdGhsVal">(GH₵0.00)</div>
               </div>
-              <div style="font-size:12px; color:var(--text-d);">Hard Currency Savings Reserve</div>
+              <div class="account-vault-meta">Hard currency savings reserve</div>
             </div>
           </div>
         </section>
@@ -661,16 +671,16 @@
         <!-- ===== Investments View ===== -->
         <section class="view" id="view-investments">
           <div class="tabs-row">
-            <div class="tabs">
-              <button class="tab active" data-tab="fixed">Fixed Income</button>
-              <button class="tab" data-tab="stocks">Stocks</button>
+            <div class="tabs" role="tablist" aria-label="Portfolio categories">
+              <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="fixed">Fixed income</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-tab="stocks">Stocks</button>
             </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-ghost" id="syncGseBtn" style="font-size:13px;">Sync GSE Stock Prices</button>
-              <button class="btn btn-primary" id="addInvBtn">Add Investment</button>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" id="syncGseBtn">Sync GSE stock prices</button>
+              <button type="button" class="btn btn-primary" id="addInvBtn">Add investment</button>
             </div>
           </div>
-          <div style="font-size:12px; color:var(--text-d); margin-bottom:14px; display:flex; justify-content:flex-end;">
+          <div class="portfolio-meta">
             <span>Stock prices as of: <strong id="pricesAsOf">-</strong></span>
           </div>
 
@@ -684,29 +694,29 @@
 
         <!-- ===== Debts & Receivables View ===== -->
         <section class="view" id="view-debts">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+          <div class="section-toolbar">
             <div>
-              <h2 style="font-family:'Fraunces',serif; font-size:26px; font-weight:500;">Debts & Receivables</h2>
-              <div style="font-size:13px; color:var(--text-m);">Track money owed to you and money you owe (isolated from net worth)</div>
+              <div class="section-heading">Loans &amp; counterparty balances</div>
+              <div class="section-sub">Tracked separately from liquid cash and net worth until repaid</div>
             </div>
-            <button class="btn btn-primary" onclick="window.openAddDebtModal()">+ Record Loan / Debt</button>
+            <button type="button" class="btn btn-primary" onclick="window.openAddDebtModal()">Record loan / debt</button>
           </div>
 
-          <div class="dash-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+          <div class="debts-grid">
             <!-- Receivables (Lent) Column -->
             <div class="card">
-              <div class="card-label" style="color:var(--emerald); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-                <span>Owed to You (Receivables)</span>
-                <span id="totalReceivablesBadge" style="font-size:14px; font-weight:700;">GH₵0.00</span>
+              <div class="card-header-row">
+                <div class="card-label">Owed to you (receivables)</div>
+                <span class="debt-total-badge debt-total-receivable" id="totalReceivablesBadge">GH₵0.00</span>
               </div>
               <div id="receivablesList" class="exp-list"></div>
             </div>
 
             <!-- Payables (Borrowed) Column -->
             <div class="card">
-              <div class="card-label" style="color:var(--rose); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
-                <span>You Owe (Payables)</span>
-                <span id="totalPayablesBadge" style="font-size:14px; font-weight:700;">GH₵0.00</span>
+              <div class="card-header-row">
+                <div class="card-label">You owe (payables)</div>
+                <span class="debt-total-badge debt-total-payable" id="totalPayablesBadge">GH₵0.00</span>
               </div>
               <div id="payablesList" class="exp-list"></div>
             </div>
@@ -715,150 +725,170 @@
 
         <!-- ===== Reports & Summaries View ===== -->
         <section class="view" id="view-reports">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+          <div class="section-toolbar">
             <div>
-              <div class="card-label">Annual Spend Reports & Aggregation Engine</div>
-              <div style="font-size:20px; font-weight:700; color:var(--text); margin-top:2px;">Yearly Breakdown & Insights</div>
+              <div class="section-heading">Yearly breakdown &amp; insights</div>
+              <div class="section-sub">Annual spending trends, category totals, and PDF statements</div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <label class="form-label" for="reportYearSelect" style="margin:0;">Select Year:</label>
-              <select class="form-input" id="reportYearSelect" onchange="renderReports(parseInt(this.value, 10))" style="width:110px; padding:6px 12px; font-size:13px;"></select>
+            <div class="report-year-control">
+              <label class="form-label" for="reportYearSelect">Year</label>
+              <select class="form-input" id="reportYearSelect" onchange="renderReports(parseInt(this.value, 10))"></select>
             </div>
           </div>
 
           <!-- Annual Spend Overview Card -->
-          <div class="card" style="background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(251,191,36,0.06)); margin-bottom: 20px;">
-            <div class="card-label" style="margin-bottom: 14px;">Annual Spend Summary</div>
-            <div class="cashflow-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap:16px;">
+          <div class="card report-summary-card">
+            <div class="card-header-row">
+              <div class="card-label">Annual spend summary</div>
+            </div>
+            <div class="cashflow-grid cashflow-grid-3">
               <div>
-                <div class="metric-label">Total Year-to-Date Spend</div>
-                <div style="font-size:24px; font-weight:700; color:var(--rose);" id="reportYearTotal">GH₵0.00</div>
+                <div class="metric-label">Total year-to-date spend</div>
+                <div class="metric-val" id="reportYearTotal">GH₵0.00</div>
               </div>
               <div>
-                <div class="metric-label">Average Monthly Expense</div>
-                <div style="font-size:22px; font-weight:600; color:var(--gold);" id="reportMonthlyAvg">GH₵0.00</div>
+                <div class="metric-label">Average monthly spend</div>
+                <div class="metric-val" id="reportMonthlyAvg">GH₵0.00</div>
               </div>
               <div>
-                <div class="metric-label">Highest Spending Month</div>
-                <div style="font-size:20px; font-weight:600; color:var(--indigo);" id="reportHighestMonth">-</div>
+                <div class="metric-label">Highest spending month</div>
+                <div class="metric-val" id="reportHighestMonth">-</div>
               </div>
             </div>
           </div>
 
           <!-- 12-Month Expense Grid Card -->
-          <div class="card" style="margin-bottom: 20px;">
-            <div class="card-label" style="margin-bottom: 16px;">12-Month Expense Breakdown (Jan - Dec)</div>
-            <div class="reports-month-grid" id="reportsMonthGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:12px;"></div>
+          <div class="card report-card-spaced">
+            <div class="card-header-row">
+              <div class="card-label">12-month expense breakdown</div>
+            </div>
+            <div class="reports-month-grid" id="reportsMonthGrid"></div>
           </div>
 
           <!-- Category Spending Distribution -->
-          <div class="card" style="margin-bottom: 20px;">
-            <div class="card-label" style="margin-bottom: 16px;">Category Spending Distribution</div>
-            <div id="reportsCatGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:12px;"></div>
+          <div class="card report-card-spaced">
+            <div class="card-header-row">
+              <div class="card-label">Category spending distribution</div>
+            </div>
+            <div class="reports-cat-grid" id="reportsCatGrid"></div>
           </div>
 
           <!-- Expenditure Statement PDF Generator Card -->
-          <div class="card" style="margin-bottom: 20px;">
-            <div class="card-label" style="margin-bottom: 12px;">Account Expenditure Statement Generator</div>
-            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
-              <div class="form-group" style="flex:1; min-width:140px; margin:0;">
-                <label class="form-label">Start Date</label>
+          <div class="card report-card-spaced">
+            <div class="card-header-row">
+              <div class="card-label">Account expenditure statement</div>
+            </div>
+            <div class="statement-form-row">
+              <div class="form-group">
+                <label class="form-label" for="statement-start-date">Start date</label>
                 <input type="date" class="form-input" id="statement-start-date">
               </div>
-              <div class="form-group" style="flex:1; min-width:140px; margin:0;">
-                <label class="form-label">End Date</label>
+              <div class="form-group">
+                <label class="form-label" for="statement-end-date">End date</label>
                 <input type="date" class="form-input" id="statement-end-date">
               </div>
-              <button class="btn btn-primary" id="export-statement-btn" style="height:42px;">Export Expenditure Statement</button>
+              <button type="button" class="btn btn-primary" id="export-statement-btn">Export expenditure statement</button>
             </div>
           </div>
 
           <!-- Data & Reports Management -->
           <div class="card">
-            <div class="card-label" style="margin-bottom:14px;">Data & Reports Management</div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-ghost" id="exportCsvBtn">Export CSV Report</button>
-              <button class="btn btn-ghost" id="exportPdfBtn">Export PDF Report</button>
-              <button class="btn btn-ghost" id="export-statement-btn-quick">Export Statement PDF</button>
+            <div class="card-header-row">
+              <div class="card-label">Data &amp; exports</div>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV report</button>
+              <button type="button" class="btn btn-secondary" id="exportPdfBtn">Export PDF report</button>
+              <button type="button" class="btn btn-secondary" id="export-statement-btn-quick">Export statement PDF</button>
             </div>
           </div>
         </section>
 
         <!-- ===== Settings View ===== -->
         <section class="view" id="view-settings">
-          <div style="max-width:680px;">
+          <div class="settings-stack">
             <!-- Financial Profile & Payday Preferences -->
-            <div class="card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:18px;">Financial Profile & Payday Preferences</div>
-              <div class="form-group" style="margin-bottom:14px;">
-                <label class="form-label">Display Username</label>
-                <div style="display:flex; gap:10px;">
-                  <input type="text" class="form-input" id="username-input" maxlength="60" placeholder="e.g. Nanakay" style="flex:1;">
-                  <button class="btn btn-primary" id="saveUsernameBtn" onclick="updateUsername(document.getElementById('username-input').value)" style="white-space:nowrap;">Save Username</button>
+            <div class="card">
+              <div class="card-header-row">
+                <div class="card-label">Financial profile &amp; payday preferences</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="username-input">Display username</label>
+                <div class="username-row">
+                  <input type="text" class="form-input" id="username-input" maxlength="60" placeholder="e.g. Nanakay">
+                  <button type="button" class="btn btn-secondary" id="saveUsernameBtn" onclick="updateUsername(document.getElementById('username-input').value)">Save username</button>
                 </div>
               </div>
-              <div class="form-group" style="margin-bottom:14px;">
-                <label class="form-label">Base Monthly Salary / Paycheck (GH₵)</label>
+              <div class="form-group">
+                <label class="form-label" for="setSalary">Base monthly salary / paycheck (GH₵)</label>
                 <input type="number" class="form-input" id="setSalary" step="0.01" min="0">
               </div>
-              <div class="form-group" style="margin-bottom:14px;">
-                <label class="form-label">Monthly Spending Budget Threshold (GH₵)</label>
+              <div class="form-group">
+                <label class="form-label" for="setLimit">Monthly spending budget threshold (GH₵)</label>
                 <input type="number" class="form-input" id="setLimit" step="0.01" min="0">
               </div>
-              <div class="form-group" style="margin-bottom:14px;">
-                <label class="form-label">Payday Day of Month (e.g. 25th)</label>
+              <div class="form-group">
+                <label class="form-label" for="setPayday">Payday day of month (e.g. 25)</label>
                 <input type="number" class="form-input" id="setPayday" min="1" max="31" placeholder="25">
               </div>
-              <div class="form-group" style="margin-bottom:18px;">
-                <label class="form-label">USD Conversion Rate (1 GH₵ = X USD)</label>
+              <div class="form-group">
+                <label class="form-label" for="setUsdRate">USD conversion rate (1 GH₵ = X USD)</label>
                 <input type="number" class="form-input" id="setUsdRate" step="0.0001" min="0.0001" placeholder="0.065">
               </div>
-              <button class="btn btn-primary" id="saveSettingsBtn">Save Preferences</button>
+              <div class="form-actions-row">
+                <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save preferences</button>
+              </div>
             </div>
 
             <!-- Payday Allocation Rules -->
-            <div class="card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:14px;">Payday Allocation Rules (1-Click Salary Routing)</div>
-              <div style="font-size:13px; color:var(--text-m); margin-bottom:16px;">Set default amounts to automatically route when your monthly paycheck arrives:</div>
+            <div class="card">
+              <div class="card-header-row">
+                <div class="card-label">Payday allocation rules</div>
+              </div>
+              <p class="settings-help-text">Set default amounts to route automatically when your monthly paycheck arrives:</p>
               <div class="form-row">
                 <div class="form-group">
-                  <label class="form-label">T-Bills Allocation (GH₵)</label>
+                  <label class="form-label" for="setAllocTbills">T-Bills allocation (GH₵)</label>
                   <input type="number" class="form-input" id="setAllocTbills" placeholder="500.00" step="0.01" min="0">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Bank Savings (GH₵)</label>
+                  <label class="form-label" for="setAllocSavings">Bank savings (GH₵)</label>
                   <input type="number" class="form-input" id="setAllocSavings" placeholder="300.00" step="0.01" min="0">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">MoMo Spending (GH₵)</label>
+                  <label class="form-label" for="setAllocMomo">MoMo spending (GH₵)</label>
                   <input type="number" class="form-input" id="setAllocMomo" placeholder="1100.00" step="0.01" min="0">
                 </div>
               </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;">
-                <button class="btn btn-ghost" id="runPayAllocationBtn" style="font-size:13px; color:var(--gold);">⚡ Run Salary Allocation Now</button>
-                <span style="font-size:11px; color:var(--text-d);" id="lastAllocStatus">Last run: Never</span>
+              <div class="settings-row-split">
+                <button type="button" class="btn btn-secondary" id="runPayAllocationBtn">Run salary allocation now</button>
+                <span class="settings-meta-note" id="lastAllocStatus">Last run: Never</span>
               </div>
             </div>
 
             <!-- Native PWA App Installation -->
-            <div class="card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:12px;">App Installation</div>
-              <p style="font-size:13px; color:var(--text-m); margin-bottom:14px; line-height:1.5;">Install Dycson EconomicOS directly onto your home screen for quick 1-tap launch across mobile and desktop.</p>
-              <button class="btn btn-emerald" id="pwa-install-btn" onclick="triggerPwaInstall()">Install App on Device</button>
-              <div style="font-size:11px; color:var(--text-d); margin-top:10px;">
-                * On iOS Safari, tap the <strong>Share</strong> icon and select <strong>'Add to Home Screen'</strong>.
+            <div class="card">
+              <div class="card-header-row">
+                <div class="card-label">App installation</div>
               </div>
+              <p class="settings-help-text">Install Dycson EconomicOS onto your home screen for quick launch across mobile and desktop.</p>
+              <button type="button" class="btn btn-secondary" id="pwa-install-btn" onclick="triggerPwaInstall()">Install app on device</button>
+              <p class="settings-meta-note settings-meta-note-spaced">
+                On iOS Safari, tap <strong>Share</strong> and choose <strong>Add to Home Screen</strong>.
+              </p>
             </div>
 
             <!-- Appearance -->
-            <div class="card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:18px;">Appearance</div>
-              <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="card">
+              <div class="card-header-row">
+                <div class="card-label">Appearance</div>
+              </div>
+              <div class="settings-row-split">
                 <div>
-                  <div style="font-size:14px;font-weight:600;">Light mode</div>
-                  <div style="font-size:12px;color:var(--text-d);margin-top:2px;">Switch between dark Mica and light Liquid glass</div>
+                  <div class="settings-item-title">Light mode</div>
+                  <div class="settings-meta-note">Switch between light and dark themes</div>
                 </div>
-                <label class="switch">
+                <label class="switch" aria-label="Toggle light mode">
                   <input type="checkbox" id="lightModeSwitch">
                   <span class="switch-track" id="switchTrack"></span>
                   <span class="switch-thumb" id="switchThumb"></span>
@@ -867,121 +897,122 @@
             </div>
 
             <!-- Account & Cloud Synchronization Status -->
-            <div class="card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:18px;">Account &amp; Cloud Synchronization</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div class="card">
+              <div class="card-header-row">
+                <div class="card-label">Account &amp; cloud synchronization</div>
+              </div>
+              <div class="settings-row-split">
                 <div>
-                  <div style="font-size:14px; font-weight:600;" id="settingsAccountName">Account</div>
-                  <div style="font-size:12px; color:var(--emerald); margin-top:2px;" id="settingsAccountStatus">Live Cloud Sync via Supabase Realtime</div>
+                  <div class="settings-item-title" id="settingsAccountName">Account</div>
+                  <div class="settings-status-ok" id="settingsAccountStatus">Live cloud sync via Supabase</div>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn btn-ghost" id="authModalBtn" style="font-size:12px; padding:8px 12px;">Account &amp; Security</button>
-                  <button class="btn btn-ghost" id="settingsSignOutBtn" data-action="sign-out" style="font-size:12px; padding:8px 12px; color:var(--rose);">Sign Out</button>
+                <div class="section-actions">
+                  <button type="button" class="btn btn-secondary" id="authModalBtn">Account &amp; security</button>
+                  <button type="button" class="btn btn-destructive" id="settingsSignOutBtn" data-action="sign-out">Sign out</button>
                 </div>
               </div>
             </div>
 
             <!-- Danger Zone: Confirmed Cloud Account Reset -->
-            <div class="card danger-zone-card" style="margin-bottom:18px;">
-              <div class="card-label" style="color:var(--rose); margin-bottom:10px;">Danger Zone</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-                <div style="max-width:440px;">
-                  <div style="font-size:14px; font-weight:600;">Reset All Account Data</div>
-                  <div style="font-size:12px; color:var(--text-m); margin-top:3px; line-height:1.45;">Permanently delete all your cloud expenses, incomes, transfers, investments, debts, and reset wallet balances to GH₵0.00.</div>
+            <div class="card danger-zone-card">
+              <div class="card-header-row">
+                <div class="card-label danger-label">Danger zone</div>
+              </div>
+              <div class="settings-row-split">
+                <div class="danger-zone-copy">
+                  <div class="settings-item-title">Reset all account data</div>
+                  <div class="settings-meta-note">Permanently delete all your cloud expenses, incomes, transfers, investments, debts, and reset wallet balances to GH₵0.00.</div>
                 </div>
-                <button class="btn btn-ghost" id="resetAccountDataBtn" style="color:var(--rose); border:1px solid rgba(251,113,133,0.35) !important; font-size:12px; padding:8px 14px;">Reset Account Data</button>
+                <button type="button" class="btn btn-destructive" id="resetAccountDataBtn">Reset account data</button>
               </div>
             </div>
 
-            <!-- Whole-Project Simple User Guide (Easy Manual) in Settings Tab -->
-            <section id="user-guide-section" class="mica-card settings-group card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:14px;">Complete Dycson EconomicOS User Guide (User Manual)</div>
+            <!-- Whole-Project User Guide -->
+            <section id="user-guide-section" class="card settings-group">
+              <div class="card-header-row">
+                <div class="card-label">Dycson EconomicOS user guide</div>
+              </div>
 
-              <details class="mica-accordion help-accordion" style="margin-bottom:10px;" open>
-                <summary>1. 🎛️ Dashboard (Your Money Home Screen)</summary>
+              <details class="help-accordion" open>
+                <summary>1. Dashboard overview</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">Think of this as the main control panel for your money.</p>
+                  <p class="guide-intro">Your main control panel for balances, daily limits, and cash flow.</p>
                   <ul class="guide-list">
-                    <li><strong>Total Net Worth:</strong> Your big total score. It adds up all the money in your bank, mobile wallets, cash, and investments into one big number.</li>
-                    <li><strong>Remaining Today:</strong> Your daily allowance. If your budget gives you GH₵50.00 for the day and you buy lunch for GH₵30.00, this number drops to GH₵20.00 left. If you spend less today, your limit for future days automatically goes up!</li>
-                    <li><strong>Daily Baseline:</strong> The standard target amount you aim to spend each day (like GH₵50.00/day).</li>
-                    <li><strong>Payday Countdown:</strong> A progress tracker counting down the days until your next payday or allowance arrives.</li>
-                    <li><strong>Quick Tip:</strong> Tap or hover over any day bar on the chart to see exactly how much you spent on that date.</li>
-                    <li><strong>Cash & Accounts Overview:</strong> A fast look at how much money is sitting in each of your main wallets right now.</li>
+                    <li><strong>Total net worth:</strong> Adds up your bank, mobile money, cash, and investments into a single figure.</li>
+                    <li><strong>Remaining today:</strong> Your dynamic daily allowance. Spending below today's limit raises tomorrow's limit automatically.</li>
+                    <li><strong>Daily baseline:</strong> Your flat target spend per day across the cycle.</li>
+                    <li><strong>Payday countdown:</strong> Tracks progress and days left until your next payday.</li>
+                    <li><strong>Day bars:</strong> Hover or tap any bar on the 7-day chart to inspect spending for that date.</li>
                   </ul>
                 </div>
               </details>
 
-              <details class="mica-accordion help-accordion" style="margin-bottom:10px;">
-                <summary>2. 💳 Accounts / Vaults (Your Digital Pockets)</summary>
+              <details class="help-accordion">
+                <summary>2. Accounts &amp; liquidity vaults</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">This is where your money actually lives day-to-day.</p>
+                  <p class="guide-intro">Where your day-to-day liquid cash lives.</p>
                   <ul class="guide-list">
-                    <li><strong>Supported Pockets:</strong> MTN Mobile Money, Telecel Cash, AT Money, Bank Accounts, Physical Cash at home, and USD Cash.</li>
-                    <li><strong>Balance Updates:</strong> You can manually fix or update the numbers in any wallet whenever you want.</li>
-                    <li><strong>Quick Transfer:</strong> Move money from one pocket to another (like moving money from your Bank to your MoMo wallet) without counting it as spent money.</li>
-                    <li><strong>Empty Pocket Alert:</strong> If you try to spend money from a wallet that has GH₵0.00, the app alerts you so you don't accidentally log money you don't have.</li>
+                    <li><strong>Supported vaults:</strong> MTN Mobile Money, Telecel Cash, AT Money, Bank Account, Physical Home Cash, and USD Home Cash.</li>
+                    <li><strong>Balance updates:</strong> Edit any wallet balance directly whenever you reconcile.</li>
+                    <li><strong>Internal transfers:</strong> Move funds between vaults without counting the move as spending.</li>
                   </ul>
                 </div>
               </details>
 
-              <details class="mica-accordion help-accordion" style="margin-bottom:10px;">
-                <summary>3. 📈 Portfolio (Your Savings & Investments)</summary>
+              <details class="help-accordion">
+                <summary>3. Portfolio &amp; investments</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">This section keeps your long-term money separate from your daily spending money.</p>
+                  <p class="guide-intro">Tracks fixed income and Ghana Stock Exchange holdings separately from daily cash.</p>
                   <ul class="guide-list">
-                    <li><strong>Investment Types:</strong> Track Treasury Bills (T-Bills), GCB Master Wealth, Stocks, or custom investments.</li>
-                    <li><strong>Growth Tracker:</strong> Shows when your investments mature and how much interest or profit they are making.</li>
-                    <li><strong>Empty Cards:</strong> If you have GH₵0.00 in an investment category, it fades into the background so your active investments stay front and center.</li>
+                    <li><strong>Asset types:</strong> Treasury bills, GCB Master Wealth, and stocks with manual or synced market prices.</li>
+                    <li><strong>Maturity &amp; targets:</strong> Track accrued interest, maturity countdowns, and buy/sell price alerts.</li>
                   </ul>
                 </div>
               </details>
 
-              <details class="mica-accordion help-accordion" style="margin-bottom:10px;">
-                <summary>4. 💸 Transactions (Logging Money In & Out)</summary>
+              <details class="help-accordion">
+                <summary>4. Transactions</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">This is where you log everything you spend or earn.</p>
+                  <p class="guide-intro">Log expenses and income quickly and review transfers.</p>
                   <ul class="guide-list">
-                    <li><strong>Expense / Income Switch:</strong> Use the top toggle to switch between Expense (money going out) and Income (money coming in).</li>
-                    <li><strong>Expense Mode (Yellow Button):</strong> Tap category buttons (Food, Transport, Bills) or use One-Tap Presets (+ GH₵10 Transport, + GH₵25 Lunch) to log spending in two seconds. Pick which pocket (MoMo, Cash, Bank) you paid from.</li>
-                    <li><strong>Income Mode (Green Button):</strong> Pick an income type (Salary, Freelance, Gift) or use presets (+ GH₵2,000 Payday). The app fills in the details, lets you edit the exact amount if needed, and adds the money back to your chosen wallet.</li>
-                    <li><strong>History Tabs:</strong> Look back at your past activity split into Expenses, Income, and Transfers.</li>
+                    <li><strong>Expense / Income switch:</strong> Toggle between logging spending and recording money coming in.</li>
+                    <li><strong>Quick presets:</strong> Tap a preset button to populate common Ghana expenses or income entries in one click.</li>
+                    <li><strong>History tabs:</strong> Review Expenses, Income, and Transfers grouped chronologically.</li>
                   </ul>
                 </div>
               </details>
 
-              <details class="mica-accordion help-accordion" style="margin-bottom:10px;">
-                <summary>5. 🤝 Debts & Receivables (Who Owes Who)</summary>
+              <details class="help-accordion">
+                <summary>5. Debts &amp; receivables</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">Never forget who borrowed money from you or who you need to pay back.</p>
+                  <p class="guide-intro">Keep track of money you lent out or borrowed.</p>
                   <ul class="guide-list">
-                    <li><strong>Lent (Money Owed to You):</strong> Keep track of money you gave to friends or family. You can log partial repayments until they pay you back completely.</li>
-                    <li><strong>Borrowed (Money You Owe):</strong> Track loans or money you borrowed, complete with due dates so you pay them back on time.</li>
-                    <li><strong>Isolated Ledger:</strong> Debts &amp; receivables are tracked separately from your liquid cash and net worth until you log actual cash repayments in Transactions or Accounts.</li>
+                    <li><strong>Receivables:</strong> Track loans given to others and record partial repayments until settled.</li>
+                    <li><strong>Payables:</strong> Track amounts you owe with optional due dates.</li>
+                    <li><strong>Isolated ledger:</strong> Kept separate from your liquid cash and net worth.</li>
                   </ul>
                 </div>
               </details>
 
-              <details class="mica-accordion help-accordion" style="margin-bottom:10px;">
-                <summary>6. 📊 Reports & Summaries (Your Money Patterns)</summary>
+              <details class="help-accordion">
+                <summary>6. Reports &amp; statements</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">See big-picture charts showing how you handle your money over time.</p>
+                  <p class="guide-intro">Inspect annual spending patterns and export records.</p>
                   <ul class="guide-list">
-                    <li><strong>Yearly Overview:</strong> See your total spending for the year, your average monthly spend, and your highest spending month.</li>
-                    <li><strong>12-Month Grid:</strong> A month-by-month chart (Jan-Dec) showing which times of the year you spend the most.</li>
-                    <li><strong>Category Breakdown:</strong> Summaries showing what percentage of your money goes to Food vs. Transport vs. Bills vs. Data &amp; Airtime.</li>
+                    <li><strong>Yearly overview:</strong> View total year-to-date spend, monthly average, and highest spending month.</li>
+                    <li><strong>Category distribution:</strong> Compare totals across Food, Transport, Bills, Shopping, Data &amp; Airtime, and Misc.</li>
+                    <li><strong>Exports:</strong> Generate date-range PDF expenditure statements or CSV/PDF reports.</li>
                   </ul>
                 </div>
               </details>
 
-              <details class="mica-accordion help-accordion">
-                <summary>7. ⚙️ Settings (App Controls & Sync)</summary>
+              <details class="help-accordion">
+                <summary>7. Settings &amp; cloud sync</summary>
                 <div class="accordion-body">
-                  <p class="guide-intro">Customize how your app works and looks.</p>
+                  <p class="guide-intro">Configure cycle rules, currency conversion, appearance, and security.</p>
                   <ul class="guide-list">
-                    <li><strong>Budget & Payday Setup:</strong> Change your baseline daily allowance, salary targets, and payday dates.</li>
-                    <li><strong>Real-Time Cloud Sync:</strong> Every change saves directly to your private Supabase cloud account and updates all your signed-in devices live.</li>
-                    <li><strong>Dark / Light Mode:</strong> Switch between Obsidian Dark Mode and Light Mode anytime.</li>
+                    <li><strong>Cycle setup:</strong> Adjust payday day, monthly budget threshold, salary, and USD conversion rate.</li>
+                    <li><strong>Cloud sync:</strong> Signed-in changes save directly to your Supabase cloud account across devices.</li>
                   </ul>
                 </div>
               </details>
@@ -1079,15 +1110,15 @@
 
   <!-- Investment Modal -->
   <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
-        <div class="modal-title" id="modalTitle">Add Investment</div>
-        <button class="modal-close" id="modalClose"></button>
+        <div class="modal-title" id="modalTitle">Add investment</div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close modal"></button>
       </div>
-      <div class="type-selector" id="typeSelector">
-        <button class="type-opt active" data-type="tbill">T-Bill</button>
-        <button class="type-opt" data-type="gcb_master_wealth">GCB Wealth</button>
-        <button class="type-opt" data-type="stock">Stock</button>
+      <div class="type-selector" id="typeSelector" role="group" aria-label="Investment type">
+        <button type="button" class="type-opt active" data-type="tbill">T-Bill</button>
+        <button type="button" class="type-opt" data-type="gcb_master_wealth">GCB Wealth</button>
+        <button type="button" class="type-opt" data-type="stock">Stock</button>
       </div>
       <div id="invForm"></div>
     </div>
@@ -1095,81 +1126,83 @@
 
   <!-- First-Time 10-Second Onboarding Modal -->
   <div class="modal-overlay" id="onboardingModalOverlay" data-locked="true">
-    <div class="modal" id="onboarding-modal" style="max-width:440px;">
-      <div style="text-align:center; margin-bottom:20px;">
-        <img src="assets/logo.png" alt="Dycson EconomicOS" style="margin:0 auto 12px; height:44px; width:auto;" />
-        <div style="font-family:'Fraunces',serif; font-size:24px; font-weight:600;">Set Up Baseline</div>
-        <div style="font-size:13px; color:var(--text-m); margin-top:4px;">Set up your baseline in 10 seconds</div>
+    <div class="modal modal-md" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle">
+      <div class="onboarding-header">
+        <img src="assets/logo.png" alt="Dycson EconomicOS" class="onboarding-logo" />
+        <div class="modal-title onboarding-title" id="onboardingModalTitle">Set up baseline</div>
+        <div class="onboarding-subtitle">Enter your starting balances to initialize your ledger</div>
       </div>
       <form id="onboardingForm">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">1. Monthly Paycheck / Budget (GH₵)</label>
+        <div class="form-group">
+          <label class="form-label" for="onboardSalary">1. Monthly paycheck / budget (GH₵)</label>
           <input type="number" class="form-input" id="onboardSalary" placeholder="e.g. 5000" step="0.01" min="0" required autofocus>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">2. Spendable Liquid Cash (GH₵)</label>
+        <div class="form-group">
+          <label class="form-label" for="onboardCash">2. Spendable liquid cash (GH₵)</label>
           <input type="number" class="form-input" id="onboardCash" placeholder="e.g. 8500" step="0.01" min="0" required>
         </div>
-        <div class="form-group" style="margin-bottom:20px;">
-          <label class="form-label">3. Total Locked Investments (GH₵)</label>
+        <div class="form-group">
+          <label class="form-label" for="onboardInvestments">3. Total locked investments (GH₵)</label>
           <input type="number" class="form-input" id="onboardInvestments" placeholder="e.g. 25000" step="0.01" min="0" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="onboardSubmitBtn" style="width:100%; margin-bottom:10px;">Calculate Net Worth &amp; Launch</button>
-        <button type="button" class="btn btn-ghost" id="skipOnboardingBtn" style="width:100%; font-size:12px;">Skip for now (Start at GH₵0.00)</button>
+        <div class="modal-stack-actions">
+          <button type="submit" class="btn btn-primary btn-full" id="onboardSubmitBtn">Save &amp; continue</button>
+          <button type="button" class="btn btn-secondary btn-full" id="skipOnboardingBtn">Skip for now (start at GH₵0.00)</button>
+        </div>
       </form>
     </div>
   </div>
 
   <!-- Account & Security Modal -->
   <div class="modal-overlay" id="authModalOverlay">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
       <div class="modal-header">
-        <div class="modal-title">Account &amp; Security</div>
-        <button class="modal-close" id="authModalClose"></button>
+        <div class="modal-title" id="authModalTitle">Account &amp; security</div>
+        <button type="button" class="modal-close" id="authModalClose" aria-label="Close modal"></button>
       </div>
 
-      <div style="background:var(--glass); padding:14px 16px; border-radius:12px; margin-bottom:18px;">
-        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-d); font-weight:700;">Signed In As</div>
-        <div style="font-size:14px; font-weight:600; margin-top:4px;" id="accountModalEmail">-</div>
-        <div style="font-size:12px; color:var(--emerald); margin-top:2px;">Live Cloud Sync Active</div>
+      <div class="account-summary-box">
+        <div class="account-summary-label">Signed in as</div>
+        <div class="account-summary-email" id="accountModalEmail">-</div>
+        <div class="account-summary-status">Live cloud sync active</div>
       </div>
 
-      <form id="changePasswordForm" style="margin-bottom:16px;">
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label" for="newAccountPassword">New Password (min 6 characters)</label>
-          <input type="password" class="form-input" id="newAccountPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+      <form id="changePasswordForm" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="newAccountPassword">New password (min 6 characters)</label>
+          <input type="password" class="form-input" id="newAccountPassword" autocomplete="new-password" minlength="6" placeholder="Minimum 6 characters" required>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label" for="confirmAccountPassword">Confirm New Password</label>
-          <input type="password" class="form-input" id="confirmAccountPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        <div class="form-group">
+          <label class="form-label" for="confirmAccountPassword">Confirm new password</label>
+          <input type="password" class="form-input" id="confirmAccountPassword" autocomplete="new-password" minlength="6" placeholder="Repeat new password" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="updatePasswordBtn" style="width:100%;">Update Password</button>
+        <button type="submit" class="btn btn-primary btn-full" id="updatePasswordBtn">Update password</button>
       </form>
 
-      <div style="text-align:center;">
-        <button class="btn btn-ghost" id="signOutBtn" data-action="sign-out" style="width:100%; color:var(--rose);">Sign Out Current User</button>
+      <div class="modal-footer-action">
+        <button type="button" class="btn btn-destructive btn-full" id="signOutBtn" data-action="sign-out">Sign out current user</button>
       </div>
     </div>
   </div>
 
   <!-- Confirmed Reset Account Data Modal -->
   <div class="modal-overlay" id="resetAccountModalOverlay">
-    <div class="modal" style="max-width:420px;">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
       <div class="modal-header">
-        <div class="modal-title" style="color:var(--rose);">Reset All Account Data</div>
-        <button class="modal-close" id="resetModalClose"></button>
+        <div class="modal-title danger-label" id="resetModalTitle">Reset all account data</div>
+        <button type="button" class="modal-close" id="resetModalClose" aria-label="Close modal"></button>
       </div>
-      <p style="font-size:13px; color:var(--text-m); line-height:1.5; margin-bottom:14px;">
+      <p class="modal-body-copy">
         This will permanently delete all your cloud expenses, incomes, transfers, investments, and debts, and reset your wallet balances to <strong>GH₵0.00</strong>. This action cannot be undone.
       </p>
       <form id="resetAccountForm">
-        <div class="form-group" style="margin-bottom:16px;">
+        <div class="form-group">
           <label class="form-label" for="resetConfirmInput">Type <strong>RESET</strong> to confirm</label>
           <input type="text" class="form-input" id="resetConfirmInput" placeholder="RESET" autocomplete="off" required>
         </div>
-        <div style="display:flex; gap:10px;">
-          <button type="button" class="btn btn-ghost" id="cancelResetAccountBtn" style="flex:1;">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="confirmResetAccountBtn" style="flex:1; background:var(--rose); color:#fff;" disabled>Permanently Reset</button>
+        <div class="modal-row-actions">
+          <button type="button" class="btn btn-secondary" id="cancelResetAccountBtn">Cancel</button>
+          <button type="submit" class="btn btn-destructive" id="confirmResetAccountBtn" disabled>Permanently reset</button>
         </div>
       </form>
     </div>
@@ -1177,14 +1210,14 @@
 
   <!-- Internal Transfer Modal -->
   <div class="modal-overlay" id="transferModalOverlay">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
       <div class="modal-header">
-        <div class="modal-title">Internal Transfer (Between Vaults)</div>
-        <button class="modal-close" id="transferModalClose" onclick="closeTransferModal()"></button>
+        <div class="modal-title" id="transferModalTitle">Internal transfer (between vaults)</div>
+        <button type="button" class="modal-close" id="transferModalClose" onclick="closeTransferModal()" aria-label="Close modal"></button>
       </div>
       <form id="transferForm" onsubmit="event.preventDefault(); executeTransferModal();">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">From Account</label>
+        <div class="form-group">
+          <label class="form-label" for="trfFromAccount">From account</label>
           <select class="form-input" id="trfFromAccount">
             <option value="bank_cash">Bank Account (Savings)</option>
             <option value="mtn_momo_cash">MTN Mobile Money</option>
@@ -1193,8 +1226,8 @@
             <option value="home_cash">Physical Home Cash</option>
           </select>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">To Account</label>
+        <div class="form-group">
+          <label class="form-label" for="trfToAccount">To account</label>
           <select class="form-input" id="trfToAccount">
             <option value="mtn_momo_cash">MTN Mobile Money</option>
             <option value="telecel_cash">Telecel Cash</option>
@@ -1203,174 +1236,175 @@
             <option value="home_cash">Physical Home Cash</option>
           </select>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Transfer Amount (GH₵)</label>
+        <div class="form-group">
+          <label class="form-label" for="trfAmount">Transfer amount (GH₵)</label>
           <input type="number" class="form-input" id="trfAmount" placeholder="0.00" step="0.01" min="0.01" oninput="window.onFeeAmountInput('trf', this.value)" required>
         </div>
-        <div style="margin-bottom:14px; background:var(--glass); padding:10px 14px; border-radius:12px;">
-          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
-            <input type="checkbox" id="trfFeeToggle" onchange="window.toggleFeeInput('trf')"> Include Transfer / MoMo Fee
+        <div class="fee-toggle-box">
+          <label class="fee-toggle-label" for="trfFeeToggle">
+            <input type="checkbox" id="trfFeeToggle" onchange="window.toggleFeeInput('trf')">
+            <span>Include transfer / MoMo fee</span>
           </label>
           <div id="trfFeeContainer" style="display:none; margin-top:10px;">
-            <label class="form-label">Fee Amount (GH₵) <span style="font-size:10px; color:var(--text-d);">(E-Levy ~1% over ₵100/day)</span></label>
+            <label class="form-label" for="trfFeeAmount">Fee amount (GH₵) <span class="fee-hint">(E-Levy ~1% over GH₵100/day)</span></label>
             <input type="number" class="form-input" id="trfFeeAmount" placeholder="0.00" step="0.01" min="0">
           </div>
         </div>
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label">Notes (optional)</label>
+        <div class="form-group">
+          <label class="form-label" for="trfNotes">Notes (optional)</label>
           <input type="text" class="form-input" id="trfNotes" maxlength="500" placeholder="e.g. Weekly MoMo allocation">
         </div>
-        <button type="submit" class="btn btn-emerald" id="executeTransferBtn" style="width:100%;">Execute Transfer</button>
+        <button type="submit" class="btn btn-primary btn-full" id="executeTransferBtn">Execute transfer</button>
       </form>
     </div>
   </div>
 
   <!-- Edit Account Balance Modal -->
   <div class="modal-overlay" id="editBalanceModalOverlay">
-    <div class="modal" style="max-width:400px;">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="editBalanceModalTitle">
       <div class="modal-header">
-        <div class="modal-title" id="editBalanceModalTitle">Edit Account Balance</div>
-        <button class="modal-close" onclick="closeEditBalanceModal()"></button>
+        <div class="modal-title" id="editBalanceModalTitle">Edit account balance</div>
+        <button type="button" class="modal-close" onclick="closeEditBalanceModal()" aria-label="Close modal"></button>
       </div>
       <form id="editBalanceForm" onsubmit="event.preventDefault(); saveAccountBalanceModal();">
         <input type="hidden" id="editBalanceAccountType">
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label" id="editBalanceLabel">New Balance Amount</label>
+        <div class="form-group">
+          <label class="form-label" id="editBalanceLabel" for="editBalanceInput">New balance amount</label>
           <input type="number" class="form-input" id="editBalanceInput" step="0.01" min="0" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="saveBalanceBtn" style="width:100%;">Save Balance</button>
+        <button type="submit" class="btn btn-primary btn-full" id="saveBalanceBtn">Save balance</button>
       </form>
     </div>
   </div>
 
   <!-- Payday Allocation Modal -->
   <div class="modal-overlay" id="payAllocationModalOverlay">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="payAllocationTitle">
       <div class="modal-header">
-        <div class="modal-title">1-Click Salary Allocation</div>
-        <button class="modal-close" onclick="window.closePayAllocationModal()"></button>
+        <div class="modal-title" id="payAllocationTitle">1-click salary allocation</div>
+        <button type="button" class="modal-close" onclick="window.closePayAllocationModal()" aria-label="Close modal"></button>
       </div>
-      <div style="font-size:13px; color:var(--text-m); margin-bottom:16px;">
+      <p class="modal-body-copy">
         Review and confirm your payday salary routing for <strong id="allocModalCycle">Cycle</strong>:
-      </div>
+      </p>
       <form id="payAllocationForm" onsubmit="event.preventDefault(); window.confirmPayAllocation();">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Locked Investments (T-Bills)</label>
+        <div class="form-group">
+          <label class="form-label" for="modalAllocTbills">Locked investments (T-Bills)</label>
           <input type="number" class="form-input" id="modalAllocTbills" step="0.01" min="0" required>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Bank Savings Reserve</label>
+        <div class="form-group">
+          <label class="form-label" for="modalAllocSavings">Bank savings reserve</label>
           <input type="number" class="form-input" id="modalAllocSavings" step="0.01" min="0" required>
         </div>
-        <div class="form-group" style="margin-bottom:20px;">
-          <label class="form-label">MoMo Active Spending</label>
+        <div class="form-group">
+          <label class="form-label" for="modalAllocMomo">MoMo active spending</label>
           <input type="number" class="form-input" id="modalAllocMomo" step="0.01" min="0" required>
         </div>
-        <button type="submit" class="btn btn-primary" id="confirmAllocBtn" style="width:100%;">Confirm &amp; Route Salary</button>
+        <button type="submit" class="btn btn-primary btn-full" id="confirmAllocBtn">Confirm &amp; route salary</button>
       </form>
     </div>
   </div>
 
   <!-- Debt Record Modal -->
   <div class="modal-overlay" id="debtModalOverlay">
-    <div class="modal" style="max-width:440px;">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="debtModalTitle">
       <div class="modal-header">
-        <div class="modal-title">Record Loan / Debt</div>
-        <button class="modal-close" onclick="window.closeDebtModal()"></button>
+        <div class="modal-title" id="debtModalTitle">Record loan / debt</div>
+        <button type="button" class="modal-close" onclick="window.closeDebtModal()" aria-label="Close modal"></button>
       </div>
       <form id="debtForm" onsubmit="event.preventDefault(); window.saveDebt();">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Type</label>
+        <div class="form-group">
+          <label class="form-label" for="debtDirection">Type</label>
           <select class="form-input" id="debtDirection" required>
-            <option value="lent">Money You Lent (They owe you)</option>
-            <option value="borrowed">Money You Borrowed (You owe them)</option>
+            <option value="lent">Money you lent (they owe you)</option>
+            <option value="borrowed">Money you borrowed (you owe them)</option>
           </select>
         </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Counterparty (Borrower / Lender Name)</label>
+        <div class="form-group">
+          <label class="form-label" for="debtCounterparty">Counterparty (borrower / lender name)</label>
           <input type="text" class="form-input" id="debtCounterparty" maxlength="100" placeholder="e.g. Kwame Mensah" required>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Total Amount (GH₵)</label>
+            <label class="form-label" for="debtAmount">Total amount (GH₵)</label>
             <input type="number" class="form-input" id="debtAmount" placeholder="500.00" step="0.01" min="0.01" required>
           </div>
           <div class="form-group">
-            <label class="form-label">Due Date (optional)</label>
+            <label class="form-label" for="debtDueDate">Due date (optional)</label>
             <input type="date" class="form-input" id="debtDueDate">
           </div>
         </div>
-        <div class="form-group" style="margin-bottom:18px;">
-          <label class="form-label">Notes (optional)</label>
+        <div class="form-group">
+          <label class="form-label" for="debtNotes">Notes (optional)</label>
           <input type="text" class="form-input" id="debtNotes" maxlength="500" placeholder="e.g. Emergency loan for car repairs">
         </div>
-        <button type="submit" class="btn btn-primary" id="saveDebtBtn" style="width:100%;">Save Record</button>
+        <button type="submit" class="btn btn-primary btn-full" id="saveDebtBtn">Save record</button>
       </form>
     </div>
   </div>
 
   <!-- Repay Debt Modal -->
   <div class="modal-overlay" id="repayDebtModalOverlay">
-    <div class="modal" style="max-width:400px;">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="repayDebtTitle">
       <div class="modal-header">
-        <div class="modal-title">Record Repayment</div>
-        <button class="modal-close" onclick="window.closeRepayDebtModal()"></button>
+        <div class="modal-title" id="repayDebtTitle">Record repayment</div>
+        <button type="button" class="modal-close" onclick="window.closeRepayDebtModal()" aria-label="Close modal"></button>
       </div>
       <form id="repayDebtForm" onsubmit="event.preventDefault(); window.executeRepayDebt();">
         <input type="hidden" id="repayDebtId">
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label" id="repayDebtLabel">Repayment Amount (GH₵)</label>
+        <div class="form-group">
+          <label class="form-label" id="repayDebtLabel" for="repayDebtInput">Repayment amount (GH₵)</label>
           <input type="number" class="form-input" id="repayDebtInput" step="0.01" min="0.01" required>
         </div>
-        <button type="submit" class="btn btn-emerald" id="confirmRepayDebtBtn" style="width:100%;">Record Repayment</button>
+        <button type="submit" class="btn btn-primary btn-full" id="confirmRepayDebtBtn">Record repayment</button>
       </form>
     </div>
   </div>
 
-  <!-- Slide-Over Quick Guide Modal (Microsoft Mica Style) -->
+  <!-- Slide-Over Quick Guide Modal -->
   <div class="modal-overlay slide-over-overlay" id="helpModalOverlay">
-    <div class="slide-over-drawer" id="help-modal">
+    <div class="slide-over-drawer" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpDrawerTitle">
       <div class="slide-over-content">
         <div class="help-drawer-header">
-          <div class="help-drawer-title">Dycson EconomicOS Quick Guide</div>
-          <button class="modal-close" id="helpModalClose">✕</button>
+          <div class="help-drawer-title" id="helpDrawerTitle">Dycson EconomicOS quick guide</div>
+          <button type="button" class="modal-close" id="helpModalClose" aria-label="Close guide"></button>
         </div>
         <div class="help-drawer-body">
           <details class="help-accordion" open>
-            <summary>🎯 What is Today's Spending Cash?</summary>
+            <summary>What is Today's spending cash?</summary>
             <div class="accordion-body">
               <p><strong>Summary:</strong> How your daily allowance works.</p>
-              <p style="margin-top:6px;"><strong>Details:</strong> Explains how buying a big internet data bundle today reduces tomorrow's daily limit automatically so you never run out of money before payday!</p>
+              <p class="accordion-detail">Explains how spending more today automatically adjusts tomorrow's daily limit so you stay within your payday budget.</p>
             </div>
           </details>
 
           <details class="help-accordion">
-            <summary>📱 Why are MTN, Telecel, and AT Money Separated?</summary>
+            <summary>Why are MTN, Telecel, and AT Money separated?</summary>
             <div class="accordion-body">
               <p><strong>Summary:</strong> Managing your digital cash vaults.</p>
-              <p style="margin-top:6px;"><strong>Details:</strong> Explains keeping cash in separate telco pockets (MTN MoMo, Telecel Cash, AT Money, Bank, and Physical Cash) to track every wallet accurately down to the exact pesewa.</p>
+              <p class="accordion-detail">Keeping cash in separate telco vaults, bank, and physical cash helps every wallet match your real balances down to the pesewa.</p>
             </div>
           </details>
 
           <details class="help-accordion">
-            <summary>🛡️ What is Emergency Survival Time (Runway)?</summary>
+            <summary>What is emergency runway?</summary>
             <div class="accordion-body">
               <p><strong>Summary:</strong> Your safety survival timer.</p>
-              <p style="margin-top:6px;"><strong>Details:</strong> Explains how many months you could keep living comfortably if you stopped earning money today by dividing your total spendable cash by monthly expenses.</p>
+              <p class="accordion-detail">Estimates how many months your total liquid cash can cover your average monthly expenses.</p>
             </div>
           </details>
 
           <details class="help-accordion">
-            <summary>💸 How do Airtime, Data, and Fees work?</summary>
+            <summary>How do airtime, data, and fees work?</summary>
             <div class="accordion-body">
               <p><strong>Summary:</strong> Logging daily telco expenses accurately.</p>
-              <p style="margin-top:6px;"><strong>Details:</strong> Explains how counting extra transfer fees, airtime purchases, and E-Levy charges keeps your real phone balances matching your app balances perfectly.</p>
+              <p class="accordion-detail">Counting transfer fees, airtime purchases, and E-Levy charges keeps your mobile wallet balances accurate.</p>
             </div>
           </details>
         </div>
         <div class="help-drawer-footer">
-          <p style="margin-bottom:10px;">Need the full guide? Explore complete instructions for payday piggy banks, proof-of-funds statements, and app settings.</p>
-          <button class="btn btn-primary" id="go-to-full-settings-guide" style="width:100%;">Open Full Guide in Settings →</button>
+          <p class="help-footer-copy">Need the full guide? Explore complete instructions for payday routing, statements, and app settings.</p>
+          <button type="button" class="btn btn-primary btn-full" id="go-to-full-settings-guide">Open full guide in Settings</button>
         </div>
       </div>
     </div>
