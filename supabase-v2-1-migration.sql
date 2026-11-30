@@ -52,19 +52,12 @@ ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS custom_presets jsonb NOT NU
 -- 4. Enable Row-Level Security & owner-only policy on public.accounts
 ALTER TABLE public.accounts ENABLE ROW LEVEL SECURITY;
 
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies
-    WHERE schemaname = 'public' AND tablename = 'accounts' AND policyname = 'Users manage own accounts'
-  ) THEN
-    CREATE POLICY "Users manage own accounts"
-      ON public.accounts
-      FOR ALL
-      USING (auth.uid() = user_id)
-      WITH CHECK (auth.uid() = user_id);
-  END IF;
-END $$;
+DROP POLICY IF EXISTS "Users manage own accounts" ON public.accounts;
+CREATE POLICY "Users manage own accounts"
+  ON public.accounts
+  FOR ALL
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
 
 -- 5. Publish public.accounts for Supabase Realtime
 DO $$
@@ -92,11 +85,11 @@ SELECT
 FROM public.profiles p
 CROSS JOIN LATERAL (
   VALUES
-    ('bank_cash',     'Bank Account (Savings)', 'bank', '',        'GHS', p.bank_cash,     true,  10),
-    ('mtn_momo_cash', 'MTN Mobile Money',       'momo', 'MTN',     'GHS', p.mtn_momo_cash, false, 20),
-    ('telecel_cash',  'Telecel Cash',           'momo', 'Telecel', 'GHS', p.telecel_cash,  false, 30),
-    ('at_money_cash', 'AT Money',               'momo', 'AT',      'GHS', p.at_money_cash, false, 40),
-    ('home_cash',     'Physical Home Cash',     'cash', '',        'GHS', p.home_cash,     false, 50),
-    ('usd_home_cash', 'USD Cash (Home)',        'cash', '',        'USD', p.usd_home_cash, false, 60)
+    ('bank_cash',     'Bank Account (Savings)', 'bank', '',        'GHS', (to_jsonb(p)->>'bank_cash')::numeric,                                                          true,  10),
+    ('mtn_momo_cash', 'MTN Mobile Money',       'momo', 'MTN',     'GHS', COALESCE((to_jsonb(p)->>'mtn_momo_cash')::numeric, (to_jsonb(p)->>'momo_cash')::numeric, 0), false, 20),
+    ('telecel_cash',  'Telecel Cash',           'momo', 'Telecel', 'GHS', (to_jsonb(p)->>'telecel_cash')::numeric,                                                       false, 30),
+    ('at_money_cash', 'AT Money',               'momo', 'AT',      'GHS', (to_jsonb(p)->>'at_money_cash')::numeric,                                                      false, 40),
+    ('home_cash',     'Physical Home Cash',     'cash', '',        'GHS', (to_jsonb(p)->>'home_cash')::numeric,                                                          false, 50),
+    ('usd_home_cash', 'USD Cash (Home)',        'cash', '',        'USD', (to_jsonb(p)->>'usd_home_cash')::numeric,                                                      false, 60)
 ) AS v(slug, name, account_type, provider, currency, balance, is_default, sort_order)
 ON CONFLICT (user_id, slug) WHERE slug IS NOT NULL DO NOTHING;
