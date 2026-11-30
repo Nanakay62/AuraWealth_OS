@@ -442,6 +442,25 @@ function toggleDisplayCurrency() {
   toast(`Currency switched to ${state.displayCurrency}`, 'info');
 }
 
+function applyReduceTransparency(enabled) {
+  const on = Boolean(enabled);
+  document.documentElement.classList.toggle('reduce-transparency', on);
+  const sw = document.getElementById('reduceTransparencySwitch');
+  if (sw) sw.checked = on;
+  const thumb = document.getElementById('reduceTransparencyThumb');
+  const track = document.getElementById('reduceTransparencyTrack');
+  if (thumb && track) {
+    thumb.style.left = on ? '23px' : '3px';
+    track.style.background = on ? 'var(--primary)' : 'var(--border-control)';
+  }
+}
+
+function toggleReduceTransparency() {
+  const next = !document.documentElement.classList.contains('reduce-transparency');
+  safePrefSet('aura_reduce_transparency', next ? '1' : '0');
+  applyReduceTransparency(next);
+}
+
 function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme') || 'dark';
   const next = current === 'light' ? 'dark' : 'light';
@@ -453,6 +472,7 @@ function initTheme() {
   const saved = safePrefGet('aura_theme');
   const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
   applyTheme(saved || (prefersLight ? 'light' : 'dark'));
+  applyReduceTransparency(safePrefGet('aura_reduce_transparency') === '1');
 
   const savedCurrency = safePrefGet('aura_currency');
   if (savedCurrency === 'USD' || savedCurrency === 'GHS') {
@@ -4328,15 +4348,17 @@ function bindEvents() {
     currBtn.addEventListener('click', toggleDisplayCurrency);
   }
 
-  // Theme Switches
+  // Theme & Transparency Switches
   const themeBtn = document.getElementById('themeToggleBtn');
   const authThemeBtn = document.getElementById('authThemeToggleBtn');
   const lightSw = document.getElementById('lightModeSwitch');
   const swTrack = document.getElementById('switchTrack');
+  const reduceTransSw = document.getElementById('reduceTransparencySwitch');
   if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
   if (authThemeBtn) authThemeBtn.addEventListener('click', toggleTheme);
   if (lightSw) lightSw.addEventListener('change', toggleTheme);
   if (swTrack) swTrack.addEventListener('click', () => { if (lightSw) lightSw.click(); });
+  if (reduceTransSw) reduceTransSw.addEventListener('change', toggleReduceTransparency);
 
   // Portfolio Tabs
   document.querySelectorAll('.tab[data-tab]').forEach(tab => {
@@ -4755,6 +4777,132 @@ function initModalFocusTrap() {
   });
 }
 
+// ---- Chromium Phone Bottom-Nav Edge Refraction (Section 8) ----
+function initEdgeLens() {
+  const bar = document.querySelector('.mobile-nav.bottom-nav');
+  const img = document.getElementById('edgeLensMap');
+  if (!bar || !img) return;
+
+  const chromium = Boolean(
+    navigator.userAgentData &&
+    Array.isArray(navigator.userAgentData.brands) &&
+    navigator.userAgentData.brands.some(b => b.brand === 'Chromium')
+  );
+  const solid = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)')
+    : { matches: false };
+  const isAndroid = (navigator.userAgentData && navigator.userAgentData.platform === 'Android') ||
+    /Android/i.test(navigator.userAgent || '');
+
+  let stutterDisabled = Boolean(
+    (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
+  );
+  const RIM = 14;
+  const RADIUS = 24;
+  let lastW = 0;
+  let lastH = 0;
+
+  function build() {
+    const w = bar.offsetWidth;
+    const h = bar.offsetHeight;
+    const on = chromium &&
+      !stutterDisabled &&
+      !solid.matches &&
+      !document.documentElement.classList.contains('reduce-transparency') &&
+      w > 0 &&
+      h > 0;
+    bar.classList.toggle('has-lens', on);
+    if (!on) return;
+    if (w === lastW && h === lastH && img.getAttribute('href')) return;
+
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    if (!g) return;
+    const d = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const px = x + 0.5 - w / 2;
+        const py = y + 0.5 - h / 2;
+        const qx = Math.abs(px) - (w / 2 - RADIUS);
+        const qy = Math.abs(py) - (h / 2 - RADIUS);
+        let nx = 0;
+        let ny = 0;
+        if (qx > 0 && qy > 0) {
+          const l = Math.hypot(qx, qy);
+          nx = qx / l;
+          ny = qy / l;
+        } else if (qx > qy) {
+          nx = 1;
+        } else {
+          ny = 1;
+        }
+        const depth = -(Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - RADIUS);
+        const k = Math.pow(Math.max(0, 1 - Math.max(depth, 0) / RIM), 2);
+        const i = (y * w + x) * 4;
+        d.data[i] = 128 - 127 * k * nx * Math.sign(px);
+        d.data[i + 1] = 128 - 127 * k * ny * Math.sign(py);
+        d.data[i + 2] = 128;
+        d.data[i + 3] = 255;
+      }
+    }
+    g.putImageData(d, 0, 0);
+    img.setAttribute('width', w);
+    img.setAttribute('height', h);
+    img.setAttribute('href', c.toDataURL());
+    lastW = w;
+    lastH = h;
+  }
+
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(build).observe(bar);
+  } else {
+    window.addEventListener('resize', build, { passive: true });
+  }
+  if (solid.addEventListener) solid.addEventListener('change', build);
+  else if (solid.addListener) solid.addListener(build);
+
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(build).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  }
+
+  // Turn off refraction automatically if scrolling stutters on a low-end Android device
+  if (chromium && isAndroid && !stutterDisabled) {
+    let lastTs = 0;
+    let slowCount = 0;
+    let idleTimer = null;
+    const onScrollCheck = () => {
+      if (!bar.classList.contains('has-lens')) return;
+      const now = performance.now();
+      if (lastTs > 0) {
+        const dt = now - lastTs;
+        if (dt > 50 && dt < 250) {
+          slowCount += 1;
+          if (slowCount >= 4) {
+            stutterDisabled = true;
+            window.removeEventListener('scroll', onScrollCheck);
+            build();
+            return;
+          }
+        } else if (dt <= 34) {
+          slowCount = 0;
+        }
+      }
+      lastTs = now;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => { lastTs = 0; }, 180);
+    };
+    window.addEventListener('scroll', onScrollCheck, { passive: true });
+  }
+
+  build();
+}
+
 // ---- Initialization ----
 function init() {
   console.log('[Aura] Strictly-online cloud init started...');
@@ -4764,6 +4912,7 @@ function init() {
   try { updateConnectivityBanner(); } catch (e) { console.warn('updateConnectivityBanner error:', e); }
   try { bindEvents(); } catch (e) { console.warn('bindEvents error:', e); }
   try { initModalFocusTrap(); } catch (e) { console.warn('initModalFocusTrap error:', e); }
+  try { initEdgeLens(); } catch (e) { console.warn('initEdgeLens error:', e); }
   try { populateReportYearOptions(); } catch (e) { console.warn('populateReportYearOptions error:', e); }
   try {
     const dateInput = document.getElementById('expDate');

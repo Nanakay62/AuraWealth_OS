@@ -894,6 +894,17 @@
                   <span class="switch-thumb" id="switchThumb"></span>
                 </label>
               </div>
+              <div class="settings-row-split settings-row-divider">
+                <div>
+                  <div class="settings-item-title">Reduce transparency</div>
+                  <div class="settings-meta-note">Use solid surfaces instead of frosted glass and edge refraction</div>
+                </div>
+                <label class="switch" aria-label="Reduce transparency">
+                  <input type="checkbox" id="reduceTransparencySwitch">
+                  <span class="switch-track" id="reduceTransparencyTrack"></span>
+                  <span class="switch-thumb" id="reduceTransparencyThumb"></span>
+                </label>
+              </div>
             </div>
 
             <!-- Account & Cloud Synchronization Status -->
@@ -1046,6 +1057,12 @@
       <span class="nav-label">More</span>
     </button>
   </nav>
+  <svg class="edge-lens-svg" width="0" height="0" aria-hidden="true">
+    <filter id="edgeLens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage id="edgeLensMap" x="0" y="0" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
 
   <!-- More Options Sheet / Modal -->
   <div class="modal-overlay more-menu-overlay" id="moreMenuModalOverlay">
