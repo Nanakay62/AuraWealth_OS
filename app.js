@@ -1808,7 +1808,15 @@ function renderDashboard() {
   const activeSpendBadgeEl = document.getElementById('activeSpendBadge');
 
   if (activeSpendTargetEl) activeSpendTargetEl.textContent = fmt(limit);
-  if (activeSpendSpentEl) activeSpendSpentEl.textContent = `- ${fmt(paydayCycleExp)}`;
+  if (activeSpendSpentEl) {
+    if (paydayCycleExp <= 0) {
+      activeSpendSpentEl.textContent = fmt(0);
+      activeSpendSpentEl.style.color = '';
+    } else {
+      activeSpendSpentEl.textContent = fmt(paydayCycleExp);
+      activeSpendSpentEl.style.color = (limit > 0 && paydayCycleExp > limit) ? 'var(--danger)' : '';
+    }
+  }
   if (activeSpendRemainingEl) {
     activeSpendRemainingEl.textContent = fmt(remainingToSpend);
     activeSpendRemainingEl.style.color = remainingToSpend >= 0 ? '' : 'var(--danger)';
