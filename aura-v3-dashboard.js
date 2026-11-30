@@ -64,15 +64,18 @@
 
     const history = (window.state && window.state.history) || [];
     const MIN_TREND_POINTS = 5;
-    if (history.length < MIN_TREND_POINTS) {
+    const vals = history.map(h => h.netWorth || 0);
+    const hasVariation = vals.length >= MIN_TREND_POINTS && Math.max(...vals) > Math.min(...vals);
+
+    // Compact Option 1 Net Worth strip: keep sparkline hidden and only show trend pill when net worth actually varies
+    sparkWrap.innerHTML = '';
+    sparkWrap.hidden = true;
+    if (!hasVariation) {
       row.innerHTML = '';
       row.hidden = true;
-      sparkWrap.innerHTML = '';
-      sparkWrap.hidden = true;
       return;
     }
     row.hidden = false;
-    sparkWrap.hidden = false;
 
     const sorted = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
     const first = sorted[0].netWorth || 0;
@@ -98,39 +101,6 @@
     row.innerHTML = `
       <span class="nw-trend-badge ${isUp ? 'up' : 'down'}">${arrow}${isUp ? '+' : ''}${pct.toFixed(1)}% ${periodLabel}</span>
       <span class="nw-trend-usd">${fmtFn(Math.abs(delta))}</span>
-    `;
-
-    // build sparkline path
-    const W = 400, H = 100, PAD = 6;
-    const vals = sorted.map(h => h.netWorth || 0);
-    const min = Math.min(...vals), max = Math.max(...vals);
-    const range = (max - min) || 1;
-    const stepX = (W - PAD * 2) / Math.max(1, vals.length - 1);
-    const pts = vals.map((v, i) => {
-      const x = PAD + i * stepX;
-      const y = PAD + (H - PAD * 2) * (1 - (v - min) / range);
-      return [x, y];
-    });
-    const linePath = smoothPath(pts);
-    const fillPath = `${linePath} L${pts[pts.length - 1][0]},${H} L${pts[0][0]},${H} Z`;
-    const lastPt = pts[pts.length - 1];
-
-    sparkWrap.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="nwSparkGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="${isUp ? '#818cf8' : '#fb7185'}"/>
-            <stop offset="100%" stop-color="${isUp ? '#34d399' : '#f59e0b'}"/>
-          </linearGradient>
-          <linearGradient id="nwSparkFillGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${isUp ? '#34d399' : '#fb7185'}" stop-opacity="0.28"/>
-            <stop offset="100%" stop-color="${isUp ? '#34d399' : '#fb7185'}" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path class="nw-spark-fill" d="${fillPath}"/>
-        <path class="nw-spark-line" d="${linePath}"/>
-        <circle class="nw-spark-dot" cx="${lastPt[0]}" cy="${lastPt[1]}" r="4.5"/>
-      </svg>
     `;
   }
 

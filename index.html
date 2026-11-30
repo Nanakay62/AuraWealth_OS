@@ -61,101 +61,143 @@
     <span>You are offline. Reconnect to the internet to load live data or save changes.</span>
   </div>
 
-  <!-- Animated Ambient Orbs -->
-  <div class="bg-canvas">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-
   <!-- Full-Screen Boot Splash -->
   <div class="boot-loader" id="appBootLoader">
     <img src="assets/logo.png" alt="Dycson EconomicOS" class="boot-logo" />
     <div class="boot-spinner" id="bootSpinner" aria-hidden="true"></div>
-    <div id="bootStatusText" class="boot-status">Connecting to your cloud ledger...</div>
-    <button class="btn btn-primary boot-retry-btn" id="bootRetryBtn" type="button" style="display:none;">Retry connection</button>
+    <div id="bootStatusText" class="boot-status">Loading your account</div>
+    <button class="btn btn-primary boot-retry-btn" id="bootRetryBtn" type="button" style="display:none;">Try again</button>
   </div>
 
   <!-- Full-Screen Required Sign-In Gateway -->
   <div class="auth-screen" id="authScreen">
     <button class="icon-btn auth-screen-theme-btn" id="authThemeToggleBtn" type="button" title="Toggle light or dark theme" aria-label="Toggle light or dark theme"></button>
-    <div class="auth-card">
-      <div class="auth-brand">
-        <img src="assets/logo.png" alt="Dycson EconomicOS" />
-        <h1 class="auth-brand-title">Dycson EconomicOS</h1>
-        <p class="auth-brand-sub">Sign in to access your real-time cloud wealth ledger across all devices.</p>
+    <main class="auth-shell">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <img src="assets/logo.png" alt="" aria-hidden="true" class="auth-logo-mark" />
+          <div class="auth-brand-name">Dycson EconomicOS</div>
+        </div>
+
+        <h1 class="auth-screen-title" id="authScreenTitle" tabindex="-1">Sign in</h1>
+        <p class="auth-screen-lead" id="authScreenLead" hidden></p>
+
+        <div class="auth-feedback" id="authFeedback" role="alert" aria-live="polite">
+          <span class="auth-feedback-icon" id="authFeedbackIcon" aria-hidden="true"></span>
+          <span class="auth-feedback-text" id="authFeedbackText"></span>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="authSignInForm" class="auth-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="authEmail">Email</label>
+            <input type="email" class="form-input" id="authEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
+            <div class="field-error" id="authEmailError"></div>
+          </div>
+          <div class="form-group">
+            <div class="auth-label-row">
+              <label class="form-label" for="authPassword">Password</label>
+              <button type="button" class="btn-link auth-inline-link" id="forgotPassBtn">Forgot password?</button>
+            </div>
+            <div class="password-field-wrap">
+              <input type="password" class="form-input password-input" id="authPassword" autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" class="password-toggle-btn" data-toggle-password="authPassword" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <div class="field-error" id="authPasswordError"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="signInBtn">Sign in</button>
+        </form>
+
+        <!-- Create Account Form -->
+        <form id="authSignUpForm" class="auth-form" style="display:none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signUpName">Name (optional)</label>
+            <input type="text" class="form-input" id="signUpName" autocomplete="name" maxlength="60" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signUpEmail">Email</label>
+            <input type="email" class="form-input" id="signUpEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
+            <div class="field-error" id="signUpEmailError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signUpPassword">Password</label>
+            <div class="password-field-wrap">
+              <input type="password" class="form-input password-input" id="signUpPassword" autocomplete="new-password" minlength="6" placeholder="Create a password" aria-describedby="signUpPasswordHelper" required>
+              <button type="button" class="password-toggle-btn" data-toggle-password="signUpPassword" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <div class="field-helper" id="signUpPasswordHelper">At least 6 characters</div>
+            <div class="field-error" id="signUpPasswordError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signUpPasswordConfirm">Confirm password</label>
+            <div class="password-field-wrap">
+              <input type="password" class="form-input password-input" id="signUpPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="Repeat your password" required>
+              <button type="button" class="password-toggle-btn" data-toggle-password="signUpPasswordConfirm" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <div class="field-error" id="signUpPasswordConfirmError"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="signUpBtn">Create account</button>
+        </form>
+
+        <!-- Email Link Form -->
+        <form id="authMagicForm" class="auth-form" style="display:none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="magicEmail">Email</label>
+            <input type="email" class="form-input" id="magicEmail" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="you@example.com" required>
+            <div class="field-error" id="magicEmailError"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="sendMagicBtn">Send sign-in link</button>
+        </form>
+
+        <!-- Link Sent Confirmation View -->
+        <div id="authLinkSentView" class="auth-form" style="display:none;">
+          <p class="auth-sent-copy">If <strong id="linkSentEmail"></strong> can sign in, a link is on its way. Check spam too.</p>
+          <button type="button" class="btn btn-secondary btn-full" id="resendMagicBtn">Resend link</button>
+          <div class="auth-switch-row">
+            <button type="button" class="btn-link" id="useDifferentEmailBtn">Use a different email</button>
+          </div>
+        </div>
+
+        <!-- Password Recovery Form -->
+        <form id="authRecoveryForm" class="auth-form" style="display:none;" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="recoveryPassword">New password</label>
+            <div class="password-field-wrap">
+              <input type="password" class="form-input password-input" id="recoveryPassword" autocomplete="new-password" minlength="6" placeholder="New password" aria-describedby="recoveryPasswordHelper" required>
+              <button type="button" class="password-toggle-btn" data-toggle-password="recoveryPassword" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <div class="field-helper" id="recoveryPasswordHelper">At least 6 characters</div>
+            <div class="field-error" id="recoveryPasswordError"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="recoveryPasswordConfirm">Confirm password</label>
+            <div class="password-field-wrap">
+              <input type="password" class="form-input password-input" id="recoveryPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="Repeat your new password" required>
+              <button type="button" class="password-toggle-btn" data-toggle-password="recoveryPasswordConfirm" aria-pressed="false" aria-label="Show password">Show</button>
+            </div>
+            <div class="field-error" id="recoveryPasswordConfirmError"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="saveRecoveryPassBtn">Save password</button>
+        </form>
+
+        <!-- Screen Mode Controls (.auth-tab-btn preserved) -->
+        <div class="auth-tabs-area" id="authScreenTabs">
+          <div class="auth-divider" id="authOrDivider"><span>or</span></div>
+          <button class="auth-tab-btn btn btn-secondary btn-full" type="button" data-auth-tab="magic" id="authMagicTabBtn">Email me a sign-in link</button>
+          <div class="auth-switch-row" id="authSwitchToSignUp">
+            <span>New here?</span>
+            <button class="auth-tab-btn btn-link" type="button" data-auth-tab="signup">Create account</button>
+          </div>
+          <div class="auth-switch-row" id="authSwitchToSignIn" hidden>
+            <span>Already have an account?</span>
+            <button class="auth-tab-btn btn-link" type="button" data-auth-tab="signin">Sign in</button>
+          </div>
+          <div class="auth-switch-row" id="authBackToSignIn" hidden>
+            <button class="auth-tab-btn btn-link" type="button" data-auth-tab="signin">Back to sign in</button>
+          </div>
+        </div>
       </div>
-
-      <div class="auth-tabs" id="authScreenTabs" role="tablist" aria-label="Authentication methods">
-        <button class="auth-tab-btn active" type="button" role="tab" aria-selected="true" data-auth-tab="signin">Sign in</button>
-        <button class="auth-tab-btn" type="button" role="tab" aria-selected="false" data-auth-tab="signup">Create account</button>
-        <button class="auth-tab-btn" type="button" role="tab" aria-selected="false" data-auth-tab="magic">Magic link</button>
-      </div>
-
-      <div class="auth-feedback" id="authFeedback" role="alert"></div>
-
-      <!-- Sign In Form -->
-      <form id="authSignInForm" class="auth-form">
-        <div class="form-group">
-          <label class="form-label" for="authEmail">Email address</label>
-          <input type="email" class="form-input" id="authEmail" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="authPassword">Password</label>
-          <input type="password" class="form-input" id="authPassword" autocomplete="current-password" placeholder="Enter your password" required>
-        </div>
-        <div class="auth-forgot-row">
-          <button type="button" class="btn btn-text btn-sm" id="forgotPassBtn">Forgot password?</button>
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="signInBtn">Sign in</button>
-      </form>
-
-      <!-- Create Account Form -->
-      <form id="authSignUpForm" class="auth-form" style="display:none;">
-        <div class="form-group">
-          <label class="form-label" for="signUpName">Display name (optional)</label>
-          <input type="text" class="form-input" id="signUpName" maxlength="60" placeholder="e.g. Nanakay">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="signUpEmail">Email address</label>
-          <input type="email" class="form-input" id="signUpEmail" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="signUpPassword">Password (min 6 characters)</label>
-          <input type="password" class="form-input" id="signUpPassword" autocomplete="new-password" minlength="6" placeholder="Minimum 6 characters" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="signUpPasswordConfirm">Confirm password</label>
-          <input type="password" class="form-input" id="signUpPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="Repeat your password" required>
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="signUpBtn">Create account</button>
-      </form>
-
-      <!-- Magic Link Form -->
-      <form id="authMagicForm" class="auth-form" style="display:none;">
-        <div class="form-group">
-          <label class="form-label" for="magicEmail">Email address for magic link</label>
-          <input type="email" class="form-input" id="magicEmail" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="sendMagicBtn">Send magic sign-in link</button>
-      </form>
-
-      <!-- Password Recovery Form -->
-      <form id="authRecoveryForm" class="auth-form" style="display:none;">
-        <p class="auth-recovery-hint">Enter a new password for your account:</p>
-        <div class="form-group">
-          <label class="form-label" for="recoveryPassword">New password (min 6 characters)</label>
-          <input type="password" class="form-input" id="recoveryPassword" autocomplete="new-password" minlength="6" placeholder="Minimum 6 characters" required>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="recoveryPasswordConfirm">Confirm new password</label>
-          <input type="password" class="form-input" id="recoveryPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="Repeat your new password" required>
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="saveRecoveryPassBtn">Update password</button>
-      </form>
-
-      <div class="auth-footer-note">Encrypted cloud sync powered by Supabase Auth &amp; Row-Level Security</div>
-    </div>
+    </main>
   </div>
 
   <div class="app-window">
@@ -218,36 +260,38 @@
         <section class="view active" id="view-dashboard">
           <div class="dash-grid">
 
-            <!-- Card 1: Net Worth Card with Liquid vs Total Toggle -->
+            <!-- Card 1: Net Worth Strip (Compact 3-Column Overview) -->
             <div class="card net-worth-card">
-              <div class="nw-content">
-                <div class="nw-header-row">
-                  <div class="card-label" id="nwCardLabel">Total net worth</div>
-                  <div class="nw-pill-toggle" role="group" aria-label="Net worth scope">
-                    <button type="button" class="nw-pill-opt active" id="nwModeTotal" aria-pressed="true" onclick="setNwMode('total')">Total worth</button>
-                    <button type="button" class="nw-pill-opt" id="nwModeLiquid" aria-pressed="false" onclick="setNwMode('liquid')">Liquid cash</button>
+              <div class="nw-content nw-strip">
+                <div class="nw-col nw-col-primary">
+                  <div class="nw-header-row">
+                    <div class="card-label" id="nwCardLabel">Total net worth</div>
+                    <div class="nw-pill-toggle" role="group" aria-label="Net worth scope">
+                      <button type="button" class="nw-pill-opt active" id="nwModeTotal" aria-pressed="true" onclick="setNwMode('total')">Total worth</button>
+                      <button type="button" class="nw-pill-opt" id="nwModeLiquid" aria-pressed="false" onclick="setNwMode('liquid')">Liquid cash</button>
+                    </div>
                   </div>
+                  <div class="net-worth-value" id="net-worth-val">GH₵0.00</div>
+                  <div class="net-worth-sub" id="netWorthSecondary">≈ US$0.00</div>
+                  <span id="salaryDisplay" hidden></span>
                 </div>
-                <div class="net-worth-value" id="net-worth-val">GH₵0.00</div>
-                <div class="net-worth-sub" id="netWorthSecondary">USD $0.00</div>
 
-                <div class="nw-breakdown">
-                  <div class="bd-item">
-                    <div class="bd-label">Liquid cash</div>
-                    <div class="bd-value" id="liquidCash">GH₵0.00</div>
-                  </div>
-                  <div class="bd-item">
-                    <div class="bd-label">Locked investments</div>
-                    <div class="bd-value" id="lockedInv">GH₵0.00</div>
-                  </div>
-                  <div class="bd-item">
-                    <div class="bd-label">Payday cycle income</div>
-                    <div class="bd-value" id="salaryDisplay">GH₵0.00</div>
-                  </div>
-                  <div class="bd-item" id="nwLiabilityItem" hidden>
-                    <div class="bd-label">Cards &amp; loans</div>
-                    <div class="bd-value amt-danger" id="nwLiabilityVal">-GH₵0.00</div>
-                  </div>
+                <div class="nw-col nw-col-stat">
+                  <div class="bd-label">Liquid cash</div>
+                  <div class="bd-value" id="liquidCash">GH₵0.00</div>
+                  <div class="bd-subval" id="nwRunwaySub">Set budget for runway</div>
+                </div>
+
+                <div class="nw-col nw-col-stat">
+                  <div class="bd-label">Investments</div>
+                  <div class="bd-value" id="lockedInv">GH₵0.00</div>
+                  <div class="bd-subval" id="nwInvSub">No positions yet</div>
+                </div>
+
+                <div class="nw-col nw-col-stat" id="nwLiabilityItem" hidden>
+                  <div class="bd-label">Cards &amp; loans</div>
+                  <div class="bd-value amt-danger" id="nwLiabilityVal">-GH₵0.00</div>
+                  <div class="bd-subval" id="nwLiabilitySub">Owed balance</div>
                 </div>
               </div>
             </div>

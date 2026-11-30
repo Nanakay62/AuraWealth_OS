@@ -120,6 +120,7 @@ const LEGACY_FINANCIAL_STORAGE_KEYS = [
 
 const SENSITIVE_DOM_IDS = [
   'net-worth-val', 'netWorthSecondary', 'liquidCash', 'lockedInv', 'salaryDisplay', 'nwLiabilityVal',
+  'nwRunwaySub', 'nwInvSub', 'nwLiabilitySub',
   'remaining-today-val', 'todayLimitBadge', 'todaySpentBadge', 'staticDailyTarget',
   'activeSpendTarget', 'activeSpendSpent', 'activeSpendRemaining',
   'cycleIncomeVal', 'cycleExpVal', 'netCashFlowVal', 'savingsRatePct',
@@ -300,12 +301,15 @@ function requireOnlineOrToast() {
   return true;
 }
 
-async function withBusy(lockKey, btnEl, asyncFn) {
+async function withBusy(lockKey, btnEl, asyncFn, loadingLabel = null) {
   if (busyLocks.has(lockKey)) return undefined;
   busyLocks.add(lockKey);
+  const prevHtml = btnEl ? btnEl.innerHTML : null;
   if (btnEl) {
     btnEl.disabled = true;
+    btnEl.setAttribute('aria-busy', 'true');
     btnEl.classList.add('is-loading');
+    if (loadingLabel) btnEl.textContent = loadingLabel;
   }
   try {
     return await asyncFn();
@@ -313,7 +317,9 @@ async function withBusy(lockKey, btnEl, asyncFn) {
     busyLocks.delete(lockKey);
     if (btnEl) {
       btnEl.disabled = false;
+      btnEl.removeAttribute('aria-busy');
       btnEl.classList.remove('is-loading');
+      if (loadingLabel && prevHtml !== null) btnEl.innerHTML = prevHtml;
     }
   }
 }
@@ -977,37 +983,206 @@ function computeNetWorthHistory() {
 }
 
 // ---- Auth Screen & Session Lifecycle ----
+let magicResendTimer = null;
+let lastMagicEmailSent = '';
+
+function stopResendCountdown() {
+  if (magicResendTimer) {
+    clearInterval(magicResendTimer);
+    magicResendTimer = null;
+  }
+}
+
+function startResendCountdown(email) {
+  stopResendCountdown();
+  lastMagicEmailSent = email || lastMagicEmailSent;
+  const btn = document.getElementById('resendMagicBtn');
+  if (!btn) return;
+  let remaining = 60;
+  btn.disabled = true;
+  btn.textContent = `Resend link (${remaining}s)`;
+  magicResendTimer = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      stopResendCountdown();
+      btn.disabled = false;
+      btn.textContent = 'Resend link';
+    } else {
+      btn.textContent = `Resend link (${remaining}s)`;
+    }
+  }, 1000);
+}
+
 function setAuthFeedback(message = '', type = 'error') {
   const el = document.getElementById('authFeedback');
+  const iconEl = document.getElementById('authFeedbackIcon');
+  const textEl = document.getElementById('authFeedbackText');
   if (!el) return;
   if (!message) {
     el.className = 'auth-feedback';
-    el.textContent = '';
+    if (iconEl) iconEl.innerHTML = '';
+    if (textEl) textEl.textContent = '';
     return;
   }
   el.className = `auth-feedback visible ${type}`;
-  el.textContent = message;
+  if (iconEl) {
+    iconEl.innerHTML = type === 'success' ? I.check : type === 'info' ? I.bell : I.alert;
+  }
+  if (textEl) {
+    textEl.textContent = message;
+  } else {
+    el.textContent = message;
+  }
+}
+
+function setFieldError(inputId, errorId, message = '') {
+  const input = document.getElementById(inputId);
+  const errEl = document.getElementById(errorId);
+  if (errEl) {
+    errEl.textContent = message;
+    errEl.classList.toggle('visible', Boolean(message));
+  }
+  if (input) {
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      const existing = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      if (errorId && !existing.includes(errorId)) existing.push(errorId);
+      if (existing.length > 0) input.setAttribute('aria-describedby', existing.join(' '));
+    } else {
+      input.removeAttribute('aria-invalid');
+      const helperOnly = (input.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter(id => id && id !== errorId);
+      if (helperOnly.length > 0) input.setAttribute('aria-describedby', helperOnly.join(' '));
+      else input.removeAttribute('aria-describedby');
+    }
+  }
+}
+
+function clearAuthFieldErrors() {
+  [
+    ['authEmail', 'authEmailError'],
+    ['authPassword', 'authPasswordError'],
+    ['signUpEmail', 'signUpEmailError'],
+    ['signUpPassword', 'signUpPasswordError'],
+    ['signUpPasswordConfirm', 'signUpPasswordConfirmError'],
+    ['magicEmail', 'magicEmailError'],
+    ['recoveryPassword', 'recoveryPasswordError'],
+    ['recoveryPasswordConfirm', 'recoveryPasswordConfirmError']
+  ].forEach(([inp, err]) => setFieldError(inp, err, ''));
+}
+
+function isValidEmailFormat(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
+function translateAuthError(err, fallback = 'Something went wrong. Please try again.') {
+  const code = err && err.code ? String(err.code).toLowerCase() : '';
+  const rawMsg = err && err.message ? String(err.message) : String(err || '');
+  const msg = rawMsg.toLowerCase();
+  console.error('[Aura Auth]', code || 'auth_error', rawMsg);
+
+  if (
+    code === 'offline' ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('network request failed') ||
+    msg.includes('err_name_not_resolved') ||
+    msg.includes('load failed') ||
+    msg.includes('timeout')
+  ) {
+    return "We couldn't reach the server. Check your connection and try again.";
+  }
+  if (
+    msg.includes('invalid login credentials') ||
+    msg.includes('invalid_grant') ||
+    msg.includes('wrong password') ||
+    msg.includes('invalid credentials')
+  ) {
+    return "That email and password don't match.";
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Confirm your email first, then sign in.';
+  }
+  if (
+    err?.status === 429 ||
+    code.includes('rate_limit') ||
+    msg.includes('rate limit') ||
+    msg.includes('too many requests') ||
+    msg.includes('for security purposes')
+  ) {
+    return 'Too many attempts. Wait a moment and try again.';
+  }
+  if (
+    code.includes('otp_expired') ||
+    msg.includes('expired') ||
+    msg.includes('already been used') ||
+    msg.includes('invalid_token')
+  ) {
+    return 'That link has expired. Request a new one.';
+  }
+  return fallback;
 }
 
 function showAuthTab(tabName) {
   setAuthFeedback('');
+  clearAuthFieldErrors();
+  if (tabName !== 'link-sent') stopResendCountdown();
+
+  const titleEl = document.getElementById('authScreenTitle');
+  const leadEl = document.getElementById('authScreenLead');
   const tabsWrap = document.getElementById('authScreenTabs');
+  const dividerEl = document.getElementById('authOrDivider');
+  const magicTabBtn = document.getElementById('authMagicTabBtn');
+  const switchToSignUp = document.getElementById('authSwitchToSignUp');
+  const switchToSignIn = document.getElementById('authSwitchToSignIn');
+  const backToSignIn = document.getElementById('authBackToSignIn');
+
   const signInForm = document.getElementById('authSignInForm');
   const signUpForm = document.getElementById('authSignUpForm');
   const magicForm = document.getElementById('authMagicForm');
+  const linkSentView = document.getElementById('authLinkSentView');
   const recoveryForm = document.getElementById('authRecoveryForm');
 
-  if (recoveryForm) recoveryForm.style.display = tabName === 'recovery' ? 'block' : 'none';
-  if (tabsWrap) tabsWrap.style.display = tabName === 'recovery' ? 'none' : 'grid';
-  if (signInForm) signInForm.style.display = tabName === 'signin' ? 'block' : 'none';
-  if (signUpForm) signUpForm.style.display = tabName === 'signup' ? 'block' : 'none';
-  if (magicForm) magicForm.style.display = tabName === 'magic' ? 'block' : 'none';
+  const meta = {
+    signin: { title: 'Sign in', lead: '' },
+    signup: { title: 'Create your account', lead: '' },
+    magic: { title: 'Sign in with an email link', lead: "We'll email you a link. No password needed." },
+    'link-sent': { title: 'Check your email', lead: '' },
+    recovery: { title: 'Set a new password', lead: '' }
+  }[tabName] || { title: 'Sign in', lead: '' };
+
+  if (titleEl) titleEl.textContent = meta.title;
+  if (leadEl) {
+    leadEl.textContent = meta.lead;
+    leadEl.hidden = !meta.lead;
+  }
+
+  if (signInForm) signInForm.style.display = tabName === 'signin' ? 'flex' : 'none';
+  if (signUpForm) signUpForm.style.display = tabName === 'signup' ? 'flex' : 'none';
+  if (magicForm) magicForm.style.display = tabName === 'magic' ? 'flex' : 'none';
+  if (linkSentView) linkSentView.style.display = tabName === 'link-sent' ? 'flex' : 'none';
+  if (recoveryForm) recoveryForm.style.display = tabName === 'recovery' ? 'flex' : 'none';
+
+  const showTabsArea = ['signin', 'signup', 'magic'].includes(tabName);
+  if (tabsWrap) tabsWrap.style.display = showTabsArea ? 'flex' : 'none';
+  if (dividerEl) dividerEl.hidden = tabName !== 'signin';
+  if (magicTabBtn) magicTabBtn.hidden = tabName !== 'signin';
+  if (switchToSignUp) switchToSignUp.hidden = tabName !== 'signin';
+  if (switchToSignIn) switchToSignIn.hidden = tabName !== 'signup';
+  if (backToSignIn) backToSignIn.hidden = tabName !== 'magic';
 
   document.querySelectorAll('#authScreenTabs .auth-tab-btn').forEach(btn => {
-    const isActive = btn.dataset.authTab === tabName;
-    btn.classList.toggle('active', isActive);
-    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    btn.classList.toggle('active', btn.dataset.authTab === tabName);
   });
+
+  const authScreen = document.getElementById('authScreen');
+  if (authScreen && authScreen.classList.contains('active') && titleEl) {
+    requestAnimationFrame(() => {
+      try { titleEl.focus({ preventScroll: true }); } catch { titleEl.focus(); }
+    });
+  }
 }
 
 function setAppLockedUI(locked) {
@@ -1016,7 +1191,7 @@ function setAppLockedUI(locked) {
   if (authScreen) authScreen.classList.toggle('active', locked);
 }
 
-function showBootLoader(message = 'Connecting to your cloud ledger...', showRetry = false) {
+function showBootLoader(message = 'Loading your account', showRetry = false) {
   const loader = document.getElementById('appBootLoader');
   const spinner = document.getElementById('bootSpinner');
   const text = document.getElementById('bootStatusText');
@@ -1024,7 +1199,10 @@ function showBootLoader(message = 'Connecting to your cloud ledger...', showRetr
   if (loader) loader.classList.remove('hidden');
   if (spinner) spinner.style.display = showRetry ? 'none' : 'block';
   if (text) text.textContent = message;
-  if (retryBtn) retryBtn.style.display = showRetry ? 'inline-flex' : 'none';
+  if (retryBtn) {
+    retryBtn.textContent = 'Try again';
+    retryBtn.style.display = showRetry ? 'inline-flex' : 'none';
+  }
 }
 
 function hideBootLoader() {
@@ -1098,7 +1276,7 @@ async function enterAuthenticatedSession(user, forceRefresh = false) {
 
   hydrationInFlight = (async () => {
     try {
-      showBootLoader('Loading your cloud financial ledger...');
+      showBootLoader('Loading your account');
       const cloudData = await window.AuraCloud.fetchUserData(user.id);
 
       resetStateInPlace(true);
@@ -1143,13 +1321,7 @@ async function enterAuthenticatedSession(user, forceRefresh = false) {
       checkOnboarding();
     } catch (err) {
       console.error('[Aura] Cloud hydration failed:', err);
-      const isOffline = (err && err.code === 'OFFLINE') || (typeof navigator !== 'undefined' && navigator.onLine === false);
-      showBootLoader(
-        isOffline
-          ? 'You are offline. Connect to the internet to load your cloud ledger.'
-          : `Unable to load cloud data: ${err.message || 'Please try again.'}`,
-        true
-      );
+      showBootLoader(translateAuthError(err, 'Unable to load your account. Please try again.'), true);
     } finally {
       hydrationInFlight = null;
     }
@@ -1256,7 +1428,7 @@ async function initAppAuth() {
     }
   } catch (err) {
     console.error('[Aura] Session check error:', err);
-    showBootLoader(`Connection issue: ${err.message || 'Unable to verify session.'}`, true);
+    showBootLoader(translateAuthError(err, 'Unable to verify your session. Please try again.'), true);
   }
 }
 
@@ -2844,15 +3016,47 @@ function renderDashboard() {
   const nwSec = document.getElementById('netWorthSecondary');
   const liqCash = document.getElementById('liquidCash');
   const lockInv = document.getElementById('lockedInv');
+  const nwRunwaySub = document.getElementById('nwRunwaySub');
+  const nwInvSub = document.getElementById('nwInvSub');
   const liabItem = document.getElementById('nwLiabilityItem');
   const liabVal = document.getElementById('nwLiabilityVal');
+  const liabSub = document.getElementById('nwLiabilitySub');
+
+  const rate = getUsdConversionRate();
+  const ghsPerUsd = rate > 0 ? (1 / rate) : 15.38;
 
   if (nwVal) nwVal.textContent = fmt(nw);
-  if (nwSec) nwSec.textContent = state.displayCurrency === 'USD' ? fmtGhs(nw) : fmtUsd(nw);
+  if (nwSec) {
+    nwSec.textContent = state.displayCurrency === 'USD'
+      ? `≈ ${fmtGhs(nw)} at GH₵${ghsPerUsd.toFixed(2)} per US$`
+      : `≈ US${fmtUsd(nw)} at GH₵${ghsPerUsd.toFixed(2)} per US$`;
+  }
   if (liqCash) liqCash.textContent = fmt(liquid);
-  if (lockInv) lockInv.textContent = fmt(locked);
+  if (lockInv) lockInv.textContent = fmt(locked + getStockTotal());
+
+  if (nwRunwaySub) {
+    const bd = getSpendingBreakdown();
+    let avgMo = bd.monthlyAvg;
+    if (avgMo <= 0) avgMo = sumExp(getPaydayCycleExpenses());
+    const denom = Math.max(avgMo, money(state.settings.spendingLimit));
+    nwRunwaySub.textContent = denom > 0
+      ? `Covers ${(liquid / denom).toFixed(1)} months of budget`
+      : 'Set budget for runway';
+  }
+  if (nwInvSub) {
+    const invCount = (state.investments || []).length;
+    nwInvSub.textContent = invCount === 0
+      ? 'No positions yet'
+      : `${invCount} ${invCount === 1 ? 'position' : 'positions'}`;
+  }
   if (liabItem) liabItem.hidden = liabilities <= 0;
   if (liabVal) liabVal.textContent = `-${fmt(liabilities)}`;
+  if (liabSub) {
+    const liabCount = getLiabilityAccounts().filter(a => money(a.balance) > 0).length;
+    liabSub.textContent = liabCount > 0
+      ? `Across ${liabCount} ${liabCount === 1 ? 'account' : 'accounts'}`
+      : 'Owed balance';
+  }
 
   // Dynamic Dashboard Cash & Accounts Grid (preserving starter IDs when present)
   const dashAccountsGrid = document.getElementById('dashboardAccountsGrid');
@@ -5632,6 +5836,35 @@ function bindEvents() {
     }
   });
 
+  // Password Show / Hide toggle (type="button", never submits)
+  document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-toggle-password');
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  });
+
+  // Clear field errors on user input
+  [
+    ['authEmail', 'authEmailError'],
+    ['authPassword', 'authPasswordError'],
+    ['signUpEmail', 'signUpEmailError'],
+    ['signUpPassword', 'signUpPasswordError'],
+    ['signUpPasswordConfirm', 'signUpPasswordConfirmError'],
+    ['magicEmail', 'magicEmailError'],
+    ['recoveryPassword', 'recoveryPasswordError'],
+    ['recoveryPasswordConfirm', 'recoveryPasswordConfirmError']
+  ].forEach(([inpId, errId]) => {
+    const el = document.getElementById(inpId);
+    if (el) el.addEventListener('input', () => setFieldError(inpId, errId, ''));
+  });
+
   // Auth Screen Tab Switching
   document.querySelectorAll('#authScreenTabs .auth-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => showAuthTab(btn.dataset.authTab));
@@ -5642,12 +5875,23 @@ function bindEvents() {
   if (signInForm) {
     signInForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      clearAuthFieldErrors();
+      setAuthFeedback('');
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const btn = document.getElementById('signInBtn');
-      if (!email || !password) { setAuthFeedback('Enter your email and password.'); return; }
 
-      setAuthFeedback('');
+      let hasErr = false;
+      if (!isValidEmailFormat(email)) {
+        setFieldError('authEmail', 'authEmailError', 'Enter a valid email address.');
+        hasErr = true;
+      }
+      if (!password) {
+        setFieldError('authPassword', 'authPasswordError', 'Enter your password.');
+        hasErr = true;
+      }
+      if (hasErr) return;
+
       await withBusy('authSignIn', btn, async () => {
         try {
           const data = await window.AuraCloud.signInWithPassword(email, password);
@@ -5656,9 +5900,9 @@ function bindEvents() {
             toast('Signed in successfully', 'success');
           }
         } catch (err) {
-          setAuthFeedback(err.message || 'Sign-in failed.', 'error');
+          setAuthFeedback(translateAuthError(err), 'error');
         }
-      });
+      }, 'Signing in…');
     });
   }
 
@@ -5666,22 +5910,29 @@ function bindEvents() {
   if (signUpForm) {
     signUpForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      clearAuthFieldErrors();
+      setAuthFeedback('');
       const fullName = document.getElementById('signUpName').value.trim();
       const email = document.getElementById('signUpEmail').value.trim();
       const password = document.getElementById('signUpPassword').value;
       const confirmPw = document.getElementById('signUpPasswordConfirm').value;
       const btn = document.getElementById('signUpBtn');
 
-      if (!email || password.length < 6) {
-        setAuthFeedback('Enter a valid email and a password of at least 6 characters.');
-        return;
+      let hasErr = false;
+      if (!isValidEmailFormat(email)) {
+        setFieldError('signUpEmail', 'signUpEmailError', 'Enter a valid email address.');
+        hasErr = true;
+      }
+      if (password.length < 6) {
+        setFieldError('signUpPassword', 'signUpPasswordError', 'Password must be at least 6 characters.');
+        hasErr = true;
       }
       if (password !== confirmPw) {
-        setAuthFeedback('Passwords do not match.');
-        return;
+        setFieldError('signUpPasswordConfirm', 'signUpPasswordConfirmError', 'Passwords do not match.');
+        hasErr = true;
       }
+      if (hasErr) return;
 
-      setAuthFeedback('');
       await withBusy('authSignUp', btn, async () => {
         try {
           const data = await window.AuraCloud.signUp(email, password, fullName);
@@ -5689,31 +5940,34 @@ function bindEvents() {
             await enterAuthenticatedSession(data.user);
             toast('Account created!', 'success');
           } else {
-            setAuthFeedback('Account created! Check your inbox to confirm your email, then sign in.', 'success');
+            setAuthFeedback('Account request submitted. Check your email if confirmation is required, then sign in.', 'success');
           }
         } catch (err) {
-          setAuthFeedback(err.message || 'Account creation failed.', 'error');
+          setAuthFeedback(translateAuthError(err), 'error');
         }
-      });
+      }, 'Creating account…');
     });
   }
 
   const forgotBtn = document.getElementById('forgotPassBtn');
   if (forgotBtn) {
     forgotBtn.addEventListener('click', async () => {
+      clearAuthFieldErrors();
+      setAuthFeedback('');
       const email = document.getElementById('authEmail').value.trim();
-      if (!email) {
-        setAuthFeedback('Enter your email address above first, then click Forgot Password.');
+      if (!isValidEmailFormat(email)) {
+        setFieldError('authEmail', 'authEmailError', 'Enter your email address first.');
+        document.getElementById('authEmail')?.focus();
         return;
       }
       await withBusy('authForgot', forgotBtn, async () => {
         try {
           await window.AuraCloud.resetPasswordForEmail(email);
-          setAuthFeedback('Password reset link sent! Check your email inbox.', 'success');
+          setAuthFeedback('If an account matches that email, a password reset link is on its way.', 'success');
         } catch (err) {
-          setAuthFeedback(err.message || 'Failed to send reset email.', 'error');
+          setAuthFeedback(translateAuthError(err), 'error');
         }
-      });
+      }, 'Sending…');
     });
   }
 
@@ -5721,19 +5975,51 @@ function bindEvents() {
   if (magicForm) {
     magicForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      clearAuthFieldErrors();
+      setAuthFeedback('');
       const email = document.getElementById('magicEmail').value.trim();
       const btn = document.getElementById('sendMagicBtn');
-      if (!email) { setAuthFeedback('Enter your email address.'); return; }
+      if (!isValidEmailFormat(email)) {
+        setFieldError('magicEmail', 'magicEmailError', 'Enter a valid email address.');
+        return;
+      }
 
-      setAuthFeedback('');
       await withBusy('authMagic', btn, async () => {
         try {
           await window.AuraCloud.signInWithOtp(email);
-          setAuthFeedback('Magic sign-in link sent! Check your email inbox.', 'success');
+          const sentEl = document.getElementById('linkSentEmail');
+          if (sentEl) sentEl.textContent = email;
+          showAuthTab('link-sent');
+          startResendCountdown(email);
         } catch (err) {
-          setAuthFeedback(err.message || 'Failed to send magic link.', 'error');
+          setAuthFeedback(translateAuthError(err), 'error');
         }
-      });
+      }, 'Sending…');
+    });
+  }
+
+  const resendMagicBtn = document.getElementById('resendMagicBtn');
+  if (resendMagicBtn) {
+    resendMagicBtn.addEventListener('click', async () => {
+      if (!lastMagicEmailSent || resendMagicBtn.disabled) return;
+      setAuthFeedback('');
+      await withBusy('authMagicResend', resendMagicBtn, async () => {
+        try {
+          await window.AuraCloud.signInWithOtp(lastMagicEmailSent);
+          startResendCountdown(lastMagicEmailSent);
+        } catch (err) {
+          setAuthFeedback(translateAuthError(err), 'error');
+        }
+      }, 'Sending…');
+    });
+  }
+
+  const useDifferentEmailBtn = document.getElementById('useDifferentEmailBtn');
+  if (useDifferentEmailBtn) {
+    useDifferentEmailBtn.addEventListener('click', () => {
+      showAuthTab('magic');
+      const emailEl = document.getElementById('magicEmail');
+      if (emailEl) setTimeout(() => emailEl.focus(), 50);
     });
   }
 
@@ -5741,12 +6027,22 @@ function bindEvents() {
   if (recoveryForm) {
     recoveryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      clearAuthFieldErrors();
+      setAuthFeedback('');
       const pw = document.getElementById('recoveryPassword').value;
       const confirmPw = document.getElementById('recoveryPasswordConfirm').value;
       const btn = document.getElementById('saveRecoveryPassBtn');
 
-      if (pw.length < 6) { setAuthFeedback('Password must be at least 6 characters.'); return; }
-      if (pw !== confirmPw) { setAuthFeedback('Passwords do not match.'); return; }
+      let hasErr = false;
+      if (pw.length < 6) {
+        setFieldError('recoveryPassword', 'recoveryPasswordError', 'Password must be at least 6 characters.');
+        hasErr = true;
+      }
+      if (pw !== confirmPw) {
+        setFieldError('recoveryPasswordConfirm', 'recoveryPasswordConfirmError', 'Passwords do not match.');
+        hasErr = true;
+      }
+      if (hasErr) return;
 
       await withBusy('authRecovery', btn, async () => {
         try {
@@ -5759,9 +6055,9 @@ function bindEvents() {
             showAuthTab('signin');
           }
         } catch (err) {
-          setAuthFeedback(err.message || 'Failed to update password.', 'error');
+          setAuthFeedback(translateAuthError(err), 'error');
         }
-      });
+      }, 'Saving…');
     });
   }
 
@@ -5769,7 +6065,7 @@ function bindEvents() {
   const bootRetryBtn = document.getElementById('bootRetryBtn');
   if (bootRetryBtn) {
     bootRetryBtn.addEventListener('click', async () => {
-      showBootLoader('Reconnecting to your cloud ledger...');
+      showBootLoader('Loading your account');
       try {
         const { session, user } = await window.AuraCloud.getSession();
         if (session && user) {
@@ -5778,7 +6074,7 @@ function bindEvents() {
           handleLocalSessionTeardown();
         }
       } catch (err) {
-        showBootLoader(`Still unable to connect: ${err.message || 'Check your internet connection.'}`, true);
+        showBootLoader(translateAuthError(err), true);
       }
     });
   }
