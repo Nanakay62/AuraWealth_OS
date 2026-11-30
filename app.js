@@ -4516,6 +4516,118 @@ window.updateUsername = updateUsername;
 window.handleSignOut = handleSignOut;
 window.renderAll = renderAll;
 
+// ---- Accessible Modal Focus-Trap Helper ----
+function initModalFocusTrap() {
+  if (typeof MutationObserver === 'undefined') return;
+
+  const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])'
+  ].join(', ');
+
+  let activeOverlay = null;
+  let lastFocusedTrigger = null;
+
+  function getModalPanel(overlay) {
+    return overlay.querySelector('.modal, .slide-over-content, .slide-over-drawer') || overlay;
+  }
+
+  function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+      return el.offsetParent !== null || el === document.activeElement;
+    });
+  }
+
+  function handleModalOpened(overlay) {
+    if (activeOverlay === overlay) return;
+    if (!activeOverlay && document.activeElement instanceof HTMLElement) {
+      lastFocusedTrigger = document.activeElement;
+    }
+    activeOverlay = overlay;
+
+    const panel = getModalPanel(overlay);
+    if (!panel.hasAttribute('role')) panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+
+    requestAnimationFrame(() => {
+      if (!overlay.classList.contains('active')) return;
+      const autoEl = panel.querySelector('[autofocus]');
+      const focusables = getFocusableElements(panel);
+      const target = (autoEl && focusables.includes(autoEl)) ? autoEl : (focusables[0] || panel);
+      try { target.focus({ preventScroll: true }); } catch { target.focus(); }
+    });
+  }
+
+  function handleModalClosed(overlay) {
+    if (activeOverlay !== overlay) return;
+    const stillOpen = Array.from(document.querySelectorAll('.modal-overlay.active')).pop() || null;
+    if (stillOpen) {
+      activeOverlay = null;
+      handleModalOpened(stillOpen);
+      return;
+    }
+    activeOverlay = null;
+    if (lastFocusedTrigger && lastFocusedTrigger.isConnected && typeof lastFocusedTrigger.focus === 'function') {
+      const toFocus = lastFocusedTrigger;
+      lastFocusedTrigger = null;
+      requestAnimationFrame(() => {
+        try { toFocus.focus({ preventScroll: true }); } catch { toFocus.focus(); }
+      });
+    } else {
+      lastFocusedTrigger = null;
+    }
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    const observer = new MutationObserver(() => {
+      if (overlay.classList.contains('active')) {
+        handleModalOpened(overlay);
+      } else {
+        handleModalClosed(overlay);
+      }
+    });
+    observer.observe(overlay, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!activeOverlay || !activeOverlay.classList.contains('active')) return;
+
+    if (e.key === 'Escape') {
+      if (activeOverlay.dataset.locked !== 'true') {
+        e.preventDefault();
+        closeActiveModals();
+      }
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const panel = getModalPanel(activeOverlay);
+      const focusables = getFocusableElements(panel);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !panel.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !panel.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
 // ---- Initialization ----
 function init() {
   console.log('[Aura] Strictly-online cloud init started...');
@@ -4524,6 +4636,7 @@ function init() {
   try { injectIcons(); } catch (e) { console.warn('injectIcons error:', e); }
   try { updateConnectivityBanner(); } catch (e) { console.warn('updateConnectivityBanner error:', e); }
   try { bindEvents(); } catch (e) { console.warn('bindEvents error:', e); }
+  try { initModalFocusTrap(); } catch (e) { console.warn('initModalFocusTrap error:', e); }
   try { populateReportYearOptions(); } catch (e) { console.warn('populateReportYearOptions error:', e); }
   try {
     const dateInput = document.getElementById('expDate');
