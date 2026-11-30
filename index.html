@@ -244,6 +244,10 @@
                     <div class="bd-label">Payday cycle income</div>
                     <div class="bd-value" id="salaryDisplay">GH₵0.00</div>
                   </div>
+                  <div class="bd-item" id="nwLiabilityItem" hidden>
+                    <div class="bd-label">Cards &amp; loans</div>
+                    <div class="bd-value amt-danger" id="nwLiabilityVal">-GH₵0.00</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -345,7 +349,7 @@
                   <button type="button" class="btn btn-text btn-sm" onclick="switchView('accounts')">Manage accounts</button>
                 </div>
               </div>
-              <div class="liquid-breakdown-grid liquid-cash-grid">
+              <div class="liquid-breakdown-grid liquid-cash-grid" id="dashboardAccountsGrid">
                 <div class="bd-item bd-tile">
                   <div class="bd-label">Bank account (savings)</div>
                   <div class="bd-value" id="bankCashVal">GH₵0.00</div>
@@ -411,6 +415,11 @@
                 <div class="asset-name">GCB Master Wealth</div>
                 <div class="asset-value" id="gcbTotal">GH₵0.00</div>
                 <div class="asset-meta"><span id="gcbCount">0 positions</span></div>
+              </div>
+              <div class="card asset-card savings-app card-savings-app">
+                <div class="asset-name">Savings apps</div>
+                <div class="asset-value" id="savingsAppTotal">GH₵0.00</div>
+                <div class="asset-meta"><span id="savingsAppCount">0 plans</span></div>
               </div>
               <div class="card asset-card stock card-stocks">
                 <div class="asset-name">Stocks</div>
@@ -481,7 +490,10 @@
             </div>
 
             <div class="preset-block">
-              <div class="form-label" id="presetLabel">Quick presets</div>
+              <div class="preset-header-row">
+                <div class="form-label" id="presetLabel">Quick presets</div>
+                <button type="button" class="btn btn-text btn-sm" id="openSavePresetBtn">+ Save as preset</button>
+              </div>
               <div class="quick-preset-row" id="quickPresetRow">
                 <button class="quick-preset-btn" type="button" data-amount="10" data-cat="transport" data-notes="Tro-tro / Bus">+ GH₵10 Transport</button>
                 <button class="quick-preset-btn" type="button" data-amount="25" data-cat="food" data-notes="Lunch">+ GH₵25 Lunch</button>
@@ -505,6 +517,7 @@
                   <option value="at_money_cash">AT Money (AirtelTigo)</option>
                   <option value="home_cash">Physical Home Cash</option>
                 </select>
+                <div class="form-hint" id="expSourceHint"></div>
               </div>
               <div class="form-group">
                 <label class="form-label" for="expDate">Date</label>
@@ -580,10 +593,28 @@
         <section class="view" id="view-accounts">
           <div class="section-toolbar">
             <div>
-              <div class="section-heading">Liquid cash vaults</div>
-              <div class="section-sub">Manage mobile money pockets, bank savings, and cash balances</div>
+              <div class="section-heading">Accounts &amp; vaults</div>
+              <div class="section-sub">Manage bank accounts, mobile money, cash reserves, credit cards, and loans</div>
             </div>
-            <button type="button" class="btn btn-primary" onclick="openTransferModal()">Transfer money</button>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" onclick="openTransferModal()">Transfer money</button>
+              <button type="button" class="btn btn-primary" id="addAccountBtn" onclick="openAccountModal()">Add account</button>
+            </div>
+          </div>
+
+          <div class="stats-row accounts-summary-strip" id="accountsSummaryStrip">
+            <div class="card stat-card">
+              <div class="stat-label">Cash &amp; wallets</div>
+              <div class="stat-value stat-value-positive" id="accountsAssetTotal">GH₵0.00</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Credit cards &amp; loans owed</div>
+              <div class="stat-value amt-danger" id="accountsLiabilityTotal">GH₵0.00</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Net account position</div>
+              <div class="stat-value" id="accountsNetPosition">GH₵0.00</div>
+            </div>
           </div>
 
           <!-- Quick Internal Transfer Widget -->
@@ -619,72 +650,27 @@
                   </select>
                 </div>
                 <div class="quick-transfer-amount-wrap">
-                  <label class="form-label" for="quickTransferAmt">Amount (GH₵)</label>
+                  <label class="form-label" id="quickTransferAmtLabel" for="quickTransferAmt">Amount (GH₵)</label>
                   <input type="number" class="form-input" id="quickTransferAmt" placeholder="0.00" min="0.01" step="0.01">
                 </div>
                 <button type="button" class="btn btn-secondary" id="quickBankToMomoBtn" onclick="executeQuickBankToMomo()">Transfer now</button>
               </div>
+              <div class="form-hint" id="quickTransferConversionHint"></div>
             </div>
           </div>
 
-          <!-- Account Vault Cards Grid -->
-          <div class="accounts-grid">
-            <div class="card account-vault-card" id="accountCardBank">
-              <div class="account-vault-header">
-                <div class="account-vault-title">Bank account (savings)</div>
-                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('bank')">Edit balance</button>
-              </div>
-              <div class="account-vault-balance" id="vaultBankVal">GH₵0.00</div>
-              <div class="account-vault-meta">Primary salary credit account</div>
-            </div>
+          <div class="accounts-section-header">
+            <div class="card-label">Cash &amp; wallets</div>
+          </div>
+          <!-- Asset Account Vault Cards Grid -->
+          <div class="accounts-grid" id="assetAccountsGrid"></div>
 
-            <div class="card account-vault-card" id="accountCardMtnMomo">
-              <div class="account-vault-header">
-                <div class="account-vault-title">MTN Mobile Money</div>
-                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('mtn_momo')">Edit balance</button>
-              </div>
-              <div class="account-vault-balance" id="vaultMtnMomoVal">GH₵0.00</div>
-              <div class="account-vault-meta">Primary MoMo wallet</div>
+          <div id="liabilitiesSection">
+            <div class="accounts-section-header">
+              <div class="card-label">Credit cards &amp; loans</div>
+              <button type="button" class="btn btn-text btn-sm" onclick="openAccountModal(null, 'credit_card')">+ Add card or loan</button>
             </div>
-
-            <div class="card account-vault-card" id="accountCardTelecel">
-              <div class="account-vault-header">
-                <div class="account-vault-title">Telecel Cash</div>
-                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('telecel_cash')">Edit balance</button>
-              </div>
-              <div class="account-vault-balance" id="vaultTelecelCashVal">GH₵0.00</div>
-              <div class="account-vault-meta">Secondary mobile wallet</div>
-            </div>
-
-            <div class="card account-vault-card" id="accountCardAtMoney">
-              <div class="account-vault-header">
-                <div class="account-vault-title">AT Money</div>
-                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('at_money_cash')">Edit balance</button>
-              </div>
-              <div class="account-vault-balance" id="vaultAtMoneyVal">GH₵0.00</div>
-              <div class="account-vault-meta">AirtelTigo Money</div>
-            </div>
-
-            <div class="card account-vault-card" id="accountCardHome">
-              <div class="account-vault-header">
-                <div class="account-vault-title">Physical home cash</div>
-                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('home_cash')">Edit balance</button>
-              </div>
-              <div class="account-vault-balance" id="vaultHomeVal">GH₵0.00</div>
-              <div class="account-vault-meta">Cash on hand</div>
-            </div>
-
-            <div class="card account-vault-card" id="accountCardUsd">
-              <div class="account-vault-header">
-                <div class="account-vault-title">USD home cash</div>
-                <button type="button" class="btn btn-text btn-sm" onclick="openEditBalanceModal('usd_home_cash')">Edit balance</button>
-              </div>
-              <div>
-                <div class="account-vault-balance" id="vaultUsdVal">$0.00</div>
-                <div class="account-vault-subval" id="vaultUsdGhsVal">(GH₵0.00)</div>
-              </div>
-              <div class="account-vault-meta">Hard currency savings reserve</div>
-            </div>
+            <div class="accounts-grid" id="liabilityAccountsGrid"></div>
           </div>
         </section>
 
@@ -693,6 +679,7 @@
           <div class="tabs-row">
             <div class="tabs" role="tablist" aria-label="Portfolio categories">
               <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="fixed">Fixed income</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-tab="savings">Savings apps</button>
               <button type="button" class="tab" role="tab" aria-selected="false" data-tab="stocks">Stocks</button>
             </div>
             <div class="section-actions">
@@ -706,6 +693,9 @@
 
           <div class="tab-content active" id="tab-fixed">
             <div class="inv-grid" id="fixedGrid"></div>
+          </div>
+          <div class="tab-content" id="tab-savings">
+            <div class="inv-grid" id="savingsAppsGrid"></div>
           </div>
           <div class="tab-content" id="tab-stocks">
             <div class="inv-grid" id="stocksGrid"></div>
@@ -883,6 +873,23 @@
               <div class="settings-row-split">
                 <button type="button" class="btn btn-secondary" id="runPayAllocationBtn">Run salary allocation now</button>
                 <span class="settings-meta-note" id="lastAllocStatus">Last run: Never</span>
+              </div>
+            </div>
+
+            <!-- Categories & Quick Presets Management -->
+            <div class="card" id="settingsCustomItemsCard">
+              <div class="card-header-row">
+                <div class="card-label">Categories &amp; quick presets</div>
+                <button type="button" class="btn btn-secondary btn-sm" id="settingsAddCategoryBtn" onclick="openCategoryModal()">Add category</button>
+              </div>
+              <p class="settings-help-text">Manage your custom expense or income categories and one-tap quick presets:</p>
+              <div class="custom-manage-section">
+                <div class="custom-manage-title">Custom categories</div>
+                <div class="custom-chip-list" id="customCategoriesList"></div>
+              </div>
+              <div class="custom-manage-section">
+                <div class="custom-manage-title">Custom quick presets</div>
+                <div class="custom-chip-list" id="customPresetsList"></div>
               </div>
             </div>
 
@@ -1155,6 +1162,7 @@
       <div class="type-selector" id="typeSelector" role="group" aria-label="Investment type">
         <button type="button" class="type-opt active" data-type="tbill">T-Bill</button>
         <button type="button" class="type-opt" data-type="gcb_master_wealth">GCB Wealth</button>
+        <button type="button" class="type-opt" data-type="savings_app">Savings app</button>
         <button type="button" class="type-opt" data-type="stock">Stock</button>
       </div>
       <div id="invForm"></div>
@@ -1274,8 +1282,9 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label" for="trfAmount">Transfer amount (GH₵)</label>
-          <input type="number" class="form-input" id="trfAmount" placeholder="0.00" step="0.01" min="0.01" oninput="window.onFeeAmountInput('trf', this.value)" required>
+          <label class="form-label" id="trfAmountLabel" for="trfAmount">Transfer amount (GH₵)</label>
+          <input type="number" class="form-input" id="trfAmount" placeholder="0.00" step="0.01" min="0.01" oninput="window.onFeeAmountInput('trf', this.value); window.updateTransferModalPreview();" required>
+          <div class="form-hint" id="trfConversionPreview"></div>
         </div>
         <div class="fee-toggle-box">
           <label class="fee-toggle-label" for="trfFeeToggle">
@@ -1394,6 +1403,192 @@
           <input type="number" class="form-input" id="repayDebtInput" step="0.01" min="0.01" required>
         </div>
         <button type="submit" class="btn btn-primary btn-full" id="confirmRepayDebtBtn">Record repayment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Account Modal -->
+  <div class="modal-overlay" id="accountModalOverlay">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="accountModalTitle">Add account</div>
+        <button type="button" class="modal-close" onclick="window.closeAccountModal()" aria-label="Close modal"></button>
+      </div>
+      <form id="accountForm" onsubmit="event.preventDefault(); window.saveAccountModal();">
+        <input type="hidden" id="accEditId">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="accTypeInput">Account type</label>
+            <select class="form-input" id="accTypeInput" onchange="window.onAccountTypeChange()" required>
+              <option value="bank">Bank account</option>
+              <option value="momo">Mobile money wallet</option>
+              <option value="cash">Physical cash</option>
+              <option value="credit_card">Credit card (liability)</option>
+              <option value="loan">Loan (liability)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="accCurrencyInput">Currency</label>
+            <select class="form-input" id="accCurrencyInput">
+              <option value="GHS">GH₵ (Ghana Cedi)</option>
+              <option value="USD">US$ (US Dollar)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="accNameInput">Account name</label>
+          <input type="text" class="form-input" id="accNameInput" maxlength="80" placeholder="e.g. Stanbic USD Account or GCB Visa" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="accProviderInput">Institution / provider (optional)</label>
+            <input type="text" class="form-input" id="accProviderInput" maxlength="60" placeholder="e.g. GCB, Stanbic, MTN, Wise">
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="accBalanceLabel" for="accBalanceInput">Current balance</label>
+            <input type="number" class="form-input" id="accBalanceInput" step="0.01" min="0" value="0" required>
+          </div>
+        </div>
+        <div class="form-row" id="accLiabilityFields" style="display:none;">
+          <div class="form-group" id="accCreditLimitGroup">
+            <label class="form-label" for="accCreditLimitInput">Credit limit (optional)</label>
+            <input type="number" class="form-input" id="accCreditLimitInput" step="0.01" min="0" placeholder="e.g. 5000">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="accAprInput">Annual interest rate / APR (%)</label>
+            <input type="number" class="form-input" id="accAprInput" step="0.01" min="0" placeholder="e.g. 24">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="accNotesInput">Notes (optional)</label>
+          <input type="text" class="form-input" id="accNotesInput" maxlength="200" placeholder="e.g. Salary checking or travel card">
+        </div>
+        <div class="modal-row-actions">
+          <button type="button" class="btn btn-destructive" id="archiveAccountBtn" style="display:none;" onclick="window.archiveEditingAccount()">Archive account</button>
+          <button type="submit" class="btn btn-primary" id="saveAccountModalBtn">Save account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Custom Category Modal -->
+  <div class="modal-overlay" id="categoryModalOverlay">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="categoryModalTitle">Add custom category</div>
+        <button type="button" class="modal-close" onclick="window.closeCategoryModal()" aria-label="Close modal"></button>
+      </div>
+      <form id="categoryForm" onsubmit="event.preventDefault(); window.saveCustomCategory();">
+        <input type="hidden" id="catEditKey">
+        <div class="form-group">
+          <label class="form-label" for="catModeInput">Applies to</label>
+          <select class="form-input" id="catModeInput">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="catLabelInput">Category name</label>
+          <input type="text" class="form-input" id="catLabelInput" maxlength="36" placeholder="e.g. Rent, Subscriptions, Side Hustle" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="catColorInput">Accent colour</label>
+          <select class="form-input" id="catColorInput">
+            <option value="#0B6B4F">Emerald</option>
+            <option value="#1D4ED8">Blue</option>
+            <option value="#4F46E5">Indigo</option>
+            <option value="#B45309">Amber</option>
+            <option value="#B42318">Crimson</option>
+            <option value="#6D28D9">Purple</option>
+            <option value="#0F766E">Teal</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="saveCategoryBtn">Save category</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Save Quick Preset Modal -->
+  <div class="modal-overlay" id="presetModalOverlay">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="presetModalTitle">Save one-tap quick preset</div>
+        <button type="button" class="modal-close" onclick="window.closePresetModal()" aria-label="Close modal"></button>
+      </div>
+      <form id="presetForm" onsubmit="event.preventDefault(); window.saveCustomPreset();">
+        <div class="form-group">
+          <label class="form-label" for="presetModeInput">Transaction type</label>
+          <select class="form-input" id="presetModeInput" onchange="window.populatePresetCategoryOptions()">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="presetLabelInput">Button label</label>
+          <input type="text" class="form-input" id="presetLabelInput" maxlength="40" placeholder="e.g. Barber or Gym" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="presetAmountInput">Amount (GH₵)</label>
+            <input type="number" class="form-input" id="presetAmountInput" step="0.01" min="0.01" placeholder="50.00" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="presetCategoryInput">Category</label>
+            <select class="form-input" id="presetCategoryInput" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="presetNotesInput">Default note (optional)</label>
+          <input type="text" class="form-input" id="presetNotesInput" maxlength="120" placeholder="Auto-filled note when tapped">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="savePresetBtn">Save quick preset</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Savings App Activity Modal (Top Up / Withdraw / Rate Change / Sync Balance) -->
+  <div class="modal-overlay" id="savingsAppActionModalOverlay">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="saActionModalTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="saActionModalTitle">Update savings app</div>
+        <button type="button" class="modal-close" onclick="window.closeSavingsAppActionModal()" aria-label="Close modal"></button>
+      </div>
+      <form id="savingsAppActionForm" onsubmit="event.preventDefault(); window.submitSavingsAppAction();">
+        <input type="hidden" id="saActionInvId">
+        <div class="form-group">
+          <label class="form-label" for="saActionType">Action</label>
+          <select class="form-input" id="saActionType" onchange="window.onSavingsAppActionTypeChange()">
+            <option value="deposit">Top up (deposit)</option>
+            <option value="withdrawal">Withdraw funds</option>
+            <option value="sync">Sync actual app balance</option>
+            <option value="rate_change">Update interest rate (APY %)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group" id="saActionAmountGroup">
+            <label class="form-label" id="saActionAmountLabel" for="saActionAmount">Amount</label>
+            <input type="number" class="form-input" id="saActionAmount" step="0.01" min="0.01" placeholder="500.00">
+          </div>
+          <div class="form-group" id="saActionRateGroup" style="display:none;">
+            <label class="form-label" for="saActionRate">New annual rate (APY %)</label>
+            <input type="number" class="form-input" id="saActionRate" step="0.01" min="0" placeholder="18.5">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="saActionDate">Effective date</label>
+            <input type="date" class="form-input" id="saActionDate" required>
+          </div>
+        </div>
+        <div class="form-group" id="saLinkAccountGroup">
+          <label class="form-label" for="saLinkAccount">Move funds with cash account (optional)</label>
+          <select class="form-input" id="saLinkAccount">
+            <option value="">Track inside portfolio only (do not change cash vaults)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="saActionNotes">Notes (optional)</label>
+          <input type="text" class="form-input" id="saActionNotes" maxlength="200" placeholder="e.g. Monthly Achieve auto-save">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="saveSaActionBtn">Save entry</button>
       </form>
     </div>
   </div>

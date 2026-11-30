@@ -7,7 +7,8 @@
   const SUPABASE_URL = 'https://xzaljrdrtfxlvgmilojp.supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh6YWxqcmRydGZ4bHZnbWlsb2pwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3Nzg4ODQsImV4cCI6MjEwMTM1NDg4NH0.yy97AayWEsVVvgcxPena31C-_zDaTkNw0ZjhoVa7BCA';
 
-  const LEDGER_TABLES = ['expenses', 'incomes', 'investments', 'transfers', 'debts'];
+  const CORE_LEDGER_TABLES = ['expenses', 'incomes', 'investments', 'transfers', 'debts'];
+  const LEDGER_TABLES = [...CORE_LEDGER_TABLES, 'accounts'];
 
   let client = null;
   let realtimeChannel = null;
@@ -45,6 +46,12 @@
     if (typeof window === 'undefined' || !window.location) return undefined;
     if (!window.location.origin || window.location.origin === 'null') return undefined;
     return window.location.origin + window.location.pathname;
+  }
+
+  function isMissingTableError(err) {
+    if (!err) return false;
+    const msg = err.message || '';
+    return err.code === 'PGRST205' || err.code === '42P01' || /could not find the table|relation .* does not exist/i.test(msg);
   }
 
   function extractMissingColumn(err) {
@@ -153,12 +160,13 @@
     requireOnline();
     const c = requireClient();
 
-    const [expensesRes, incomesRes, investmentsRes, transfersRes, debtsRes, profileRes, gseRes] = await Promise.all([
+    const [expensesRes, incomesRes, investmentsRes, transfersRes, debtsRes, accountsRes, profileRes, gseRes] = await Promise.all([
       c.from('expenses').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
       c.from('incomes').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
       c.from('investments').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
       c.from('transfers').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
       c.from('debts').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
+      c.from('accounts').select('*').eq('user_id', userId).order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
       c.from('profiles').select('*').eq('user_id', userId).maybeSingle(),
       c.from('gse_stock_cache').select('*')
     ]);
@@ -177,6 +185,11 @@
       throw new Error(`Failed to load ${tbl}: ${err.message || 'unknown error'}`);
     }
 
+    const accountsTableMissing = Boolean(accountsRes.error && isMissingTableError(accountsRes.error));
+    if (accountsRes.error && !accountsTableMissing) {
+      throw new Error(`Failed to load accounts: ${accountsRes.error.message || 'unknown error'}`);
+    }
+
     const filterActive = (rows) => (Array.isArray(rows) ? rows.filter((r) => r && !r.deleted_at) : []);
 
     return {
@@ -185,6 +198,8 @@
       investments: filterActive(investmentsRes.data),
       transfers: filterActive(transfersRes.data),
       debts: filterActive(debtsRes.data),
+      accounts: accountsTableMissing ? null : filterActive(accountsRes.data),
+      accountsSupported: !accountsTableMissing,
       profile: profileRes.data || null,
       gseCache: !gseRes.error && Array.isArray(gseRes.data) && gseRes.data.length > 0 ? gseRes.data : null
     };
@@ -256,8 +271,9 @@
       LEDGER_TABLES.map((table) => c.from(table).delete().eq('user_id', userId))
     );
     for (let i = 0; i < results.length; i++) {
-      if (results[i].error) {
-        throw new Error(`Failed clearing ${LEDGER_TABLES[i]}: ${results[i].error.message}`);
+      const err = results[i].error;
+      if (err && !(LEDGER_TABLES[i] === 'accounts' && isMissingTableError(err))) {
+        throw new Error(`Failed clearing ${LEDGER_TABLES[i]}: ${err.message}`);
       }
     }
 
@@ -276,7 +292,9 @@
       pay_allocation_tbills: 500,
       pay_allocation_savings: 300,
       pay_allocation_momo: 1100,
-      last_pay_allocation_cycle: null
+      last_pay_allocation_cycle: null,
+      custom_categories: [],
+      custom_presets: []
     });
     return true;
   }

@@ -6,6 +6,7 @@
 
 -- 1. Ensure Row-Level Security is enabled on every user table
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.expenses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.incomes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.investments ENABLE ROW LEVEL SECURITY;
@@ -17,7 +18,7 @@ DO $$
 DECLARE
   tbl text;
 BEGIN
-  FOREACH tbl IN ARRAY ARRAY['profiles', 'expenses', 'incomes', 'investments', 'transfers', 'debts']
+  FOREACH tbl IN ARRAY ARRAY['profiles', 'accounts', 'expenses', 'incomes', 'investments', 'transfers', 'debts']
   LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_policies
@@ -37,7 +38,7 @@ DO $$
 DECLARE
   tbl text;
 BEGIN
-  FOREACH tbl IN ARRAY ARRAY['profiles', 'expenses', 'incomes', 'investments', 'transfers', 'debts']
+  FOREACH tbl IN ARRAY ARRAY['profiles', 'accounts', 'expenses', 'incomes', 'investments', 'transfers', 'debts']
   LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_publication_tables

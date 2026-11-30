@@ -60,6 +60,44 @@ const INC_META = {
   misc: { label: 'Misc Income', color: '#94a3b8' }
 };
 
+const DEFAULT_EXPENSE_PRESETS = [
+  { id: 'def-exp-1', mode: 'expense', label: '+ GH₵10 Transport', amount: 10, category: 'transport', notes: 'Tro-tro / Bus' },
+  { id: 'def-exp-2', mode: 'expense', label: '+ GH₵25 Lunch', amount: 25, category: 'food', notes: 'Lunch' },
+  { id: 'def-exp-3', mode: 'expense', label: '+ GH₵50 Groceries', amount: 50, category: 'shopping', notes: 'Groceries' },
+  { id: 'def-exp-4', mode: 'expense', label: '+ GH₵15 Data & Airtime', amount: 15, category: 'data_airtime', notes: 'Data / Airtime' }
+];
+
+const DEFAULT_INCOME_PRESETS = [
+  { id: 'def-inc-1', mode: 'income', label: '+ GH₵2,000 Payday', amount: 2000, category: 'salary', notes: 'Payday Salary' },
+  { id: 'def-inc-2', mode: 'income', label: '+ GH₵500 MoMo Transfer', amount: 500, category: 'gift', notes: 'MoMo Transfer In' },
+  { id: 'def-inc-3', mode: 'income', label: '+ GH₵200 Refund', amount: 200, category: 'refund', notes: 'Refund' }
+];
+
+const ACCOUNT_TYPE_LABELS = {
+  bank: 'Bank',
+  momo: 'Mobile money',
+  cash: 'Cash',
+  credit_card: 'Credit card',
+  loan: 'Loan'
+};
+
+const STARTER_ACCOUNT_TEMPLATES = [
+  { slug: 'bank_cash', name: 'Bank Account (Savings)', account_type: 'bank', provider: '', currency: 'GHS', settingsKey: 'bankCash', is_default: true, sort_order: 10, meta: 'Primary salary credit account' },
+  { slug: 'mtn_momo_cash', name: 'MTN Mobile Money', account_type: 'momo', provider: 'MTN', currency: 'GHS', settingsKey: 'mtnMomoCash', is_default: false, sort_order: 20, meta: 'Primary MoMo wallet' },
+  { slug: 'telecel_cash', name: 'Telecel Cash', account_type: 'momo', provider: 'Telecel', currency: 'GHS', settingsKey: 'telecelCash', is_default: false, sort_order: 30, meta: 'Secondary mobile wallet' },
+  { slug: 'at_money_cash', name: 'AT Money', account_type: 'momo', provider: 'AT', currency: 'GHS', settingsKey: 'atMoneyCash', is_default: false, sort_order: 40, meta: 'AirtelTigo Money' },
+  { slug: 'home_cash', name: 'Physical Home Cash', account_type: 'cash', provider: '', currency: 'GHS', settingsKey: 'homeCash', is_default: false, sort_order: 50, meta: 'Cash on hand' },
+  { slug: 'usd_home_cash', name: 'USD Cash (Home)', account_type: 'cash', provider: '', currency: 'USD', settingsKey: 'usdHomeCash', is_default: false, sort_order: 60, meta: 'Hard currency reserve' }
+];
+
+const SAVINGS_APP_PROVIDERS = [
+  'Achieve by Petra',
+  'Stanbic Cash Trust',
+  'IC Asset Managers',
+  'Databank MFund',
+  'Custom'
+];
+
 const GSE_STOCKS_FALLBACK = [
   { ticker: 'MTNGH', name: 'Scancom PLC (MTN)', price: 1.15 },
   { ticker: 'GCB', name: 'GCB Bank PLC', price: 8.50 },
@@ -81,7 +119,7 @@ const LEGACY_FINANCIAL_STORAGE_KEYS = [
 ];
 
 const SENSITIVE_DOM_IDS = [
-  'net-worth-val', 'netWorthSecondary', 'liquidCash', 'lockedInv', 'salaryDisplay',
+  'net-worth-val', 'netWorthSecondary', 'liquidCash', 'lockedInv', 'salaryDisplay', 'nwLiabilityVal',
   'remaining-today-val', 'todayLimitBadge', 'todaySpentBadge', 'staticDailyTarget',
   'activeSpendTarget', 'activeSpendSpent', 'activeSpendRemaining',
   'cycleIncomeVal', 'cycleExpVal', 'netCashFlowVal', 'savingsRatePct',
@@ -90,14 +128,17 @@ const SENSITIVE_DOM_IDS = [
   'homeCashVal', 'usdHomeCashVal', 'usdHomeCashGhsVal',
   'vaultBankVal', 'vaultMtnMomoVal', 'vaultTelecelCashVal', 'vaultAtMoneyVal',
   'vaultHomeVal', 'vaultUsdVal', 'vaultUsdGhsVal',
+  'accountsAssetTotal', 'accountsLiabilityTotal', 'accountsNetPosition',
+  'assetAccountsGrid', 'liabilityAccountsGrid', 'dashboardAccountsGrid',
   'quickTransferBankVal', 'quickTransferMomoVal',
-  'tbillTotal', 'gcbTotal', 'stockTotal',
+  'tbillTotal', 'gcbTotal', 'savingsAppTotal', 'stockTotal',
   'recentList', 'expList', 'incList', 'trfList',
   'receivablesList', 'payablesList', 'totalReceivablesBadge', 'totalPayablesBadge',
-  'fixedGrid', 'stocksGrid', 'reportsMonthGrid', 'reportsCatGrid',
+  'fixedGrid', 'savingsAppsGrid', 'stocksGrid', 'reportsMonthGrid', 'reportsCatGrid',
   'reminderList', 'donutCenter', 'allocLegend',
   'todayTotal', 'weekTotal', 'cycleIncomeTotal', 'monthTotal',
-  'mobileTodaySpent', 'mobileWeekSpent'
+  'mobileTodaySpent', 'mobileWeekSpent',
+  'customCategoriesList', 'customPresetsList'
 ];
 
 const defaultState = {
@@ -105,6 +146,8 @@ const defaultState = {
   currentView: 'dashboard',
   netWorthMode: 'total',
   txnMode: 'expense',
+  accounts: [],
+  accountsSupported: true,
   expenses: [],
   incomes: [],
   transfers: [],
@@ -134,7 +177,9 @@ const defaultState = {
     usdHomeCash: 0,
     usdRate: 0.065,
     payAllocation: { tbills: 500, savings: 300, momo: 1100 },
-    lastPayAllocationCycle: null
+    lastPayAllocationCycle: null,
+    customCategories: [],
+    customPresets: []
   }
 };
 
@@ -274,6 +319,31 @@ async function withBusy(lockKey, btnEl, asyncFn) {
 }
 
 // ---- Formatting & Toast ----
+function getUsdConversionRate() {
+  const rate = money(state.settings.usdRate || 0.065);
+  return rate > 0 ? rate : 0.065;
+}
+
+function toGhsAmount(amount, currency = 'GHS') {
+  const amt = money(amount);
+  if (currency === 'USD') return amt / getUsdConversionRate();
+  return amt;
+}
+
+function fromGhsAmount(ghsAmount, currency = 'GHS') {
+  const amt = money(ghsAmount);
+  if (currency === 'USD') return amt * getUsdConversionRate();
+  return amt;
+}
+
+function formatNativeAmount(amount, currency = 'GHS') {
+  const val = money(amount);
+  if (currency === 'USD') {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val);
+  }
+  return fmtGhs(val);
+}
+
 function fmtGhs(amt) {
   return new Intl.NumberFormat('en-GH', { style: 'currency', currency: 'GHS', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(money(amt));
 }
@@ -482,7 +552,94 @@ function initTheme() {
   updatePageHeader(state.currentView || 'dashboard');
 }
 
-// ---- Vault Normalization & Atomic Profile Sync ----
+// ---- Custom Categories & Quick Presets Registry ----
+function normalizeCustomCategoryList(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(c => c && typeof c === 'object' && c.key && c.label)
+    .map(c => ({
+      key: clampText(String(c.key), 50),
+      label: clampText(String(c.label), 40),
+      mode: c.mode === 'income' ? 'income' : 'expense',
+      color: clampText(String(c.color || '#0B6B4F'), 30),
+      bg: 'rgba(11, 107, 79, 0.14)'
+    }));
+}
+
+function normalizeCustomPresetList(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(p => p && typeof p === 'object' && p.id && p.label)
+    .map(p => ({
+      id: clampText(String(p.id), 64),
+      mode: p.mode === 'income' ? 'income' : 'expense',
+      label: clampText(String(p.label), 50),
+      amount: round2(Math.max(0.01, parseNum(p.amount))),
+      category: clampText(String(p.category || (p.mode === 'income' ? 'salary' : 'misc')), 50),
+      notes: clampText(String(p.notes || ''), 120)
+    }));
+}
+
+function getExpenseCategories() {
+  const builtIn = Object.keys(CAT_META).map(key => ({
+    key,
+    ...CAT_META[key],
+    isCustom: false
+  }));
+  const custom = (state.settings.customCategories || [])
+    .filter(c => c.mode !== 'income')
+    .map(c => ({ ...c, icon: 'misc', isCustom: true }));
+  return [...builtIn, ...custom];
+}
+
+function getIncomeCategories() {
+  const builtIn = [
+    { key: 'salary', label: 'Salary', color: INC_META.salary.color, isCustom: false },
+    { key: 'freelance', label: 'Freelance', color: INC_META.freelance.color, isCustom: false },
+    { key: 'business', label: 'Business', color: INC_META.business.color, isCustom: false },
+    { key: 'refund', label: 'Refund', color: INC_META.refund.color, isCustom: false },
+    { key: 'gift', label: 'Gift / Transfer In', color: INC_META.gift.color, isCustom: false }
+  ];
+  const seen = new Set(builtIn.map(i => i.key));
+  Object.keys(INC_META).forEach(k => {
+    if (!seen.has(k)) {
+      builtIn.push({ key: k, label: INC_META[k].label, color: INC_META[k].color, isCustom: false });
+      seen.add(k);
+    }
+  });
+  const custom = (state.settings.customCategories || [])
+    .filter(c => c.mode === 'income')
+    .map(c => ({ ...c, icon: 'income', isCustom: true }));
+  return [...builtIn, ...custom];
+}
+
+function getCategoryMeta(catKey, mode = 'expense') {
+  const key = String(catKey || (mode === 'income' ? 'salary' : 'misc'));
+  const customMatch = (state.settings.customCategories || []).find(
+    c => c.key === key && c.mode === mode
+  ) || (state.settings.customCategories || []).find(c => c.key === key);
+  if (customMatch) {
+    return {
+      label: customMatch.label,
+      icon: mode === 'income' ? 'income' : 'misc',
+      color: customMatch.color || 'var(--primary)'
+    };
+  }
+  if (mode === 'income') {
+    if (INC_META[key]) return { ...INC_META[key], icon: 'income' };
+    return { label: key || 'Income', icon: 'income', color: 'var(--primary)' };
+  }
+  if (CAT_META[key]) return CAT_META[key];
+  return { label: key || 'Misc', icon: 'misc', color: '#94a3b8', bg: 'rgba(148,163,184,0.15)' };
+}
+
+function getQuickPresets(mode = 'expense') {
+  const defaults = mode === 'income' ? DEFAULT_INCOME_PRESETS : DEFAULT_EXPENSE_PRESETS;
+  const custom = (state.settings.customPresets || []).filter(p => p.mode === mode);
+  return [...defaults, ...custom];
+}
+
+// ---- Multi-Account Normalization & Sync Engine ----
 function normalizeVaultKey(raw) {
   if (raw === 'bank' || raw === 'bank_cash') return 'bank_cash';
   if (raw === 'mtn_momo' || raw === 'mtn_momo_cash' || raw === 'momo') return 'mtn_momo_cash';
@@ -493,7 +650,109 @@ function normalizeVaultKey(raw) {
   return raw || 'mtn_momo_cash';
 }
 
+function getAccountKey(acc) {
+  if (!acc) return 'mtn_momo_cash';
+  return acc.slug || acc.id;
+}
+
+function isLiabilityAccount(acc) {
+  return Boolean(acc && (acc.account_type === 'credit_card' || acc.account_type === 'loan'));
+}
+
+function getActiveAccounts() {
+  return (state.accounts || []).filter(a => !a.archived);
+}
+
+function getAssetAccounts() {
+  return getActiveAccounts().filter(a => !isLiabilityAccount(a));
+}
+
+function getLiabilityAccounts() {
+  return getActiveAccounts().filter(a => isLiabilityAccount(a));
+}
+
+function getAccountByKey(rawKey) {
+  if (!rawKey) return null;
+  const key = normalizeVaultKey(rawKey);
+  return (state.accounts || []).find(a => a.slug === key || a.id === key || a.id === rawKey) || null;
+}
+
+function getAccountBalanceInGhs(acc) {
+  if (!acc) return 0;
+  return toGhsAmount(money(acc.balance), acc.currency || 'GHS');
+}
+
+function synthesizeAccountsFromSettings() {
+  return STARTER_ACCOUNT_TEMPLATES.map(tpl => ({
+    id: `local-${tpl.slug}`,
+    slug: tpl.slug,
+    name: tpl.name,
+    account_type: tpl.account_type,
+    provider: tpl.provider,
+    currency: tpl.currency,
+    balance: round2(money(state.settings[tpl.settingsKey] || 0)),
+    credit_limit: null,
+    interest_rate: null,
+    notes: tpl.meta,
+    is_default: tpl.is_default,
+    archived: false,
+    sort_order: tpl.sort_order,
+    _synthetic: true
+  }));
+}
+
+function syncLegacySettingsFromAccounts() {
+  if (!Array.isArray(state.accounts) || state.accounts.length === 0) return;
+  STARTER_ACCOUNT_TEMPLATES.forEach(tpl => {
+    const acc = state.accounts.find(a => a.slug === tpl.slug);
+    if (acc) {
+      const bal = round2(money(acc.balance));
+      state.settings[tpl.settingsKey] = bal;
+      if (tpl.slug === 'bank_cash') state.settings.cashBalance = bal;
+    }
+  });
+}
+
+async function ensureUserAccountsInitialized(userId) {
+  if (!state.accountsSupported) {
+    state.accounts = synthesizeAccountsFromSettings();
+    return;
+  }
+  if (state.accounts.length > 0) {
+    syncLegacySettingsFromAccounts();
+    return;
+  }
+  // Empty accounts table for user (brand-new user or pre-backfill): seed starter accounts
+  const seeded = [];
+  for (const tpl of STARTER_ACCOUNT_TEMPLATES) {
+    const initialBal = round2(money(state.settings[tpl.settingsKey] || 0));
+    const row = {
+      id: uuid(),
+      slug: tpl.slug,
+      name: tpl.name,
+      account_type: tpl.account_type,
+      provider: tpl.provider,
+      currency: tpl.currency,
+      balance: initialBal,
+      credit_limit: null,
+      interest_rate: null,
+      notes: tpl.meta,
+      is_default: tpl.is_default,
+      archived: false,
+      sort_order: tpl.sort_order,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    const saved = await window.AuraCloud.insertRow('accounts', userId, row);
+    seeded.push(saved);
+  }
+  state.accounts = seeded;
+  syncLegacySettingsFromAccounts();
+}
+
 function getVaultName(rawSource) {
+  const acc = getAccountByKey(rawSource);
+  if (acc) return acc.name;
   const source = normalizeVaultKey(rawSource);
   const names = {
     mtn_momo_cash: 'MTN Mobile Money',
@@ -507,6 +766,8 @@ function getVaultName(rawSource) {
 }
 
 function getVaultBalance(rawVault) {
+  const acc = getAccountByKey(rawVault);
+  if (acc) return money(acc.balance);
   const key = normalizeVaultKey(rawVault);
   if (key === 'bank_cash') return getBankCash();
   if (key === 'mtn_momo_cash') return getMtnMomoCash();
@@ -517,22 +778,91 @@ function getVaultBalance(rawVault) {
   return 0;
 }
 
-function adjustVault(rawVault, delta) {
+function getVaultBalanceInGhs(rawVault) {
+  const acc = getAccountByKey(rawVault);
+  if (acc) return getAccountBalanceInGhs(acc);
   const key = normalizeVaultKey(rawVault);
-  const d = money(delta);
+  if (key === 'usd_home_cash') return getUsdHomeCashInGhs();
+  return getVaultBalance(key);
+}
+
+function adjustVault(rawVault, deltaNative) {
+  const key = normalizeVaultKey(rawVault);
+  const d = money(deltaNative);
+  const acc = getAccountByKey(key);
+  if (acc) {
+    acc.balance = Math.max(0, round2(money(acc.balance) + d));
+  }
   if (key === 'bank_cash') {
-    state.settings.bankCash = Math.max(0, round2(getBankCash() + d));
+    state.settings.bankCash = Math.max(0, round2(money(state.settings.bankCash) + d));
     state.settings.cashBalance = state.settings.bankCash;
   } else if (key === 'mtn_momo_cash') {
-    state.settings.mtnMomoCash = Math.max(0, round2(getMtnMomoCash() + d));
+    state.settings.mtnMomoCash = Math.max(0, round2(money(state.settings.mtnMomoCash) + d));
   } else if (key === 'telecel_cash') {
-    state.settings.telecelCash = Math.max(0, round2(getTelecelCash() + d));
+    state.settings.telecelCash = Math.max(0, round2(money(state.settings.telecelCash) + d));
   } else if (key === 'at_money_cash') {
-    state.settings.atMoneyCash = Math.max(0, round2(getAtMoneyCash() + d));
+    state.settings.atMoneyCash = Math.max(0, round2(money(state.settings.atMoneyCash) + d));
   } else if (key === 'home_cash') {
-    state.settings.homeCash = Math.max(0, round2(getHomeCash() + d));
+    state.settings.homeCash = Math.max(0, round2(money(state.settings.homeCash) + d));
   } else if (key === 'usd_home_cash') {
-    state.settings.usdHomeCash = Math.max(0, round2(getUsdHomeCash() + d));
+    state.settings.usdHomeCash = Math.max(0, round2(money(state.settings.usdHomeCash) + d));
+  }
+  syncLegacySettingsFromAccounts();
+  return acc;
+}
+
+function applyCashflowToAccount(rawVault, signedCashflowGhs) {
+  const acc = getAccountByKey(rawVault);
+  if (!acc) {
+    const key = normalizeVaultKey(rawVault);
+    const nativeDelta = key === 'usd_home_cash'
+      ? fromGhsAmount(signedCashflowGhs, 'USD')
+      : money(signedCashflowGhs);
+    return adjustVault(key, nativeDelta);
+  }
+  const currency = acc.currency || 'GHS';
+  const nativeDelta = fromGhsAmount(signedCashflowGhs, currency);
+  const effectiveDelta = isLiabilityAccount(acc) ? -nativeDelta : nativeDelta;
+  return adjustVault(getAccountKey(acc), effectiveDelta);
+}
+
+async function persistAccountRow(acc) {
+  if (!acc || !state.authUser) return;
+  if (state.accountsSupported && !acc._synthetic && acc.id) {
+    await window.AuraCloud.updateRow('accounts', state.authUser.id, acc.id, {
+      balance: round2(money(acc.balance)),
+      updated_at: new Date().toISOString()
+    });
+  }
+}
+
+async function persistAccountAndProfile(accList = []) {
+  const unique = [];
+  const seen = new Set();
+  accList.forEach(a => {
+    if (a && a.id && !seen.has(a.id)) {
+      seen.add(a.id);
+      unique.push(a);
+    }
+  });
+  let touchesLegacyOrFallback = !state.accountsSupported || unique.length === 0;
+  for (const acc of unique) {
+    await persistAccountRow(acc);
+    if (acc.slug) touchesLegacyOrFallback = true;
+  }
+  if (touchesLegacyOrFallback) {
+    await persistProfile();
+  }
+}
+
+function snapshotAccountsState() {
+  return JSON.parse(JSON.stringify(state.accounts || []));
+}
+
+function restoreAccountsState(snap) {
+  if (Array.isArray(snap)) {
+    state.accounts = snap;
+    syncLegacySettingsFromAccounts();
   }
 }
 
@@ -550,11 +880,13 @@ function buildProfilePayload() {
     at_money_cash: round2(getAtMoneyCash()),
     home_cash: round2(getHomeCash()),
     usd_home_cash: round2(getUsdHomeCash()),
-    usd_rate: money(state.settings.usdRate) > 0 ? money(state.settings.usdRate) : 0.065,
+    usd_rate: getUsdConversionRate(),
     pay_allocation_tbills: round2(alloc.tbills),
     pay_allocation_savings: round2(alloc.savings),
     pay_allocation_momo: round2(alloc.momo),
-    last_pay_allocation_cycle: state.settings.lastPayAllocationCycle || null
+    last_pay_allocation_cycle: state.settings.lastPayAllocationCycle || null,
+    custom_categories: normalizeCustomCategoryList(state.settings.customCategories),
+    custom_presets: normalizeCustomPresetList(state.settings.customPresets)
   };
 }
 
@@ -586,6 +918,8 @@ function applyProfileRow(p) {
     momo: p.pay_allocation_momo !== undefined && p.pay_allocation_momo !== null ? parseNum(p.pay_allocation_momo) : 1100
   };
   state.settings.lastPayAllocationCycle = p.last_pay_allocation_cycle || null;
+  state.settings.customCategories = normalizeCustomCategoryList(p.custom_categories);
+  state.settings.customPresets = normalizeCustomPresetList(p.custom_presets);
 }
 
 // ---- Net Worth History Reconstruction (Cross-Device Sparkline) ----
@@ -770,6 +1104,8 @@ async function enterAuthenticatedSession(user, forceRefresh = false) {
       resetStateInPlace(true);
       state.authUser = user;
       state.user = user;
+      state.accountsSupported = cloudData.accountsSupported !== false;
+      state.accounts = Array.isArray(cloudData.accounts) ? cloudData.accounts : [];
       state.expenses = cloudData.expenses || [];
       state.incomes = cloudData.incomes || [];
       state.investments = cloudData.investments || [];
@@ -789,6 +1125,7 @@ async function enterAuthenticatedSession(user, forceRefresh = false) {
         await persistProfile();
       }
 
+      await ensureUserAccountsInitialized(user.id);
       computeNetWorthHistory();
       hydratedUserId = user.id;
 
@@ -860,6 +1197,9 @@ function applyRealtimeTableChange(table, eventType, newRow, oldRow) {
     state[table] = state[table].filter(item => item.id !== oldRow.id);
   }
 
+  if (table === 'accounts') {
+    syncLegacySettingsFromAccounts();
+  }
   computeNetWorthHistory();
   populateReportYearOptions();
   renderAll();
@@ -868,6 +1208,9 @@ function applyRealtimeTableChange(table, eventType, newRow, oldRow) {
 function applyRealtimeProfileChange(newProfile) {
   if (!newProfile) return;
   applyProfileRow(newProfile);
+  if (!state.accountsSupported) {
+    state.accounts = synthesizeAccountsFromSettings();
+  }
   computeNetWorthHistory();
   updateAuthProfileUI(state.authUser);
   loadSettingsUI();
@@ -922,26 +1265,52 @@ const getTodayExpenses = () => state.expenses.filter(e => new Date(e.created_at)
 const getWeekExpenses = () => state.expenses.filter(e => new Date(e.created_at).getTime() > Date.now() - 6048e5);
 const sumExp = (arr) => (arr || []).reduce((s, e) => s + money(e.amount), 0);
 
+function getSavingsAppTotal() {
+  return state.investments.filter(i => i.type === 'savings_app').reduce((s, i) => s + getInvestmentValue(i), 0);
+}
 const getTBillTotal = () => state.investments.filter(i => i.type === 'tbill').reduce((s, i) => s + getInvestmentValue(i), 0);
 const getGCBTotal = () => state.investments.filter(i => i.type === 'gcb_master_wealth').reduce((s, i) => s + getInvestmentValue(i), 0);
-const getStockTotal = () => state.investments.filter(i => i.type === 'stock').reduce((s, i) => s + money(i.principal_or_shares) * money(i.current_price || i.rate_or_buyprice), 0);
-const getLockedTotal = () => getTBillTotal() + getGCBTotal();
+const getStockTotal = () => state.investments.filter(i => i.type === 'stock').reduce((s, i) => s + getInvestmentValue(i), 0);
+const getLockedTotal = () => getTBillTotal() + getGCBTotal() + getSavingsAppTotal();
 
-const getBankCash = () => money(state.settings.bankCash !== undefined && state.settings.bankCash !== null ? state.settings.bankCash : state.settings.cashBalance);
-const getMtnMomoCash = () => money(state.settings.mtnMomoCash || 0);
-const getTelecelCash = () => money(state.settings.telecelCash || 0);
-const getAtMoneyCash = () => money(state.settings.atMoneyCash || 0);
-const getMomoCash = () => getMtnMomoCash() + getTelecelCash() + getAtMoneyCash();
-const getHomeCash = () => money(state.settings.homeCash || 0);
-const getUsdHomeCash = () => money(state.settings.usdHomeCash || 0);
-const getUsdHomeCashInGhs = () => {
-  const usd = getUsdHomeCash();
-  const rate = money(state.settings.usdRate || 0.065);
-  return rate > 0 ? usd / rate : 0;
+function getStarterVaultOrSetting(slug, settingKey, fallbackKey) {
+  if (Array.isArray(state.accounts) && state.accounts.length > 0) {
+    const acc = state.accounts.find(a => a.slug === slug && !a.archived);
+    if (acc) return money(acc.balance);
+  }
+  if (fallbackKey && (state.settings[settingKey] === undefined || state.settings[settingKey] === null)) {
+    return money(state.settings[fallbackKey]);
+  }
+  return money(state.settings[settingKey] || 0);
+}
+
+const getBankCash = () => getStarterVaultOrSetting('bank_cash', 'bankCash', 'cashBalance');
+const getMtnMomoCash = () => getStarterVaultOrSetting('mtn_momo_cash', 'mtnMomoCash');
+const getTelecelCash = () => getStarterVaultOrSetting('telecel_cash', 'telecelCash');
+const getAtMoneyCash = () => getStarterVaultOrSetting('at_money_cash', 'atMoneyCash');
+const getMomoCash = () => {
+  if (Array.isArray(state.accounts) && state.accounts.length > 0) {
+    return getAssetAccounts().filter(a => a.account_type === 'momo').reduce((s, a) => s + getAccountBalanceInGhs(a), 0);
+  }
+  return getMtnMomoCash() + getTelecelCash() + getAtMoneyCash();
+};
+const getHomeCash = () => getStarterVaultOrSetting('home_cash', 'homeCash');
+const getUsdHomeCash = () => getStarterVaultOrSetting('usd_home_cash', 'usdHomeCash');
+const getUsdHomeCashInGhs = () => toGhsAmount(getUsdHomeCash(), 'USD');
+
+const getSpendableLiquidCash = () => {
+  if (Array.isArray(state.accounts) && state.accounts.length > 0) {
+    return round2(getAssetAccounts().reduce((s, a) => s + getAccountBalanceInGhs(a), 0));
+  }
+  return round2(getBankCash() + getMtnMomoCash() + getTelecelCash() + getAtMoneyCash() + getHomeCash() + getUsdHomeCashInGhs());
 };
 
-const getSpendableLiquidCash = () => getBankCash() + getMtnMomoCash() + getTelecelCash() + getAtMoneyCash() + getHomeCash() + getUsdHomeCashInGhs();
-const getTotalNetWorth = () => getSpendableLiquidCash() + getTBillTotal() + getGCBTotal() + getStockTotal();
+const getTotalAccountLiabilities = () => {
+  if (!Array.isArray(state.accounts) || state.accounts.length === 0) return 0;
+  return round2(getLiabilityAccounts().reduce((s, a) => s + getAccountBalanceInGhs(a), 0));
+};
+
+const getTotalNetWorth = () => round2(getSpendableLiquidCash() + getTBillTotal() + getGCBTotal() + getSavingsAppTotal() + getStockTotal() - getTotalAccountLiabilities());
 
 Object.defineProperty(state, 'vaults', {
   get: () => ({
@@ -960,7 +1329,9 @@ Object.defineProperty(state, 'vaults', {
 });
 
 function getNetWorth() {
-  return state.netWorthMode === 'liquid' ? getSpendableLiquidCash() + getStockTotal() : getTotalNetWorth();
+  return state.netWorthMode === 'liquid'
+    ? round2(getSpendableLiquidCash() + getStockTotal() - getTotalAccountLiabilities())
+    : getTotalNetWorth();
 }
 
 function setNwMode(mode) {
@@ -980,8 +1351,111 @@ function setNwMode(mode) {
   renderDashboard();
 }
 
-function getInvestmentValue(inv) {
-  if (inv.type === 'stock') return money(inv.principal_or_shares) * money(inv.current_price || inv.rate_or_buyprice);
+function growSavingsBalance(balance, principal, annualRatePct, days, compounding = 'daily') {
+  const b = money(balance);
+  const p = money(principal);
+  const r = Math.max(0, money(annualRatePct)) / 100;
+  const d = Math.max(0, money(days));
+  if (d <= 0 || r <= 0 || b <= 0) return b;
+  if (compounding === 'simple') {
+    return b + Math.max(0, p) * r * (d / 365);
+  }
+  if (compounding === 'monthly') {
+    return b * Math.pow(1 + r / 12, d / 30.4375);
+  }
+  return b * Math.pow(1 + r / 365, d);
+}
+
+function normalizeDateStart(dVal) {
+  if (!dVal) return null;
+  const str = String(dVal).split('T')[0];
+  const dt = new Date(str + 'T00:00:00');
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function computeSavingsAppMetrics(inv, asOfInput = new Date()) {
+  const currency = inv.currency === 'USD' ? 'USD' : 'GHS';
+  const compounding = ['daily', 'monthly', 'simple'].includes(inv.compounding) ? inv.compounding : 'daily';
+  const startDt = normalizeDateStart(inv.start_date || inv.created_at) || normalizeDateStart(new Date().toISOString());
+  const rawAsOf = asOfInput instanceof Date && !isNaN(asOfInput.getTime()) ? asOfInput : new Date();
+  const asOfDay = normalizeDateStart(rawAsOf.toISOString()) || startDt;
+  const matDt = inv.maturity_date ? normalizeDateStart(inv.maturity_date) : null;
+  const endDt = (matDt && matDt < asOfDay) ? matDt : asOfDay;
+
+  let events = Array.isArray(inv.contributions) ? inv.contributions.filter(e => e && e.date) : [];
+  if (events.length === 0) {
+    events = [{
+      id: 'initial',
+      date: startDt.toISOString().split('T')[0],
+      type: 'deposit',
+      amount: money(inv.principal_or_shares),
+      rate: money(inv.rate_or_buyprice || 0)
+    }];
+  } else {
+    events = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
+  }
+
+  let runningBalance = 0;
+  let netPrincipal = 0;
+  let currentRate = money(inv.rate_or_buyprice || 0);
+  let cursorDate = normalizeDateStart(events[0].date) || startDt;
+
+  events.forEach(ev => {
+    const evDate = normalizeDateStart(ev.date) || cursorDate;
+    if (evDate > endDt) return;
+    if (evDate > cursorDate) {
+      const elapsed = Math.max(0, Math.round((evDate - cursorDate) / 864e5));
+      runningBalance = growSavingsBalance(runningBalance, netPrincipal, currentRate, elapsed, compounding);
+      cursorDate = evDate;
+    }
+    const amt = Math.max(0, money(ev.amount));
+    if (ev.type === 'deposit') {
+      netPrincipal += amt;
+      runningBalance += amt;
+      if (ev.rate !== undefined && ev.rate !== null && !isNaN(parseFloat(ev.rate))) {
+        currentRate = money(ev.rate);
+      }
+    } else if (ev.type === 'withdrawal') {
+      netPrincipal = Math.max(0, netPrincipal - amt);
+      runningBalance = Math.max(0, runningBalance - amt);
+    } else if (ev.type === 'rate_change') {
+      currentRate = Math.max(0, money(ev.rate !== undefined ? ev.rate : ev.amount));
+    } else if (ev.type === 'sync') {
+      runningBalance = amt;
+    }
+  });
+
+  if (endDt > cursorDate) {
+    const tailDays = Math.max(0, Math.round((endDt - cursorDate) / 864e5));
+    runningBalance = growSavingsBalance(runningBalance, netPrincipal, currentRate, tailDays, compounding);
+  }
+
+  const daysActive = Math.max(0, Math.round((endDt - startDt) / 864e5));
+  const accruedInterest = round2(runningBalance - netPrincipal);
+  const currentValue = round2(runningBalance);
+  const principal = round2(netPrincipal);
+  return {
+    principal,
+    principalGhs: round2(toGhsAmount(principal, currency)),
+    currentValue,
+    currentValueGhs: round2(toGhsAmount(currentValue, currency)),
+    accruedInterest,
+    accruedInterestGhs: round2(toGhsAmount(accruedInterest, currency)),
+    rate: currentRate,
+    currency,
+    compounding,
+    daysActive
+  };
+}
+
+function getInvestmentNativeValue(inv) {
+  if (!inv) return 0;
+  if (inv.type === 'savings_app') {
+    return computeSavingsAppMetrics(inv).currentValue;
+  }
+  if (inv.type === 'stock') {
+    return money(inv.principal_or_shares) * money(inv.current_price || inv.rate_or_buyprice);
+  }
   const principal = money(inv.principal_or_shares);
   const rate = money(inv.rate_or_buyprice || 0);
   if (!inv.maturity_date) return principal;
@@ -993,6 +1467,12 @@ function getInvestmentValue(inv) {
   const interestAtMaturity = principal * (rate / 100) * (totalDays / 365);
   const accrued = interestAtMaturity * (elapsedDays / totalDays);
   return principal + accrued;
+}
+
+function getInvestmentValue(inv) {
+  if (!inv) return 0;
+  const nativeVal = getInvestmentNativeValue(inv);
+  return toGhsAmount(nativeVal, inv.currency === 'USD' ? 'USD' : 'GHS');
 }
 
 function getInvestmentProgress(inv) {
@@ -1111,23 +1591,36 @@ async function addExpense(exp, triggerBtn = null) {
     return false;
   }
 
-  const currentBalance = getVaultBalance(source);
+  const acc = getAccountByKey(source);
   const sourceName = getVaultName(source);
   const sourceEl = document.getElementById('expSource');
 
-  if (amt > currentBalance) {
-    toast(`Insufficient Funds: ${sourceName} has only ${fmt(currentBalance)}.`, 'error');
-    if (sourceEl) {
-      sourceEl.classList.add('input-error');
-      sourceEl.addEventListener('change', () => sourceEl.classList.remove('input-error'), { once: true });
+  if (acc && isLiabilityAccount(acc)) {
+    const limit = money(acc.credit_limit || 0);
+    const nativeCharge = fromGhsAmount(amt, acc.currency || 'GHS');
+    if (limit > 0 && (money(acc.balance) + nativeCharge) > limit) {
+      if (!exp.allowOverdraft && !confirm(`Credit limit notice: Charging ${formatNativeAmount(nativeCharge, acc.currency)} to ${sourceName} will exceed its limit of ${formatNativeAmount(limit, acc.currency)}.\n\nProceed anyway?`)) {
+        return false;
+      }
     }
-    if (!exp.allowOverdraft && !confirm(`Insufficient Funds: ${sourceName} has only ${fmt(currentBalance)}.\n\nWould you like to proceed anyway, or cancel and log a transfer first?`)) {
-      return false;
+  } else {
+    const currentBalanceGhs = getVaultBalanceInGhs(source);
+    if (amt > currentBalanceGhs) {
+      const displayBal = acc ? formatNativeAmount(acc.balance, acc.currency) : fmt(currentBalanceGhs);
+      toast(`Insufficient Funds: ${sourceName} has only ${displayBal}.`, 'error');
+      if (sourceEl) {
+        sourceEl.classList.add('input-error');
+        sourceEl.addEventListener('change', () => sourceEl.classList.remove('input-error'), { once: true });
+      }
+      if (!exp.allowOverdraft && !confirm(`Insufficient Funds: ${sourceName} has only ${displayBal}.\n\nWould you like to proceed anyway, or cancel and log a transfer first?`)) {
+        return false;
+      }
     }
   }
 
   return withBusy('addExpense', triggerBtn, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     const row = {
       id: uuid(),
       category: clampText(exp.category || 'misc', 50),
@@ -1140,8 +1633,8 @@ async function addExpense(exp, triggerBtn = null) {
 
     try {
       const saved = await window.AuraCloud.insertRow('expenses', state.authUser.id, row);
-      adjustVault(source, -amt);
-      await persistProfile();
+      const updatedAcc = applyCashflowToAccount(source, -amt);
+      await persistAccountAndProfile([updatedAcc]);
 
       if (!state.expenses.some(e => e.id === saved.id)) {
         state.expenses.unshift(saved);
@@ -1153,6 +1646,7 @@ async function addExpense(exp, triggerBtn = null) {
       return true;
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to log expense: ${err.message}`, 'error');
       return false;
     }
@@ -1165,23 +1659,26 @@ async function deleteExpense(id) {
   if (!row) return;
 
   const amt = round2(row.amount);
-  const sourceName = getVaultName(row.source || 'mtn_momo_cash');
-  if (!confirm(`Delete this expense and refund ${fmt(amt)} back to ${sourceName}?`)) return;
+  const sourceKey = row.source || 'mtn_momo_cash';
+  const sourceName = getVaultName(sourceKey);
+  if (!confirm(`Delete this expense and reverse ${fmt(amt)} on ${sourceName}?`)) return;
 
   await withBusy(`delExp:${id}`, null, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     try {
       await window.AuraCloud.deleteRow('expenses', state.authUser.id, id);
-      adjustVault(row.source || 'mtn_momo_cash', amt);
-      await persistProfile();
+      const updatedAcc = applyCashflowToAccount(sourceKey, amt);
+      await persistAccountAndProfile([updatedAcc]);
 
       state.expenses = state.expenses.filter(e => e.id !== id);
       computeNetWorthHistory();
       populateReportYearOptions();
       renderAll();
-      toast(`Expense deleted (${fmt(amt)} refunded to ${sourceName})`, 'info');
+      toast(`Expense deleted (${fmt(amt)} reversed on ${sourceName})`, 'info');
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to delete expense: ${err.message}`, 'error');
     }
   });
@@ -1212,18 +1709,18 @@ function editExpense(id) {
     const dVal = item.expense_date || (item.created_at ? item.created_at.split('T')[0] : '');
     dateEl.value = dVal;
   }
-  if (sourceEl) sourceEl.value = normalizeVaultKey(item.source || 'mtn_momo_cash');
+  if (sourceEl) {
+    const k = normalizeVaultKey(item.source || 'mtn_momo_cash');
+    sourceEl.value = k;
+    updateExpSourceHint();
+  }
 
   if (item.category) {
     state.selectedCat = item.category;
-    document.querySelectorAll('#catPills .cat-pill').forEach(btn => {
-      const isMatch = btn.dataset.cat === item.category;
-      btn.classList.toggle('active', isMatch);
-      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-    });
+    renderCategoryPills('expense');
   }
 
-  if (addBtn) addBtn.textContent = 'Update expense';
+  if (addBtn) addBtn.innerHTML = `${I.check}<span>Update expense</span>`;
   switchView('expenses');
   if (amountEl) amountEl.focus();
 }
@@ -1239,6 +1736,7 @@ async function addIncome(inc, triggerBtn = null) {
 
   return withBusy('addIncome', triggerBtn, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     const row = {
       id: uuid(),
       category: clampText(inc.category || 'salary', 50),
@@ -1251,8 +1749,8 @@ async function addIncome(inc, triggerBtn = null) {
 
     try {
       const saved = await window.AuraCloud.insertRow('incomes', state.authUser.id, row);
-      adjustVault(dest, amt);
-      await persistProfile();
+      const updatedAcc = applyCashflowToAccount(dest, amt);
+      await persistAccountAndProfile([updatedAcc]);
 
       if (!state.incomes.some(i => i.id === saved.id)) {
         state.incomes.unshift(saved);
@@ -1276,6 +1774,7 @@ async function addIncome(inc, triggerBtn = null) {
       return true;
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to log income: ${err.message}`, 'error');
       return false;
     }
@@ -1288,15 +1787,17 @@ async function deleteIncome(id) {
   if (!row) return;
 
   const amt = round2(row.amount);
-  const destName = getVaultName(row.dest || 'bank_cash');
-  if (!confirm(`Delete this income entry and deduct ${fmt(amt)} from ${destName}?`)) return;
+  const destKey = row.dest || 'bank_cash';
+  const destName = getVaultName(destKey);
+  if (!confirm(`Delete this income entry and reverse ${fmt(amt)} on ${destName}?`)) return;
 
   await withBusy(`delInc:${id}`, null, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     try {
       await window.AuraCloud.deleteRow('incomes', state.authUser.id, id);
-      adjustVault(row.dest || 'bank_cash', -amt);
-      await persistProfile();
+      const updatedAcc = applyCashflowToAccount(destKey, -amt);
+      await persistAccountAndProfile([updatedAcc]);
 
       state.incomes = state.incomes.filter(i => i.id !== id);
       computeNetWorthHistory();
@@ -1306,6 +1807,7 @@ async function deleteIncome(id) {
       toast('Income entry removed', 'info');
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to remove income: ${err.message}`, 'error');
     }
   });
@@ -1336,20 +1838,44 @@ function editIncome(id) {
     const dVal = item.income_date || (item.created_at ? item.created_at.split('T')[0] : '');
     dateEl.value = dVal;
   }
-  if (sourceEl) sourceEl.value = normalizeVaultKey(item.dest || 'mtn_momo_cash');
+  if (sourceEl) {
+    sourceEl.value = normalizeVaultKey(item.dest || 'mtn_momo_cash');
+    updateExpSourceHint();
+  }
 
   if (item.category) {
     state.selectedCat = item.category;
-    document.querySelectorAll('#catPills .cat-pill').forEach(btn => {
-      const isMatch = btn.dataset.cat === item.category;
-      btn.classList.toggle('active', isMatch);
-      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-    });
+    renderCategoryPills('income');
   }
 
-  if (addBtn) addBtn.textContent = 'Update income entry';
+  if (addBtn) addBtn.innerHTML = `${I.check}<span>Update income entry</span>`;
   switchView('expenses');
   if (amountEl) amountEl.focus();
+}
+
+function renderCategoryPills(mode = state.txnMode || 'expense') {
+  const catPills = document.getElementById('catPills');
+  if (!catPills) return;
+  const list = mode === 'income' ? getIncomeCategories() : getExpenseCategories();
+  if (!list.some(c => c.key === state.selectedCat)) {
+    state.selectedCat = list[0] ? list[0].key : (mode === 'income' ? 'salary' : 'food');
+  }
+  catPills.innerHTML = list.map(cat => {
+    const isActive = state.selectedCat === cat.key;
+    const dotHtml = cat.isCustom
+      ? `<span class="cat-pill-dot" style="background:${escapeHtml(cat.color || 'var(--primary)')};"></span>`
+      : '';
+    return `<button type="button" class="cat-pill${isActive ? ' active' : ''}" aria-pressed="${isActive ? 'true' : 'false'}" data-cat="${escapeHtml(cat.key)}">${dotHtml}${escapeHtml(cat.label)}</button>`;
+  }).join('') + `<button type="button" class="cat-pill cat-pill-add" data-action="open-custom-category">+ Custom</button>`;
+}
+
+function renderQuickPresets(mode = state.txnMode || 'expense') {
+  const presetRow = document.getElementById('quickPresetRow');
+  if (!presetRow) return;
+  const presets = getQuickPresets(mode);
+  presetRow.innerHTML = presets.map(p => `
+    <button class="quick-preset-btn" type="button" data-amount="${escapeHtml(String(p.amount))}" data-cat="${escapeHtml(p.category)}" data-notes="${escapeHtml(p.notes || '')}">${escapeHtml(p.label)}</button>
+  `).join('');
 }
 
 function prefillPreset(amount, category, notes) {
@@ -1365,13 +1891,10 @@ function prefillPreset(amount, category, notes) {
   }
 
   state.selectedCat = category;
-  document.querySelectorAll('.cat-pill, .chip').forEach(pill => {
-    const isMatch = pill.getAttribute('data-cat') === category;
-    pill.classList.toggle('active', isMatch);
-    pill.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
-  });
+  renderCategoryPills(state.txnMode || 'expense');
 
-  toast(`Preset loaded: GH₵${amount} (${category})`, 'info');
+  const meta = getCategoryMeta(category, state.txnMode || 'expense');
+  toast(`Preset loaded: GH₵${amount} (${meta.label})`, 'info');
 }
 
 function setTxnMode(mode) {
@@ -1380,8 +1903,6 @@ function setTxnMode(mode) {
   const formCard = document.querySelector('.exp-form-card');
   const segExpBtn = document.getElementById('segExpenseBtn');
   const segIncBtn = document.getElementById('segIncomeBtn');
-  const catPills = document.getElementById('catPills');
-  const presetRow = document.getElementById('quickPresetRow');
   const amountLabel = document.getElementById('amountLabel');
   const sourceLabel = document.getElementById('sourceLabel');
   const addBtn = document.getElementById('addExpBtn');
@@ -1405,25 +1926,7 @@ function setTxnMode(mode) {
       addBtn.style.background = '';
       addBtn.style.color = '';
     }
-
     state.selectedCat = 'salary';
-    if (catPills) {
-      catPills.innerHTML = `
-        <button type="button" class="cat-pill active" aria-pressed="true" data-cat="salary">Salary</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="freelance">Freelance</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="business">Business</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="refund">Refund</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="gift">Gift / Transfer In</button>
-      `;
-    }
-
-    if (presetRow) {
-      presetRow.innerHTML = `
-        <button class="quick-preset-btn" type="button" data-amount="2000" data-cat="salary" data-notes="Payday Salary">+ GH₵2,000 Payday</button>
-        <button class="quick-preset-btn" type="button" data-amount="500" data-cat="gift" data-notes="MoMo Transfer In">+ GH₵500 MoMo Transfer</button>
-        <button class="quick-preset-btn" type="button" data-amount="200" data-cat="refund" data-notes="Refund">+ GH₵200 Refund</button>
-      `;
-    }
   } else {
     if (amountLabel) amountLabel.textContent = 'Expense amount (GH₵)';
     if (sourceLabel) sourceLabel.textContent = 'Payment source';
@@ -1432,28 +1935,301 @@ function setTxnMode(mode) {
       addBtn.style.background = '';
       addBtn.style.color = '';
     }
-
     state.selectedCat = 'food';
-    if (catPills) {
-      catPills.innerHTML = `
-        <button type="button" class="cat-pill active" aria-pressed="true" data-cat="food">Food</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="transport">Transport</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="bills">Bills</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="shopping">Shopping</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="data_airtime">Data &amp; Airtime</button>
-        <button type="button" class="cat-pill" aria-pressed="false" data-cat="misc">Misc</button>
-      `;
-    }
+  }
 
-    if (presetRow) {
-      presetRow.innerHTML = `
-        <button class="quick-preset-btn" type="button" data-amount="10" data-cat="transport" data-notes="Tro-tro / Bus">+ GH₵10 Transport</button>
-        <button class="quick-preset-btn" type="button" data-amount="25" data-cat="food" data-notes="Lunch">+ GH₵25 Lunch</button>
-        <button class="quick-preset-btn" type="button" data-amount="50" data-cat="shopping" data-notes="Groceries">+ GH₵50 Groceries</button>
-        <button class="quick-preset-btn" type="button" data-amount="15" data-cat="data_airtime" data-notes="Data / Airtime">+ GH₵15 Data &amp; Airtime</button>
-      `;
+  renderCategoryPills(mode);
+  renderQuickPresets(mode);
+  updateExpSourceHint();
+}
+
+function updateExpSourceHint() {
+  const sourceEl = document.getElementById('expSource');
+  const hintEl = document.getElementById('expSourceHint');
+  if (!sourceEl || !hintEl) return;
+  const acc = getAccountByKey(sourceEl.value);
+  if (!acc) {
+    hintEl.textContent = '';
+    return;
+  }
+  const cur = acc.currency || 'GHS';
+  if (isLiabilityAccount(acc)) {
+    const owed = formatNativeAmount(acc.balance, cur);
+    const limitTxt = acc.credit_limit ? ` · Limit ${formatNativeAmount(acc.credit_limit, cur)}` : '';
+    hintEl.textContent = `${ACCOUNT_TYPE_LABELS[acc.account_type] || 'Liability'} · Current balance owed: ${owed}${limitTxt}`;
+  } else if (cur === 'USD') {
+    hintEl.textContent = `Balance: ${formatNativeAmount(acc.balance, 'USD')} (${fmtGhs(getAccountBalanceInGhs(acc))}) · GH₵ entry auto-converts to US$`;
+  } else {
+    hintEl.textContent = `Available balance: ${formatNativeAmount(acc.balance, 'GHS')}`;
+  }
+}
+
+// ---- Custom Categories & Presets Modals ----
+function openCategoryModal(modeOverride = null) {
+  const modal = document.getElementById('categoryModalOverlay');
+  if (!modal) return;
+  const modeEl = document.getElementById('catModeInput');
+  const labelEl = document.getElementById('catLabelInput');
+  const editEl = document.getElementById('catEditKey');
+  const titleEl = document.getElementById('categoryModalTitle');
+  if (editEl) editEl.value = '';
+  if (modeEl) modeEl.value = modeOverride || state.txnMode || 'expense';
+  if (labelEl) labelEl.value = '';
+  if (titleEl) titleEl.textContent = 'Add custom category';
+  modal.classList.add('active');
+}
+
+function closeCategoryModal() {
+  const modal = document.getElementById('categoryModalOverlay');
+  if (modal) modal.classList.remove('active');
+}
+
+async function saveCustomCategory() {
+  if (!requireOnlineOrToast()) return;
+  const mode = document.getElementById('catModeInput')?.value === 'income' ? 'income' : 'expense';
+  const label = clampText(document.getElementById('catLabelInput')?.value || '', 36);
+  const color = clampText(document.getElementById('catColorInput')?.value || '#0B6B4F', 30);
+  const btn = document.getElementById('saveCategoryBtn');
+
+  if (!label) {
+    toast('Enter a category name', 'error');
+    return;
+  }
+
+  const slugBase = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'custom';
+  const key = `cust_${slugBase}_${Date.now().toString(36).slice(-4)}`;
+
+  await withBusy('saveCustomCategory', btn, async () => {
+    const snap = snapshotSettings();
+    try {
+      const nextList = [...(state.settings.customCategories || []), { key, label, mode, color, bg: 'rgba(11, 107, 79, 0.14)' }];
+      state.settings.customCategories = nextList;
+      await persistProfile();
+      if (state.txnMode === mode) {
+        state.selectedCat = key;
+      }
+      renderCategoryPills(state.txnMode || 'expense');
+      renderSettingsCustomItems();
+      renderReports(parseInt(document.getElementById('reportYearSelect')?.value, 10) || new Date().getFullYear());
+      closeCategoryModal();
+      toast(`Category "${label}" saved`, 'success');
+    } catch (err) {
+      restoreSettings(snap);
+      toast(`Failed to save category: ${err.message}`, 'error');
+    }
+  });
+}
+
+async function deleteCustomCategory(key) {
+  if (!requireOnlineOrToast()) return;
+  const target = (state.settings.customCategories || []).find(c => c.key === key);
+  if (!target) return;
+  if (!confirm(`Remove custom category "${target.label}"? Historical transactions will still keep its label.`)) return;
+
+  await withBusy(`delCat:${key}`, null, async () => {
+    const snap = snapshotSettings();
+    try {
+      state.settings.customCategories = (state.settings.customCategories || []).filter(c => c.key !== key);
+      await persistProfile();
+      renderCategoryPills(state.txnMode || 'expense');
+      renderSettingsCustomItems();
+      renderReports(parseInt(document.getElementById('reportYearSelect')?.value, 10) || new Date().getFullYear());
+      toast(`Removed "${target.label}"`, 'info');
+    } catch (err) {
+      restoreSettings(snap);
+      toast(`Failed to remove category: ${err.message}`, 'error');
+    }
+  });
+}
+
+function populatePresetCategoryOptions() {
+  const modeEl = document.getElementById('presetModeInput');
+  const catEl = document.getElementById('presetCategoryInput');
+  if (!modeEl || !catEl) return;
+  const mode = modeEl.value === 'income' ? 'income' : 'expense';
+  const cats = mode === 'income' ? getIncomeCategories() : getExpenseCategories();
+  catEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.label)}</option>`).join('');
+  if (cats.some(c => c.key === state.selectedCat)) {
+    catEl.value = state.selectedCat;
+  }
+}
+
+function openPresetModal() {
+  const modal = document.getElementById('presetModalOverlay');
+  if (!modal) return;
+  const mode = state.txnMode || 'expense';
+  const modeEl = document.getElementById('presetModeInput');
+  const amtEl = document.getElementById('presetAmountInput');
+  const notesEl = document.getElementById('presetNotesInput');
+  const labelEl = document.getElementById('presetLabelInput');
+
+  const formAmt = parseNum(document.getElementById('expAmount')?.value || 0);
+  const formNotes = clampText(document.getElementById('expNotes')?.value || '', 120);
+
+  if (modeEl) modeEl.value = mode;
+  populatePresetCategoryOptions();
+  if (amtEl) amtEl.value = formAmt > 0 ? formAmt : '';
+  if (notesEl) notesEl.value = formNotes;
+  if (labelEl) {
+    const meta = getCategoryMeta(state.selectedCat, mode);
+    if (formAmt > 0 && formNotes) {
+      labelEl.value = `+ GH₵${formAmt} ${formNotes.slice(0, 18)}`;
+    } else if (formAmt > 0) {
+      labelEl.value = `+ GH₵${formAmt} ${meta.label}`;
+    } else {
+      labelEl.value = '';
     }
   }
+  modal.classList.add('active');
+}
+
+function closePresetModal() {
+  const modal = document.getElementById('presetModalOverlay');
+  if (modal) modal.classList.remove('active');
+}
+
+async function saveCustomPreset() {
+  if (!requireOnlineOrToast()) return;
+  const mode = document.getElementById('presetModeInput')?.value === 'income' ? 'income' : 'expense';
+  const label = clampText(document.getElementById('presetLabelInput')?.value || '', 50);
+  const amount = round2(parseNum(document.getElementById('presetAmountInput')?.value || 0));
+  const category = clampText(document.getElementById('presetCategoryInput')?.value || 'misc', 50);
+  const notes = clampText(document.getElementById('presetNotesInput')?.value || '', 120);
+  const btn = document.getElementById('savePresetBtn');
+
+  if (!label || amount <= 0) {
+    toast('Enter a label and valid amount for your preset', 'error');
+    return;
+  }
+
+  await withBusy('saveCustomPreset', btn, async () => {
+    const snap = snapshotSettings();
+    try {
+      const preset = {
+        id: `pst_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        mode,
+        label,
+        amount,
+        category,
+        notes
+      };
+      state.settings.customPresets = [...(state.settings.customPresets || []), preset];
+      await persistProfile();
+      renderQuickPresets(state.txnMode || 'expense');
+      renderSettingsCustomItems();
+      closePresetModal();
+      toast(`Quick preset "${label}" saved`, 'success');
+    } catch (err) {
+      restoreSettings(snap);
+      toast(`Failed to save preset: ${err.message}`, 'error');
+    }
+  });
+}
+
+async function deleteCustomPreset(id) {
+  if (!requireOnlineOrToast()) return;
+  const target = (state.settings.customPresets || []).find(p => p.id === id);
+  if (!target) return;
+
+  await withBusy(`delPreset:${id}`, null, async () => {
+    const snap = snapshotSettings();
+    try {
+      state.settings.customPresets = (state.settings.customPresets || []).filter(p => p.id !== id);
+      await persistProfile();
+      renderQuickPresets(state.txnMode || 'expense');
+      renderSettingsCustomItems();
+      toast(`Removed preset "${target.label}"`, 'info');
+    } catch (err) {
+      restoreSettings(snap);
+      toast(`Failed to remove preset: ${err.message}`, 'error');
+    }
+  });
+}
+
+function renderSettingsCustomItems() {
+  const catWrap = document.getElementById('customCategoriesList');
+  const presetWrap = document.getElementById('customPresetsList');
+  if (catWrap) {
+    const cats = state.settings.customCategories || [];
+    if (cats.length === 0) {
+      catWrap.innerHTML = '<div class="empty-state-inline">No custom categories added yet.</div>';
+    } else {
+      catWrap.innerHTML = cats.map(c => `
+        <span class="custom-chip">
+          <span class="cat-pill-dot" style="background:${escapeHtml(c.color || 'var(--primary)')};"></span>
+          <span>${escapeHtml(c.label)}</span>
+          <span class="custom-chip-meta">${escapeHtml(c.mode)}</span>
+          <button type="button" class="custom-chip-del" data-action="delete-custom-category" data-id="${escapeHtml(c.key)}" aria-label="Remove ${escapeHtml(c.label)}">${I.x}</button>
+        </span>
+      `).join('');
+    }
+  }
+  if (presetWrap) {
+    const presets = state.settings.customPresets || [];
+    if (presets.length === 0) {
+      presetWrap.innerHTML = '<div class="empty-state-inline">No custom quick presets yet. Use "+ Save as preset" on Transactions.</div>';
+    } else {
+      presetWrap.innerHTML = presets.map(p => `
+        <span class="custom-chip">
+          <span>${escapeHtml(p.label)}</span>
+          <span class="custom-chip-meta">${escapeHtml(fmtGhs(p.amount))} · ${escapeHtml(p.mode)}</span>
+          <button type="button" class="custom-chip-del" data-action="delete-custom-preset" data-id="${escapeHtml(p.id)}" aria-label="Remove ${escapeHtml(p.label)}">${I.x}</button>
+        </span>
+      `).join('');
+    }
+  }
+}
+
+// ---- Account Dropdown Population & Preview Helpers ----
+function buildAccountOptionsHtml(includeLiabilities = true, blankLabel = null) {
+  const active = getActiveAccounts().length > 0 ? getActiveAccounts() : synthesizeAccountsFromSettings();
+  const assets = active.filter(a => !isLiabilityAccount(a));
+  const liabilities = includeLiabilities ? active.filter(a => isLiabilityAccount(a)) : [];
+
+  const renderOpt = (a) => {
+    const k = escapeHtml(getAccountKey(a));
+    const curTag = a.currency === 'USD' ? ' [US$]' : '';
+    const typeTag = isLiabilityAccount(a) ? ` (${ACCOUNT_TYPE_LABELS[a.account_type] || a.account_type})` : '';
+    return `<option value="${k}">${escapeHtml(a.name)}${escapeHtml(curTag)}${escapeHtml(typeTag)}</option>`;
+  };
+
+  let html = blankLabel ? `<option value="">${escapeHtml(blankLabel)}</option>` : '';
+  if (liabilities.length > 0) {
+    html += `<optgroup label="Cash &amp; wallets">${assets.map(renderOpt).join('')}</optgroup>`;
+    html += `<optgroup label="Credit cards &amp; loans">${liabilities.map(renderOpt).join('')}</optgroup>`;
+  } else {
+    html += assets.map(renderOpt).join('');
+  }
+  return html;
+}
+
+function populateAccountSelects() {
+  const active = getActiveAccounts().length > 0 ? getActiveAccounts() : synthesizeAccountsFromSettings();
+  const keys = new Set(active.map(a => getAccountKey(a)));
+  const firstAsset = getAccountKey(active.find(a => !isLiabilityAccount(a)) || active[0]);
+  const secondAsset = getAccountKey(active.filter(a => !isLiabilityAccount(a))[1] || active.find(a => !isLiabilityAccount(a)) || active[0]);
+
+  const syncSelect = (id, html, preferredFallback) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value;
+    const prevNorm = prev ? normalizeVaultKey(prev) : '';
+    el.innerHTML = html;
+    if (prev && keys.has(prev)) el.value = prev;
+    else if (prevNorm && keys.has(prevNorm)) el.value = prevNorm;
+    else if (preferredFallback && keys.has(preferredFallback)) el.value = preferredFallback;
+  };
+
+  syncSelect('expSource', buildAccountOptionsHtml(true), keys.has('mtn_momo_cash') ? 'mtn_momo_cash' : firstAsset);
+  syncSelect('quickTransferFrom', buildAccountOptionsHtml(true), keys.has('bank_cash') ? 'bank_cash' : firstAsset);
+  syncSelect('quickTransferTo', buildAccountOptionsHtml(true), keys.has('mtn_momo_cash') ? 'mtn_momo_cash' : secondAsset);
+  syncSelect('trfFromAccount', buildAccountOptionsHtml(true), keys.has('bank_cash') ? 'bank_cash' : firstAsset);
+  syncSelect('trfToAccount', buildAccountOptionsHtml(true), keys.has('mtn_momo_cash') ? 'mtn_momo_cash' : secondAsset);
+  syncSelect('saLinkAccount', buildAccountOptionsHtml(false, 'Track inside portfolio only (do not change cash vaults)'), '');
+
+  updateExpSourceHint();
+  updateQuickTransferPreview();
+  updateTransferModalPreview();
 }
 
 // ---- Internal Transfer System ----
@@ -1468,25 +2244,38 @@ async function executeTransfer(fromAccRaw, toAccRaw, amt, notes = '', feeAmt = 0
   if (amount <= 0) { toast('Enter a valid transfer amount', 'error'); return false; }
   if (fromAcc === toAcc) { toast('From and To accounts must be different', 'error'); return false; }
 
+  const fromObj = getAccountByKey(fromAcc);
+  const toObj = getAccountByKey(toAcc);
+  const fromCur = fromObj ? (fromObj.currency || 'GHS') : (fromAcc === 'usd_home_cash' ? 'USD' : 'GHS');
+  const toCur = toObj ? (toObj.currency || 'GHS') : (toAcc === 'usd_home_cash' ? 'USD' : 'GHS');
+
   const sourceBalance = getVaultBalance(fromAcc);
   const fromName = getVaultName(fromAcc);
   const toName = getVaultName(toAcc);
 
-  if (totalDeduction > sourceBalance) {
-    if (!confirm(`Insufficient Funds: ${fromName} has only ${fmt(sourceBalance)}, but this transfer requires ${fmt(totalDeduction)}.\n\nProceed anyway?`)) {
+  if (!(fromObj && isLiabilityAccount(fromObj)) && totalDeduction > sourceBalance) {
+    if (!confirm(`Insufficient Funds: ${fromName} has only ${formatNativeAmount(sourceBalance, fromCur)}, but this transfer requires ${formatNativeAmount(totalDeduction, fromCur)}.\n\nProceed anyway?`)) {
       return false;
     }
   }
 
+  const amtGhs = toGhsAmount(amount, fromCur);
+  const feeGhs = round2(toGhsAmount(fee, fromCur));
+  const toCreditNative = fromCur === toCur ? amount : round2(fromGhsAmount(amtGhs, toCur));
+
   return withBusy('executeTransfer', triggerBtn, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
+    const convSuffix = fromCur !== toCur ? ` [${formatNativeAmount(amount, fromCur)} → ${formatNativeAmount(toCreditNative, toCur)}]` : '';
+    const finalNotes = clampText(`${notes || ''}${convSuffix}`.trim(), 500);
+
     const trf = {
       id: uuid(),
       from_account: fromAcc,
       to_account: toAcc,
       amount,
       fee,
-      notes: clampText(notes || '', 500),
+      notes: finalNotes,
       created_at: new Date().toISOString()
     };
 
@@ -1498,7 +2287,7 @@ async function executeTransfer(fromAccRaw, toAccRaw, amt, notes = '', feeAmt = 0
         const feeExp = {
           id: uuid(),
           category: 'bills',
-          amount: fee,
+          amount: feeGhs > 0 ? feeGhs : fee,
           notes: `Transfer Fee / E-Levy (${fromName} ➔ ${toName})`,
           source: fromAcc,
           expense_date: new Date().toISOString().split('T')[0],
@@ -1507,9 +2296,11 @@ async function executeTransfer(fromAccRaw, toAccRaw, amt, notes = '', feeAmt = 0
         savedFeeExp = await window.AuraCloud.insertRow('expenses', state.authUser.id, feeExp);
       }
 
-      adjustVault(fromAcc, -totalDeduction);
-      adjustVault(toAcc, amount);
-      await persistProfile();
+      const fromDelta = (fromObj && isLiabilityAccount(fromObj)) ? totalDeduction : -totalDeduction;
+      const toDelta = (toObj && isLiabilityAccount(toObj)) ? -toCreditNative : toCreditNative;
+      const updatedFrom = adjustVault(fromAcc, fromDelta);
+      const updatedTo = adjustVault(toAcc, toDelta);
+      await persistAccountAndProfile([updatedFrom, updatedTo]);
 
       if (!state.transfers.some(t => t.id === savedTrf.id)) {
         state.transfers.unshift(savedTrf);
@@ -1520,10 +2311,11 @@ async function executeTransfer(fromAccRaw, toAccRaw, amt, notes = '', feeAmt = 0
 
       computeNetWorthHistory();
       renderAll();
-      toast(`Transferred ${fmt(amount)}${fee > 0 ? ` (+${fmt(fee)} fee)` : ''} (${fromName} ➔ ${toName})`, 'success');
+      toast(`Transferred ${formatNativeAmount(amount, fromCur)}${fee > 0 ? ` (+${formatNativeAmount(fee, fromCur)} fee)` : ''} (${fromName} ➔ ${toName})`, 'success');
       return true;
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Transfer failed: ${err.message}`, 'error');
       return false;
     }
@@ -1533,8 +2325,16 @@ async function executeTransfer(fromAccRaw, toAccRaw, amt, notes = '', feeAmt = 0
 function updateQuickTransferPreview() {
   const fromEl = document.getElementById('quickTransferFrom');
   const toEl = document.getElementById('quickTransferTo');
+  const amtEl = document.getElementById('quickTransferAmt');
+  const amtLbl = document.getElementById('quickTransferAmtLabel');
+  const hintEl = document.getElementById('quickTransferConversionHint');
+
   const fromKey = normalizeVaultKey(fromEl ? fromEl.value : 'bank_cash');
   const toKey = normalizeVaultKey(toEl ? toEl.value : 'mtn_momo_cash');
+  const fromObj = getAccountByKey(fromKey);
+  const toObj = getAccountByKey(toKey);
+  const fromCur = fromObj ? (fromObj.currency || 'GHS') : (fromKey === 'usd_home_cash' ? 'USD' : 'GHS');
+  const toCur = toObj ? (toObj.currency || 'GHS') : (toKey === 'usd_home_cash' ? 'USD' : 'GHS');
 
   const fromLbl = document.getElementById('quickTransferFromLabel');
   const toLbl = document.getElementById('quickTransferToLabel');
@@ -1543,8 +2343,55 @@ function updateQuickTransferPreview() {
 
   if (fromLbl) fromLbl.textContent = getVaultName(fromKey);
   if (toLbl) toLbl.textContent = getVaultName(toKey);
-  if (qBank) qBank.textContent = fmt(getVaultBalance(fromKey));
-  if (qMomo) qMomo.textContent = fmt(getVaultBalance(toKey));
+  if (qBank) qBank.textContent = formatNativeAmount(getVaultBalance(fromKey), fromCur);
+  if (qMomo) qMomo.textContent = formatNativeAmount(getVaultBalance(toKey), toCur);
+  if (amtLbl) amtLbl.textContent = `Amount (${fromCur === 'USD' ? 'US$' : 'GH₵'})`;
+
+  if (hintEl) {
+    const rawAmt = parseNum(amtEl ? amtEl.value : 0);
+    if (toObj && isLiabilityAccount(toObj)) {
+      hintEl.textContent = `Repaying ${toObj.name} reduces amount owed.`;
+    } else if (fromCur !== toCur && rawAmt > 0) {
+      const converted = fromGhsAmount(toGhsAmount(rawAmt, fromCur), toCur);
+      hintEl.textContent = `${formatNativeAmount(rawAmt, fromCur)} → ${formatNativeAmount(converted, toCur)} at rate ${getUsdConversionRate()}`;
+    } else if (fromCur !== toCur) {
+      hintEl.textContent = `Cross-currency transfer (${fromCur} → ${toCur}) converts automatically at rate ${getUsdConversionRate()}.`;
+    } else {
+      hintEl.textContent = '';
+    }
+  }
+}
+
+function updateTransferModalPreview() {
+  const fromEl = document.getElementById('trfFromAccount');
+  const toEl = document.getElementById('trfToAccount');
+  const amtEl = document.getElementById('trfAmount');
+  const lblEl = document.getElementById('trfAmountLabel');
+  const previewEl = document.getElementById('trfConversionPreview');
+  if (!fromEl || !toEl) return;
+
+  const fromObj = getAccountByKey(fromEl.value);
+  const toObj = getAccountByKey(toEl.value);
+  const fromCur = fromObj ? (fromObj.currency || 'GHS') : 'GHS';
+  const toCur = toObj ? (toObj.currency || 'GHS') : 'GHS';
+  const rawAmt = parseNum(amtEl ? amtEl.value : 0);
+
+  if (lblEl) lblEl.textContent = `Transfer amount (${fromCur === 'USD' ? 'US$' : 'GH₵'})`;
+  if (!previewEl) return;
+
+  const parts = [];
+  if (fromCur !== toCur) {
+    if (rawAmt > 0) {
+      const converted = fromGhsAmount(toGhsAmount(rawAmt, fromCur), toCur);
+      parts.push(`Recipient receives ${formatNativeAmount(converted, toCur)} (rate ${getUsdConversionRate()})`);
+    } else {
+      parts.push(`Converts automatically (${fromCur} → ${toCur})`);
+    }
+  }
+  if (toObj && isLiabilityAccount(toObj)) {
+    parts.push(`Applies as repayment toward ${toObj.name}`);
+  }
+  previewEl.textContent = parts.join(' · ');
 }
 
 async function executeQuickBankToMomo() {
@@ -1558,10 +2405,37 @@ async function executeQuickBankToMomo() {
   if (!amt || amt <= 0) { toast('Enter a valid transfer amount', 'error'); return; }
   const note = `Quick Transfer: ${getVaultName(fromAcc)} to ${getVaultName(toAcc)}`;
   const ok = await executeTransfer(fromAcc, toAcc, amt, note, 0, btn);
-  if (ok && el) el.value = '';
+  if (ok && el) {
+    el.value = '';
+    updateQuickTransferPreview();
+  }
 }
 
 function openTransferModal() {
+  populateAccountSelects();
+  updateTransferModalPreview();
+  const modal = document.getElementById('transferModalOverlay');
+  if (modal) modal.classList.add('active');
+}
+
+function openPayLiabilityModal(accId) {
+  populateAccountSelects();
+  const toEl = document.getElementById('trfToAccount');
+  const fromEl = document.getElementById('trfFromAccount');
+  const amtEl = document.getElementById('trfAmount');
+  const acc = getAccountByKey(accId);
+  if (toEl && acc) toEl.value = getAccountKey(acc);
+  if (fromEl && fromEl.value === toEl?.value) {
+    const firstAsset = getAssetAccounts()[0];
+    if (firstAsset) fromEl.value = getAccountKey(firstAsset);
+  }
+  if (amtEl && acc && money(acc.balance) > 0) {
+    const fromObj = fromEl ? getAccountByKey(fromEl.value) : null;
+    const fromCur = fromObj ? (fromObj.currency || 'GHS') : 'GHS';
+    const owedInFromCur = round2(fromGhsAmount(toGhsAmount(acc.balance, acc.currency || 'GHS'), fromCur));
+    amtEl.value = owedInFromCur > 0 ? owedInFromCur : '';
+  }
+  updateTransferModalPreview();
   const modal = document.getElementById('transferModalOverlay');
   if (modal) modal.classList.add('active');
 }
@@ -1598,47 +2472,57 @@ async function deleteTransfer(id) {
   if (!removed) return;
 
   const amt = round2(removed.amount);
+  const fromObj = getAccountByKey(removed.from_account);
+  const toObj = getAccountByKey(removed.to_account);
+  const fromCur = fromObj ? (fromObj.currency || 'GHS') : (removed.from_account === 'usd_home_cash' ? 'USD' : 'GHS');
+  const toCur = toObj ? (toObj.currency || 'GHS') : (removed.to_account === 'usd_home_cash' ? 'USD' : 'GHS');
+  const toCreditNative = fromCur === toCur ? amt : round2(fromGhsAmount(toGhsAmount(amt, fromCur), toCur));
+
   const fromName = getVaultName(removed.from_account);
   const toName = getVaultName(removed.to_account);
-  if (!confirm(`Delete this transfer and reverse ${fmt(amt)} from ${toName} back to ${fromName}?`)) return;
+  if (!confirm(`Delete this transfer and reverse ${formatNativeAmount(amt, fromCur)} between ${toName} and ${fromName}?`)) return;
 
   await withBusy(`delTrf:${id}`, null, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     try {
       await window.AuraCloud.deleteRow('transfers', state.authUser.id, id);
-      adjustVault(removed.to_account, -amt);
-      adjustVault(removed.from_account, amt);
-      await persistProfile();
+      const fromDelta = (fromObj && isLiabilityAccount(fromObj)) ? -amt : amt;
+      const toDelta = (toObj && isLiabilityAccount(toObj)) ? toCreditNative : -toCreditNative;
+      const updatedTo = adjustVault(removed.to_account, toDelta);
+      const updatedFrom = adjustVault(removed.from_account, fromDelta);
+      await persistAccountAndProfile([updatedTo, updatedFrom]);
 
       state.transfers = (state.transfers || []).filter(t => t.id !== id);
       computeNetWorthHistory();
       renderAll();
-      toast('Transfer deleted and vault balances reversed', 'info');
+      toast('Transfer deleted and account balances reversed', 'info');
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to delete transfer: ${err.message}`, 'error');
     }
   });
 }
 
-// ---- Account Balance Modal ----
+// ---- Add / Edit Account & Edit Balance Modals ----
 function openEditBalanceModal(accType) {
   const modal = document.getElementById('editBalanceModalOverlay');
   const title = document.getElementById('editBalanceModalTitle');
+  const labelEl = document.getElementById('editBalanceLabel');
   const typeInput = document.getElementById('editBalanceAccountType');
   const valInput = document.getElementById('editBalanceInput');
   const key = normalizeVaultKey(accType);
+  const acc = getAccountByKey(key);
+  const cur = acc ? (acc.currency || 'GHS') : (key === 'usd_home_cash' ? 'USD' : 'GHS');
+  const curLabel = cur === 'USD' ? 'US$' : 'GH₵';
 
-  const accNames = {
-    bank_cash: 'Bank Account (Savings)',
-    mtn_momo_cash: 'MTN Mobile Money',
-    telecel_cash: 'Telecel Cash',
-    at_money_cash: 'AT Money',
-    home_cash: 'Physical Home Cash (GH₵)',
-    usd_home_cash: 'USD Home Cash ($)'
-  };
-
-  if (title) title.textContent = `Edit ${accNames[key] || key} Balance`;
+  if (title) title.textContent = `Edit ${getVaultName(key)} balance`;
+  if (labelEl) {
+    labelEl.textContent = acc && isLiabilityAccount(acc)
+      ? `Current balance owed (${curLabel})`
+      : `New balance amount (${curLabel})`;
+  }
   if (typeInput) typeInput.value = key;
   if (valInput) valInput.value = getVaultBalance(key);
   if (modal) modal.classList.add('active');
@@ -1651,30 +2535,217 @@ function closeEditBalanceModal() {
 
 async function saveAccountBalanceModal() {
   if (!requireOnlineOrToast()) return;
-  const type = normalizeVaultKey(document.getElementById('editBalanceAccountType').value);
+  const key = normalizeVaultKey(document.getElementById('editBalanceAccountType').value);
   const val = round2(Math.max(0, parseNum(document.getElementById('editBalanceInput').value)));
   const btn = document.getElementById('saveBalanceBtn');
 
   await withBusy('saveBalance', btn, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     try {
-      if (type === 'bank_cash') {
-        state.settings.bankCash = val;
-        state.settings.cashBalance = val;
-      } else if (type === 'mtn_momo_cash') state.settings.mtnMomoCash = val;
-      else if (type === 'telecel_cash') state.settings.telecelCash = val;
-      else if (type === 'at_money_cash') state.settings.atMoneyCash = val;
-      else if (type === 'home_cash') state.settings.homeCash = val;
-      else if (type === 'usd_home_cash') state.settings.usdHomeCash = val;
+      const acc = getAccountByKey(key);
+      if (acc) {
+        acc.balance = val;
+        syncLegacySettingsFromAccounts();
+        await persistAccountAndProfile([acc]);
+      } else {
+        if (key === 'bank_cash') {
+          state.settings.bankCash = val;
+          state.settings.cashBalance = val;
+        } else if (key === 'mtn_momo_cash') state.settings.mtnMomoCash = val;
+        else if (key === 'telecel_cash') state.settings.telecelCash = val;
+        else if (key === 'at_money_cash') state.settings.atMoneyCash = val;
+        else if (key === 'home_cash') state.settings.homeCash = val;
+        else if (key === 'usd_home_cash') state.settings.usdHomeCash = val;
+        await persistProfile();
+      }
 
-      await persistProfile();
       computeNetWorthHistory();
       renderAll();
       closeEditBalanceModal();
       toast('Account balance updated', 'success');
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to update balance: ${err.message}`, 'error');
+    }
+  });
+}
+
+function onAccountTypeChange() {
+  const typeEl = document.getElementById('accTypeInput');
+  const liabGroup = document.getElementById('accLiabilityFields');
+  const limitGroup = document.getElementById('accCreditLimitGroup');
+  const balLabel = document.getElementById('accBalanceLabel');
+  if (!typeEl) return;
+  const t = typeEl.value;
+  const isLiab = t === 'credit_card' || t === 'loan';
+  if (liabGroup) liabGroup.style.display = isLiab ? '' : 'none';
+  if (limitGroup) limitGroup.style.display = t === 'credit_card' ? '' : 'none';
+  if (balLabel) balLabel.textContent = isLiab ? 'Current balance owed' : 'Current balance';
+}
+
+function openAccountModal(accountId = null, defaultType = 'bank') {
+  const modal = document.getElementById('accountModalOverlay');
+  if (!modal) return;
+  const editEl = document.getElementById('accEditId');
+  const titleEl = document.getElementById('accountModalTitle');
+  const typeEl = document.getElementById('accTypeInput');
+  const curEl = document.getElementById('accCurrencyInput');
+  const nameEl = document.getElementById('accNameInput');
+  const provEl = document.getElementById('accProviderInput');
+  const balEl = document.getElementById('accBalanceInput');
+  const limitEl = document.getElementById('accCreditLimitInput');
+  const aprEl = document.getElementById('accAprInput');
+  const notesEl = document.getElementById('accNotesInput');
+  const archBtn = document.getElementById('archiveAccountBtn');
+
+  const acc = accountId ? (state.accounts || []).find(a => a.id === accountId) : null;
+  if (acc) {
+    if (editEl) editEl.value = acc.id;
+    if (titleEl) titleEl.textContent = `Edit ${acc.name}`;
+    if (typeEl) typeEl.value = acc.account_type || 'bank';
+    if (curEl) curEl.value = acc.currency || 'GHS';
+    if (nameEl) nameEl.value = acc.name || '';
+    if (provEl) provEl.value = acc.provider || '';
+    if (balEl) balEl.value = round2(money(acc.balance));
+    if (limitEl) limitEl.value = acc.credit_limit !== null && acc.credit_limit !== undefined ? round2(money(acc.credit_limit)) : '';
+    if (aprEl) aprEl.value = acc.interest_rate !== null && acc.interest_rate !== undefined ? money(acc.interest_rate) : '';
+    if (notesEl) notesEl.value = acc.notes || '';
+    if (archBtn) archBtn.style.display = !acc.is_default ? 'inline-flex' : 'none';
+  } else {
+    if (editEl) editEl.value = '';
+    if (titleEl) titleEl.textContent = 'Add account';
+    if (typeEl) typeEl.value = defaultType || 'bank';
+    if (curEl) curEl.value = 'GHS';
+    if (nameEl) nameEl.value = '';
+    if (provEl) provEl.value = '';
+    if (balEl) balEl.value = '0';
+    if (limitEl) limitEl.value = '';
+    if (aprEl) aprEl.value = '';
+    if (notesEl) notesEl.value = '';
+    if (archBtn) archBtn.style.display = 'none';
+  }
+  onAccountTypeChange();
+  modal.classList.add('active');
+}
+
+function closeAccountModal() {
+  const modal = document.getElementById('accountModalOverlay');
+  if (modal) modal.classList.remove('active');
+}
+
+async function saveAccountModal() {
+  if (!requireOnlineOrToast()) return;
+  if (!state.accountsSupported) {
+    toast('Run supabase-v2-1-migration.sql in Supabase SQL Editor first to add custom accounts.', 'error');
+    return;
+  }
+
+  const editId = document.getElementById('accEditId')?.value || '';
+  const account_type = document.getElementById('accTypeInput')?.value || 'bank';
+  const currency = document.getElementById('accCurrencyInput')?.value === 'USD' ? 'USD' : 'GHS';
+  const name = clampText(document.getElementById('accNameInput')?.value || '', 80);
+  const provider = clampText(document.getElementById('accProviderInput')?.value || '', 60);
+  const balance = round2(Math.max(0, parseNum(document.getElementById('accBalanceInput')?.value || 0)));
+  const limitRaw = document.getElementById('accCreditLimitInput')?.value;
+  const aprRaw = document.getElementById('accAprInput')?.value;
+  const credit_limit = (account_type === 'credit_card' && limitRaw !== '' && !isNaN(parseFloat(limitRaw)))
+    ? round2(Math.max(0, parseNum(limitRaw)))
+    : null;
+  const interest_rate = ((account_type === 'credit_card' || account_type === 'loan') && aprRaw !== '' && !isNaN(parseFloat(aprRaw)))
+    ? Math.max(0, parseNum(aprRaw))
+    : null;
+  const notes = clampText(document.getElementById('accNotesInput')?.value || '', 200);
+  const btn = document.getElementById('saveAccountModalBtn');
+
+  if (!name) {
+    toast('Please enter an account name', 'error');
+    return;
+  }
+
+  await withBusy('saveAccountModal', btn, async () => {
+    const accSnap = snapshotAccountsState();
+    const snap = snapshotSettings();
+    try {
+      if (editId) {
+        const idx = state.accounts.findIndex(a => a.id === editId);
+        if (idx === -1) return;
+        const patch = {
+          name,
+          account_type,
+          provider,
+          currency,
+          balance,
+          credit_limit,
+          interest_rate,
+          notes,
+          updated_at: new Date().toISOString()
+        };
+        const updated = await window.AuraCloud.updateRow('accounts', state.authUser.id, editId, patch);
+        state.accounts[idx] = { ...state.accounts[idx], ...updated };
+        if (state.accounts[idx].slug) {
+          syncLegacySettingsFromAccounts();
+          await persistProfile();
+        }
+        toast(`Updated "${name}"`, 'success');
+      } else {
+        const nextSort = (state.accounts || []).reduce((m, a) => Math.max(m, parseInt(a.sort_order, 10) || 0), 60) + 10;
+        const row = {
+          id: uuid(),
+          slug: null,
+          name,
+          account_type,
+          provider,
+          currency,
+          balance,
+          credit_limit,
+          interest_rate,
+          notes,
+          is_default: false,
+          archived: false,
+          sort_order: nextSort,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        const saved = await window.AuraCloud.insertRow('accounts', state.authUser.id, row);
+        if (!state.accounts.some(a => a.id === saved.id)) {
+          state.accounts.push(saved);
+        }
+        toast(`Added "${name}"`, 'success');
+      }
+
+      computeNetWorthHistory();
+      renderAll();
+      closeAccountModal();
+    } catch (err) {
+      restoreAccountsState(accSnap);
+      restoreSettings(snap);
+      toast(`Failed to save account: ${err.message}`, 'error');
+    }
+  });
+}
+
+async function archiveEditingAccount() {
+  if (!requireOnlineOrToast()) return;
+  const editId = document.getElementById('accEditId')?.value || '';
+  const acc = (state.accounts || []).find(a => a.id === editId);
+  if (!acc) return;
+  if (!confirm(`Archive "${acc.name}"? It will be hidden from active balances while keeping transaction history intact.`)) return;
+
+  await withBusy('archiveAcc', document.getElementById('archiveAccountBtn'), async () => {
+    try {
+      await window.AuraCloud.updateRow('accounts', state.authUser.id, editId, {
+        archived: true,
+        updated_at: new Date().toISOString()
+      });
+      acc.archived = true;
+      computeNetWorthHistory();
+      renderAll();
+      closeAccountModal();
+      toast(`Archived "${acc.name}"`, 'info');
+    } catch (err) {
+      toast(`Failed to archive account: ${err.message}`, 'error');
     }
   });
 }
@@ -1749,6 +2820,10 @@ async function updateStockPrice(id, price, triggerBtn = null) {
 // ---- Render Engine ----
 function renderAll() {
   updateGreeting();
+  populateAccountSelects();
+  renderCategoryPills(state.txnMode || 'expense');
+  renderQuickPresets(state.txnMode || 'expense');
+  renderSettingsCustomItems();
   renderDashboard();
   renderAccounts();
   renderExpenses();
@@ -1763,33 +2838,70 @@ function renderDashboard() {
   const nw = getNetWorth();
   const liquid = getSpendableLiquidCash();
   const locked = getLockedTotal();
+  const liabilities = getTotalAccountLiabilities();
 
   const nwVal = document.getElementById('net-worth-val') || document.getElementById('netWorthValue');
   const nwSec = document.getElementById('netWorthSecondary');
   const liqCash = document.getElementById('liquidCash');
   const lockInv = document.getElementById('lockedInv');
+  const liabItem = document.getElementById('nwLiabilityItem');
+  const liabVal = document.getElementById('nwLiabilityVal');
 
   if (nwVal) nwVal.textContent = fmt(nw);
   if (nwSec) nwSec.textContent = state.displayCurrency === 'USD' ? fmtGhs(nw) : fmtUsd(nw);
   if (liqCash) liqCash.textContent = fmt(liquid);
   if (lockInv) lockInv.textContent = fmt(locked);
+  if (liabItem) liabItem.hidden = liabilities <= 0;
+  if (liabVal) liabVal.textContent = `-${fmt(liabilities)}`;
 
-  // Liquid Cash Location Breakdown Rendering
-  const bankCashValEl = document.getElementById('bankCashVal');
-  const mtnMomoValEl = document.getElementById('mtnMomoCashVal');
-  const telecelValEl = document.getElementById('telecelCashVal');
-  const atMoneyValEl = document.getElementById('atMoneyCashVal');
-  const homeCashValEl = document.getElementById('homeCashVal');
-  const usdHomeCashValEl = document.getElementById('usdHomeCashVal');
-  const usdHomeCashGhsValEl = document.getElementById('usdHomeCashGhsVal');
+  // Dynamic Dashboard Cash & Accounts Grid (preserving starter IDs when present)
+  const dashAccountsGrid = document.getElementById('dashboardAccountsGrid');
+  if (dashAccountsGrid) {
+    const legacyIdMap = {
+      bank_cash: 'bankCashVal',
+      mtn_momo_cash: 'mtnMomoCashVal',
+      telecel_cash: 'telecelCashVal',
+      at_money_cash: 'atMoneyCashVal',
+      home_cash: 'homeCashVal',
+      usd_home_cash: 'usdHomeCashVal'
+    };
+    const active = getActiveAccounts().length > 0 ? getActiveAccounts() : synthesizeAccountsFromSettings();
+    dashAccountsGrid.innerHTML = active.map(acc => {
+      const cur = acc.currency || 'GHS';
+      const isUsd = cur === 'USD';
+      const isLiab = isLiabilityAccount(acc);
+      const valIdAttr = acc.slug && legacyIdMap[acc.slug] ? ` id="${legacyIdMap[acc.slug]}"` : '';
+      const subIdAttr = acc.slug === 'usd_home_cash' ? ' id="usdHomeCashGhsVal"' : '';
+      const nativeStr = isUsd ? `$${money(acc.balance).toFixed(2)}` : fmt(acc.balance);
+      const displayBal = isLiab ? `-${nativeStr}` : nativeStr;
+      const ghsSubHtml = isUsd
+        ? `<div class="bd-subval"${subIdAttr}>(${escapeHtml(isLiab ? '-' : '')}${escapeHtml(fmt(getAccountBalanceInGhs(acc)))})</div>`
+        : (isLiab ? `<div class="bd-subval">${escapeHtml(ACCOUNT_TYPE_LABELS[acc.account_type] || 'Liability')} owed</div>` : '');
+      return `
+        <div class="bd-item bd-tile${isLiab ? ' is-liability' : ''}">
+          <div class="bd-label">${escapeHtml(acc.name)}</div>
+          <div class="bd-value${isLiab ? ' amt-danger' : ''}"${valIdAttr}>${escapeHtml(displayBal)}</div>
+          ${ghsSubHtml}
+        </div>
+      `;
+    }).join('');
+  } else {
+    const bankCashValEl = document.getElementById('bankCashVal');
+    const mtnMomoValEl = document.getElementById('mtnMomoCashVal');
+    const telecelValEl = document.getElementById('telecelCashVal');
+    const atMoneyValEl = document.getElementById('atMoneyCashVal');
+    const homeCashValEl = document.getElementById('homeCashVal');
+    const usdHomeCashValEl = document.getElementById('usdHomeCashVal');
+    const usdHomeCashGhsValEl = document.getElementById('usdHomeCashGhsVal');
 
-  if (bankCashValEl) bankCashValEl.textContent = fmt(getBankCash());
-  if (mtnMomoValEl) mtnMomoValEl.textContent = fmt(getMtnMomoCash());
-  if (telecelValEl) telecelValEl.textContent = fmt(getTelecelCash());
-  if (atMoneyValEl) atMoneyValEl.textContent = fmt(getAtMoneyCash());
-  if (homeCashValEl) homeCashValEl.textContent = fmt(getHomeCash());
-  if (usdHomeCashValEl) usdHomeCashValEl.textContent = `$${getUsdHomeCash().toFixed(2)}`;
-  if (usdHomeCashGhsValEl) usdHomeCashGhsValEl.textContent = `(${fmt(getUsdHomeCashInGhs())})`;
+    if (bankCashValEl) bankCashValEl.textContent = fmt(getBankCash());
+    if (mtnMomoValEl) mtnMomoValEl.textContent = fmt(getMtnMomoCash());
+    if (telecelValEl) telecelValEl.textContent = fmt(getTelecelCash());
+    if (atMoneyValEl) atMoneyValEl.textContent = fmt(getAtMoneyCash());
+    if (homeCashValEl) homeCashValEl.textContent = fmt(getHomeCash());
+    if (usdHomeCashValEl) usdHomeCashValEl.textContent = `$${getUsdHomeCash().toFixed(2)}`;
+    if (usdHomeCashGhsValEl) usdHomeCashGhsValEl.textContent = `(${fmt(getUsdHomeCashInGhs())})`;
+  }
 
   updateEmergencyRunwayBadge();
 
@@ -1984,6 +3096,8 @@ function renderDashboard() {
   const tbCnt = document.getElementById('tbillCount');
   const gcbTot = document.getElementById('gcbTotal');
   const gcbCnt = document.getElementById('gcbCount');
+  const saTot = document.getElementById('savingsAppTotal');
+  const saCnt = document.getElementById('savingsAppCount');
   const stkTot = document.getElementById('stockTotal');
   const stkCnt = document.getElementById('stockCount');
 
@@ -1991,10 +3105,15 @@ function renderDashboard() {
   if (tbCnt) tbCnt.textContent = `${state.investments.filter(i => i.type === 'tbill').length} positions`;
   if (gcbTot) gcbTot.textContent = fmt(getGCBTotal());
   if (gcbCnt) gcbCnt.textContent = `${state.investments.filter(i => i.type === 'gcb_master_wealth').length} positions`;
+  if (saTot) saTot.textContent = fmt(getSavingsAppTotal());
+  if (saCnt) {
+    const nSa = state.investments.filter(i => i.type === 'savings_app').length;
+    saCnt.textContent = `${nSa} ${nSa === 1 ? 'plan' : 'plans'}`;
+  }
   if (stkTot) stkTot.textContent = fmt(getStockTotal());
   if (stkCnt) stkCnt.textContent = `${state.investments.filter(i => i.type === 'stock').length} holdings`;
 
-  renderDonut(getTotalNetWorth());
+  renderDonut(getSpendableLiquidCash() + getTBillTotal() + getGCBTotal() + getSavingsAppTotal() + getStockTotal());
   renderRecent();
   renderReminders();
 }
@@ -2072,6 +3191,7 @@ function renderDonut(total) {
     { label: 'Cash', value: getSpendableLiquidCash(), color: 'var(--primary)' },
     { label: 'T-Bills', value: getTBillTotal(), color: 'var(--focus)' },
     { label: 'GCB Wealth', value: getGCBTotal(), color: 'var(--text-nav)' },
+    { label: 'Savings apps', value: getSavingsAppTotal(), color: '#0F766E' },
     { label: 'Stocks', value: getStockTotal(), color: 'var(--border-input)' }
   ].filter(s => s.value > 0);
 
@@ -2118,9 +3238,9 @@ function renderRecent() {
     return;
   }
   container.innerHTML = recent.map(e => {
-    const m = CAT_META[e.category] || CAT_META.misc;
+    const m = getCategoryMeta(e.category, 'expense');
     return `<div class="recent-item">
-      <div class="recent-icon">${I[m.icon]}</div>
+      <div class="recent-icon">${I[m.icon] || I.misc}</div>
       <div class="recent-info"><div class="recent-cat">${escapeHtml(m.label)}</div><div class="recent-notes">${escapeHtml(e.notes) || '-'}</div></div>
       <div class="recent-amt">${escapeHtml(fmt(e.amount))}</div>
     </div>`;
@@ -2232,10 +3352,10 @@ function renderExpenses() {
     return `<div class="exp-date-group">
       <div class="exp-date-label"><span>${escapeHtml(label)}</span><span>${escapeHtml(fmt(total))}</span></div>
       ${items.map(e => {
-        const m = CAT_META[e.category] || CAT_META.misc;
+        const m = getCategoryMeta(e.category, 'expense');
         const safeId = escapeHtml(e.id);
         return `<div class="exp-item">
-          <div class="exp-icon">${I[m.icon]}</div>
+          <div class="exp-icon">${I[m.icon] || I.misc}</div>
           <div class="exp-info">
             <div class="exp-cat">${escapeHtml(m.label)}</div>
             <div class="exp-notes">${escapeHtml(e.notes) || '-'}</div>
@@ -2281,7 +3401,7 @@ function renderIncomes() {
     return `<div class="exp-date-group">
       <div class="exp-date-label"><span>${escapeHtml(label)}</span><span class="amt-positive">${escapeHtml(fmt(total))}</span></div>
       ${items.map(inc => {
-        const meta = INC_META[inc.category] || { label: inc.category || 'Income' };
+        const meta = getCategoryMeta(inc.category, 'income');
         const safeId = escapeHtml(inc.id);
         return `<div class="exp-item exp-item-income">
           <div class="exp-icon exp-icon-income">${I.income}</div>
@@ -2312,6 +3432,8 @@ function renderTransfers() {
 
   list.innerHTML = state.transfers.map(t => {
     const safeId = escapeHtml(t.id);
+    const fromObj = getAccountByKey(t.from_account);
+    const fromCur = fromObj ? (fromObj.currency || 'GHS') : (t.from_account === 'usd_home_cash' ? 'USD' : 'GHS');
     return `
     <div class="exp-item">
       <div class="exp-icon">${I.transfer || I.misc}</div>
@@ -2319,7 +3441,7 @@ function renderTransfers() {
         <div class="exp-cat">${escapeHtml(getVaultName(t.from_account))} → ${escapeHtml(getVaultName(t.to_account))}</div>
         <div class="exp-notes">${escapeHtml(t.notes) || 'Internal transfer'} · ${escapeHtml(fmtDate(t.created_at))}</div>
       </div>
-      <div class="exp-amount">${escapeHtml(fmt(t.amount))}</div>
+      <div class="exp-amount">${escapeHtml(formatNativeAmount(t.amount, fromCur))}</div>
       <button class="del-btn" type="button" data-action="delete-transfer" data-id="${safeId}" title="Delete transfer" aria-label="Delete transfer">${I.trash}</button>
     </div>
   `;
@@ -2349,7 +3471,74 @@ function onIncCategoryChange(val) {
 
 function renderInvestments() {
   renderFixed();
+  renderSavingsApps();
   renderStocks();
+}
+
+function renderSavingsApps() {
+  const items = state.investments.filter(i => i.type === 'savings_app');
+  const container = document.getElementById('savingsAppsGrid');
+  if (!container) return;
+
+  if (items.length === 0) {
+    container.innerHTML = '<div class="empty-state span-full"><div class="empty-text">No savings or wealth apps recorded yet (e.g. Achieve by Petra, Stanbic Cash Trust). Click Add investment to track interest over time.</div></div>';
+    return;
+  }
+
+  const compLabels = { daily: 'Daily', monthly: 'Monthly', simple: 'Simple' };
+  container.innerHTML = items.map(inv => {
+    const metrics = computeSavingsAppMetrics(inv);
+    const cur = metrics.currency;
+    const isUsd = cur === 'USD';
+    const provider = inv.provider || 'Wealth / Savings app';
+    const recentEvents = Array.isArray(inv.contributions) ? [...inv.contributions].slice(-3).reverse() : [];
+    const safeId = escapeHtml(inv.id);
+
+    const ledgerHtml = recentEvents.length > 0 ? `
+      <div class="sa-ledger-list">
+        ${recentEvents.map(ev => {
+          const evLabel = ev.type === 'deposit' ? 'Deposit'
+            : ev.type === 'withdrawal' ? 'Withdrawal'
+            : ev.type === 'sync' ? 'Balance sync'
+            : 'Rate update';
+          const evVal = ev.type === 'rate_change'
+            ? `${money(ev.rate !== undefined ? ev.rate : ev.amount).toFixed(2)}%`
+            : `${ev.type === 'withdrawal' ? '-' : ''}${formatNativeAmount(ev.amount, cur)}`;
+          return `<div class="sa-ledger-row"><span>${escapeHtml(fmtDate(ev.date))} · ${escapeHtml(evLabel)}</span><span>${escapeHtml(evVal)}</span></div>`;
+        }).join('')}
+      </div>
+    ` : '';
+
+    return `<div class="card inv-card card-savings-app">
+      <div class="inv-header">
+        <div>
+          <div class="inv-name">${escapeHtml(inv.name)}</div>
+          <div class="account-vault-badges">
+            <span class="inv-badge savings-app">${escapeHtml(provider)}</span>
+            ${isUsd ? '<span class="account-badge is-usd">US$</span>' : ''}
+            <span class="account-badge">${escapeHtml(compLabels[metrics.compounding] || 'Daily')} compound</span>
+          </div>
+        </div>
+        <button class="del-btn" type="button" data-action="delete-investment" data-id="${safeId}" title="Delete plan" aria-label="Delete plan">${I.trash}</button>
+      </div>
+      <div class="inv-metrics">
+        <div class="metric"><div class="metric-label">Principal</div><div class="metric-value">${escapeHtml(formatNativeAmount(metrics.principal, cur))}</div></div>
+        <div class="metric"><div class="metric-label">APY rate</div><div class="metric-value">${metrics.rate.toFixed(2)}%</div></div>
+        <div class="metric">
+          <div class="metric-label">Current value</div>
+          <div class="metric-value metric-value-primary">${escapeHtml(formatNativeAmount(metrics.currentValue, cur))}</div>
+          ${isUsd ? `<div class="account-vault-subval">(${escapeHtml(fmtGhs(metrics.currentValueGhs))})</div>` : ''}
+        </div>
+        <div class="metric"><div class="metric-label">Interest earned</div><div class="metric-value metric-value-positive">+${escapeHtml(formatNativeAmount(metrics.accruedInterest, cur))}</div></div>
+      </div>
+      <div class="sa-provider-note">Active ${metrics.daysActive} day${metrics.daysActive === 1 ? '' : 's'} since ${escapeHtml(fmtDate(inv.start_date || inv.created_at))}${inv.maturity_date ? ` · Matures ${escapeHtml(fmtDate(inv.maturity_date))}` : ' · Open-ended accrual'}</div>
+      ${ledgerHtml}
+      <div class="sa-actions-row">
+        <button class="btn btn-secondary btn-sm" type="button" data-action="sa-topup" data-id="${safeId}">Top up / withdraw</button>
+        <button class="btn btn-secondary btn-sm" type="button" data-action="sa-sync" data-id="${safeId}">Sync / rate</button>
+      </div>
+    </div>`;
+  }).join('');
 }
 
 function renderFixed() {
@@ -2531,6 +3720,7 @@ function restoreModal() {
     <div class="type-selector" id="typeSelector" role="group" aria-label="Investment type">
       <button class="type-opt ${state.selectedType === 'tbill' ? 'active' : ''}" type="button" data-type="tbill">T-Bill</button>
       <button class="type-opt ${state.selectedType === 'gcb_master_wealth' ? 'active' : ''}" type="button" data-type="gcb_master_wealth">GCB Wealth</button>
+      <button class="type-opt ${state.selectedType === 'savings_app' ? 'active' : ''}" type="button" data-type="savings_app">Savings app</button>
       <button class="type-opt ${state.selectedType === 'stock' ? 'active' : ''}" type="button" data-type="stock">Stock</button>
     </div>
     <div id="invForm"></div>
@@ -2665,6 +3855,10 @@ function closeActiveModals() {
   closeIncomeModal();
   closeTransferModal();
   closeEditBalanceModal();
+  closeAccountModal();
+  closeCategoryModal();
+  closePresetModal();
+  closeSavingsAppActionModal();
   closePayAllocationModal();
   closeDebtModal();
   closeRepayDebtModal();
@@ -2705,21 +3899,77 @@ function renderInvForm() {
     const defaultName = type === 'tbill' ? '91-Day T-Bill' : 'GCB Master Wealth';
     fields = `
       <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label">Name</label>
+        <label class="form-label" for="inv-name">Name</label>
         <input type="text" class="form-input" id="inv-name" maxlength="100" value="${defaultName}">
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label class="form-label">Principal (GH₵)</label>
+          <label class="form-label" for="inv-principal">Principal (GH₵)</label>
           <input type="number" class="form-input" id="inv-principal" placeholder="10000" step="0.01" min="0.01">
         </div>
         <div class="form-group">
-          <label class="form-label">Interest Rate (%)</label>
+          <label class="form-label" for="inv-rate">Interest Rate (%)</label>
           <input type="number" class="form-input" id="inv-rate" placeholder="14.5" step="0.01" min="0">
         </div>
       </div>
       <div class="form-group" style="margin-bottom:20px;">
-        <label class="form-label">Maturity Date</label>
+        <label class="form-label" for="inv-maturity">Maturity Date</label>
+        <input type="date" class="form-input" id="inv-maturity">
+      </div>
+    `;
+  } else if (type === 'savings_app') {
+    const todayIso = new Date().toISOString().split('T')[0];
+    const providerOpts = SAVINGS_APP_PROVIDERS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+    fields = `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="sa-provider-select">Provider / app</label>
+          <select class="form-input" id="sa-provider-select" onchange="onSavingsProviderChange(this.value)">
+            ${providerOpts}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sa-currency">Currency</label>
+          <select class="form-input" id="sa-currency">
+            <option value="GHS">GH₵ (Ghana Cedi)</option>
+            <option value="USD">US$ (US Dollar)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="sa-custom-provider-wrap" style="display:none; margin-bottom:12px;">
+        <label class="form-label" for="sa-custom-provider">Custom provider name</label>
+        <input type="text" class="form-input" id="sa-custom-provider" maxlength="60" placeholder="e.g. Black Star Balanced Fund">
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label class="form-label" for="inv-name">Plan / goal name</label>
+        <input type="text" class="form-input" id="inv-name" maxlength="100" value="DigiSave" placeholder="e.g. DigiSave, Eurobond, Emergency">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="inv-principal">Opening deposit</label>
+          <input type="number" class="form-input" id="inv-principal" placeholder="2000" step="0.01" min="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inv-rate">Annual rate (APY %)</label>
+          <input type="number" class="form-input" id="inv-rate" placeholder="18.5" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="sa-compounding">Interest compounding</label>
+          <select class="form-input" id="sa-compounding">
+            <option value="daily" selected>Daily compound</option>
+            <option value="monthly">Monthly compound</option>
+            <option value="simple">Simple interest</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sa-start-date">Start date</label>
+          <input type="date" class="form-input" id="sa-start-date" value="${todayIso}">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:20px;">
+        <label class="form-label" for="inv-maturity">Maturity date (optional — leave blank if flexible)</label>
         <input type="date" class="form-input" id="inv-maturity">
       </div>
     `;
@@ -2886,6 +4136,54 @@ async function saveInvestment() {
 
     const ok = await addInvestment(inv, saveBtn);
     if (ok) closeModal();
+  } else if (type === 'savings_app') {
+    const providerSel = document.getElementById('sa-provider-select')?.value || 'Achieve by Petra';
+    const customProv = clampText(document.getElementById('sa-custom-provider')?.value || '', 60);
+    const provider = providerSel === 'Custom' ? (customProv || 'Savings app') : providerSel;
+    const currency = document.getElementById('sa-currency')?.value === 'USD' ? 'USD' : 'GHS';
+    const name = clampText(document.getElementById('inv-name')?.value || '', 100);
+    const principal = round2(parseNum(document.getElementById('inv-principal')?.value || 0));
+    const rate = parseNum(document.getElementById('inv-rate')?.value || 0);
+    const compounding = document.getElementById('sa-compounding')?.value || 'daily';
+    const startDate = document.getElementById('sa-start-date')?.value || new Date().toISOString().split('T')[0];
+    const maturity = document.getElementById('inv-maturity')?.value || null;
+
+    if (!name || principal <= 0 || isNaN(rate) || rate < 0) {
+      toast('Enter a plan name, opening deposit, and interest rate', 'error');
+      return;
+    }
+
+    const inv = {
+      type: 'savings_app',
+      name,
+      provider,
+      currency,
+      compounding,
+      start_date: startDate,
+      principal_or_shares: principal,
+      rate_or_buyprice: rate,
+      maturity_date: maturity,
+      target_price: null,
+      current_price: null,
+      target_type: null,
+      contributions: [
+        {
+          id: uuid(),
+          date: startDate,
+          type: 'deposit',
+          amount: principal,
+          rate,
+          notes: 'Opening deposit',
+          created_at: new Date().toISOString()
+        }
+      ]
+    };
+
+    const ok = await addInvestment(inv, saveBtn);
+    if (ok) {
+      switchTab('savings');
+      closeModal();
+    }
   } else {
     const nameInput = document.getElementById('inv-name');
     const name = nameInput ? nameInput.value.trim() : '';
@@ -2918,12 +4216,163 @@ async function saveInvestment() {
   }
 }
 
+function onSavingsProviderChange(val) {
+  const customWrap = document.getElementById('sa-custom-provider-wrap');
+  const nameEl = document.getElementById('inv-name');
+  if (customWrap) customWrap.style.display = val === 'Custom' ? 'block' : 'none';
+  if (nameEl && val !== 'Custom') {
+    if (val === 'Achieve by Petra') nameEl.value = 'DigiSave';
+    else nameEl.value = val;
+  }
+}
+
+function openSavingsAppActionModal(invId, defaultAction = 'deposit') {
+  const inv = state.investments.find(i => i.id === invId);
+  if (!inv) return;
+  populateAccountSelects();
+  const modal = document.getElementById('savingsAppActionModalOverlay');
+  if (!modal) return;
+  const idEl = document.getElementById('saActionInvId');
+  const titleEl = document.getElementById('saActionModalTitle');
+  const typeEl = document.getElementById('saActionType');
+  const amtEl = document.getElementById('saActionAmount');
+  const rateEl = document.getElementById('saActionRate');
+  const dateEl = document.getElementById('saActionDate');
+  const notesEl = document.getElementById('saActionNotes');
+  const linkEl = document.getElementById('saLinkAccount');
+
+  if (idEl) idEl.value = invId;
+  if (titleEl) titleEl.textContent = `${inv.name} (${inv.provider || 'Savings app'})`;
+  if (typeEl) typeEl.value = defaultAction;
+  if (amtEl) amtEl.value = '';
+  if (rateEl) rateEl.value = money(inv.rate_or_buyprice || 0);
+  if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+  if (notesEl) notesEl.value = '';
+  if (linkEl) linkEl.value = '';
+
+  onSavingsAppActionTypeChange();
+  modal.classList.add('active');
+}
+
+function closeSavingsAppActionModal() {
+  const modal = document.getElementById('savingsAppActionModalOverlay');
+  if (modal) modal.classList.remove('active');
+}
+
+function onSavingsAppActionTypeChange() {
+  const actionType = document.getElementById('saActionType')?.value || 'deposit';
+  const amtGroup = document.getElementById('saActionAmountGroup');
+  const amtLbl = document.getElementById('saActionAmountLabel');
+  const rateGroup = document.getElementById('saActionRateGroup');
+  const linkGroup = document.getElementById('saLinkAccountGroup');
+  const invId = document.getElementById('saActionInvId')?.value;
+  const inv = state.investments.find(i => i.id === invId);
+  const curSym = inv && inv.currency === 'USD' ? 'US$' : 'GH₵';
+
+  const isRate = actionType === 'rate_change';
+  const isFlow = actionType === 'deposit' || actionType === 'withdrawal';
+  if (amtGroup) amtGroup.style.display = isRate ? 'none' : '';
+  if (rateGroup) rateGroup.style.display = isRate ? '' : 'none';
+  if (linkGroup) linkGroup.style.display = isFlow ? '' : 'none';
+  if (amtLbl) {
+    amtLbl.textContent = actionType === 'sync'
+      ? `Actual balance shown in app (${curSym})`
+      : actionType === 'withdrawal'
+        ? `Withdrawal amount (${curSym})`
+        : `Deposit amount (${curSym})`;
+  }
+}
+
+async function submitSavingsAppAction() {
+  if (!requireOnlineOrToast()) return;
+  const invId = document.getElementById('saActionInvId')?.value;
+  const inv = state.investments.find(i => i.id === invId);
+  if (!inv) return;
+
+  const actionType = document.getElementById('saActionType')?.value || 'deposit';
+  const amount = round2(parseNum(document.getElementById('saActionAmount')?.value || 0));
+  const rate = parseNum(document.getElementById('saActionRate')?.value || 0);
+  const date = document.getElementById('saActionDate')?.value || new Date().toISOString().split('T')[0];
+  const linkAccKey = document.getElementById('saLinkAccount')?.value || '';
+  const notes = clampText(document.getElementById('saActionNotes')?.value || '', 200);
+  const btn = document.getElementById('saveSaActionBtn');
+
+  if (actionType !== 'rate_change' && amount <= 0 && !(actionType === 'sync' && amount >= 0)) {
+    toast('Enter a valid amount', 'error');
+    return;
+  }
+  if (actionType === 'rate_change' && (isNaN(rate) || rate < 0)) {
+    toast('Enter a valid annual rate (%)', 'error');
+    return;
+  }
+
+  await withBusy(`saAction:${invId}`, btn, async () => {
+    const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
+    try {
+      const existingEvents = Array.isArray(inv.contributions) && inv.contributions.length > 0
+        ? [...inv.contributions]
+        : [{
+            id: 'opening',
+            date: inv.start_date || (inv.created_at ? inv.created_at.split('T')[0] : date),
+            type: 'deposit',
+            amount: money(inv.principal_or_shares),
+            rate: money(inv.rate_or_buyprice || 0),
+            notes: 'Opening deposit'
+          }];
+
+      const newEvent = {
+        id: uuid(),
+        date,
+        type: actionType,
+        amount: actionType === 'rate_change' ? 0 : amount,
+        rate: actionType === 'rate_change' ? rate : undefined,
+        notes: notes || (actionType === 'sync' ? 'Synced balance' : actionType === 'rate_change' ? `APY updated to ${rate}%` : ''),
+        created_at: new Date().toISOString()
+      };
+      const updatedContributions = [...existingEvents, newEvent];
+
+      const patch = {
+        contributions: updatedContributions
+      };
+      if (actionType === 'rate_change') {
+        patch.rate_or_buyprice = rate;
+      }
+      if (actionType === 'sync') {
+        patch.synced_balance = amount;
+        patch.synced_at = new Date().toISOString();
+      }
+      const nextPreview = computeSavingsAppMetrics({ ...inv, ...patch });
+      patch.principal_or_shares = nextPreview.principal;
+
+      const updatedInv = await window.AuraCloud.updateRow('investments', state.authUser.id, invId, patch);
+      Object.assign(inv, updatedInv, patch);
+
+      if (linkAccKey && (actionType === 'deposit' || actionType === 'withdrawal')) {
+        const amtGhs = toGhsAmount(amount, inv.currency === 'USD' ? 'USD' : 'GHS');
+        const cashDelta = actionType === 'deposit' ? -amtGhs : amtGhs;
+        const touchedAcc = applyCashflowToAccount(linkAccKey, cashDelta);
+        await persistAccountAndProfile([touchedAcc]);
+      }
+
+      computeNetWorthHistory();
+      renderAll();
+      closeSavingsAppActionModal();
+      toast('Savings app updated', 'success');
+    } catch (err) {
+      restoreSettings(snap);
+      restoreAccountsState(accSnap);
+      toast(`Failed to update savings app: ${err.message}`, 'error');
+    }
+  });
+}
+
 // ---- Reports & PDF Exports ----
 function exportCsv() {
   const header = ['Type', 'Category/Name', 'Amount/Principal', 'Rate/BuyPrice', 'Date', 'Notes'];
-  const expenseRows = state.expenses.map(e => ['Expense', e.category, e.amount, '', e.expense_date || e.created_at, e.notes || '']);
-  const incomeRows = state.incomes.map(i => ['Income', i.category, i.amount, '', i.income_date || i.created_at, i.notes || '']);
-  const investmentRows = state.investments.map(i => ['Investment', i.name, i.principal_or_shares, i.rate_or_buyprice || '', i.maturity_date || i.created_at, i.type]);
+  const expenseRows = state.expenses.map(e => ['Expense', getCategoryMeta(e.category, 'expense').label, e.amount, '', e.expense_date || e.created_at, e.notes || '']);
+  const incomeRows = state.incomes.map(i => ['Income', getCategoryMeta(i.category, 'income').label, i.amount, '', i.income_date || i.created_at, i.notes || '']);
+  const investmentRows = state.investments.map(i => ['Investment', i.name, i.principal_or_shares, i.rate_or_buyprice || '', i.maturity_date || i.created_at, i.type === 'savings_app' ? `savings_app (${i.provider || 'App'})` : i.type]);
 
   const csvContent = [header, ...expenseRows, ...incomeRows, ...investmentRows]
     .map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))
@@ -2982,8 +4431,8 @@ function exportPdf() {
   const investmentsRows = state.investments.map(inv => {
     const val = getInvestmentValue(inv);
     const rate = inv.type === 'stock' ? `Buy ₵${money(inv.rate_or_buyprice).toFixed(2)}` : `${money(inv.rate_or_buyprice).toFixed(2)}%`;
-    const mat = inv.maturity_date ? fmtDate(inv.maturity_date) : (inv.type === 'stock' ? 'Equity Holding' : 'N/A');
-    const typeLabel = inv.type === 'tbill' ? 'Treasury Bill' : inv.type === 'gcb_master_wealth' ? 'GCB Wealth' : 'GSE Stock';
+    const mat = inv.maturity_date ? fmtDate(inv.maturity_date) : (inv.type === 'stock' ? 'Equity Holding' : inv.type === 'savings_app' ? 'Open-Ended' : 'N/A');
+    const typeLabel = inv.type === 'tbill' ? 'Treasury Bill' : inv.type === 'gcb_master_wealth' ? 'GCB Wealth' : inv.type === 'savings_app' ? `Savings App (${inv.provider || 'App'})` : 'GSE Stock';
     return `
       <tr style="border-bottom: 1px solid #e2e8f0;">
         <td style="padding:10px 12px; font-weight:600;">${escapeHtml(inv.name)}</td>
@@ -2995,6 +4444,51 @@ function exportPdf() {
       </tr>
     `;
   }).join('');
+
+  const activeAssetRows = (Array.isArray(state.accounts) && state.accounts.length > 0 ? getAssetAccounts() : null);
+  const liquidRowsHtml = activeAssetRows
+    ? activeAssetRows.map(acc => {
+        const cur = acc.currency || 'GHS';
+        const nativeText = cur === 'USD' ? `$${money(acc.balance).toFixed(2)} USD` : fmtGhs(acc.balance);
+        const ghsText = fmtGhs(getAccountBalanceInGhs(acc));
+        return `
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">${escapeHtml(acc.name)}</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(nativeText)}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(ghsText)}</td>
+        </tr>`;
+      }).join('')
+    : `
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">Bank Account (Savings)</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(bankAmt))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(bankAmt))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">MTN Mobile Money</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getMtnMomoCash()))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getMtnMomoCash()))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">Telecel Cash</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getTelecelCash()))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getTelecelCash()))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">AT Money</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getAtMoneyCash()))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getAtMoneyCash()))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">Physical Home Cash</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(homeAmt))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(homeAmt))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">USD Home Cash Vault</td>
+          <td style="padding:8px 12px; text-align:right;">$${usdAmt.toFixed(2)} USD</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(usdGhsAmt))}</td>
+        </tr>`;
 
   element.innerHTML = `
     <div style="border-bottom: 2px solid #0f172a; padding-bottom: 18px; margin-bottom: 24px; display:flex; justify-content:space-between; align-items:flex-end;">
@@ -3034,36 +4528,7 @@ function exportPdf() {
         </tr>
       </thead>
       <tbody>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:8px 12px; font-weight:600;">Bank Account (Savings)</td>
-          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(bankAmt))}</td>
-          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(bankAmt))}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:8px 12px; font-weight:600;">MTN Mobile Money</td>
-          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getMtnMomoCash()))}</td>
-          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getMtnMomoCash()))}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:8px 12px; font-weight:600;">Telecel Cash</td>
-          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getTelecelCash()))}</td>
-          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getTelecelCash()))}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:8px 12px; font-weight:600;">AT Money</td>
-          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getAtMoneyCash()))}</td>
-          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getAtMoneyCash()))}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:8px 12px; font-weight:600;">Physical Home Cash</td>
-          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(homeAmt))}</td>
-          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(homeAmt))}</td>
-        </tr>
-        <tr style="border-bottom:1px solid #e2e8f0;">
-          <td style="padding:8px 12px; font-weight:600;">USD Home Cash Vault</td>
-          <td style="padding:8px 12px; text-align:right;">$${usdAmt.toFixed(2)} USD</td>
-          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(usdGhsAmt))}</td>
-        </tr>
+        ${liquidRowsHtml}
       </tbody>
     </table>
 
@@ -3155,7 +4620,7 @@ function exportExpenditureStatement() {
     ...incInRange.map(i => ({
       date: i.income_date || i.created_at,
       source: getVaultName(i.dest || 'bank_cash'),
-      category: (INC_META[i.category] && INC_META[i.category].label) || i.category || 'Income',
+      category: getCategoryMeta(i.category, 'income').label || i.category || 'Income',
       description: i.notes || 'Income deposit',
       type: '+',
       amount: money(i.amount)
@@ -3163,7 +4628,7 @@ function exportExpenditureStatement() {
     ...expInRange.map(e => ({
       date: e.expense_date || e.created_at,
       source: getVaultName(e.source || 'mtn_momo_cash'),
-      category: (CAT_META[e.category] && CAT_META[e.category].label) || e.category || 'Expense',
+      category: getCategoryMeta(e.category, 'expense').label || e.category || 'Expense',
       description: e.notes || 'Expense payout',
       type: '-',
       amount: money(e.amount)
@@ -3179,6 +4644,51 @@ function exportExpenditureStatement() {
   element.style.fontFamily = "'IBM Plex Sans', -apple-system, sans-serif";
   element.style.color = '#0f172a';
   element.style.background = '#ffffff';
+
+  const activeAssetRows = (Array.isArray(state.accounts) && state.accounts.length > 0 ? getAssetAccounts() : null);
+  const liquidRowsHtml = activeAssetRows
+    ? activeAssetRows.map(acc => {
+        const cur = acc.currency || 'GHS';
+        const nativeText = cur === 'USD' ? `$${money(acc.balance).toFixed(2)} USD` : fmtGhs(acc.balance);
+        const ghsText = fmtGhs(getAccountBalanceInGhs(acc));
+        return `
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">${escapeHtml(acc.name)}</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(nativeText)}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(ghsText)}</td>
+        </tr>`;
+      }).join('')
+    : `
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">Bank Account (Savings)</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(bankAmt))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(bankAmt))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">MTN Mobile Money</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getMtnMomoCash()))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getMtnMomoCash()))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">Telecel Cash</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getTelecelCash()))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getTelecelCash()))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">AT Money</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(getAtMoneyCash()))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(getAtMoneyCash()))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">Physical Home Cash</td>
+          <td style="padding:8px 12px; text-align:right;">${escapeHtml(fmtGhs(homeAmt))}</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(homeAmt))}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #e2e8f0;">
+          <td style="padding:8px 12px; font-weight:600;">USD Home Cash Vault</td>
+          <td style="padding:8px 12px; text-align:right;">$${usdAmt.toFixed(2)} USD</td>
+          <td style="padding:8px 12px; text-align:right; font-weight:700;">${escapeHtml(fmtGhs(usdGhsAmt))}</td>
+        </tr>`;
 
   element.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0f172a; padding-bottom:12px; margin-bottom:16px;">
@@ -3342,15 +4852,16 @@ async function confirmPayAllocation() {
 
   await withBusy('confirmPayAlloc', btn, async () => {
     const snap = snapshotSettings();
+    const accSnap = snapshotAccountsState();
     try {
-      if (sVal > 0) adjustVault('bank_cash', sVal);
-      if (mVal > 0) adjustVault('mtn_momo_cash', mVal);
+      const bAcc = sVal > 0 ? adjustVault('bank_cash', sVal) : null;
+      const mAcc = mVal > 0 ? adjustVault('mtn_momo_cash', mVal) : null;
 
       const now = new Date();
       const cycleKey = `${now.getFullYear()}-${now.getMonth() + 1}`;
       state.settings.lastPayAllocationCycle = cycleKey;
 
-      await persistProfile();
+      await persistAccountAndProfile([bAcc, mAcc]);
 
       const statusEl = document.getElementById('lastAllocStatus');
       if (statusEl) statusEl.textContent = `Last run: ${cycleKey}`;
@@ -3372,6 +4883,7 @@ async function confirmPayAllocation() {
       }
     } catch (err) {
       restoreSettings(snap);
+      restoreAccountsState(accSnap);
       toast(`Failed to route allocation: ${err.message}`, 'error');
     }
   });
@@ -3687,31 +5199,120 @@ function switchHistoryTab(tab) {
 }
 
 function renderAccounts() {
-  const bVal = document.getElementById('vaultBankVal');
-  const mtnVal = document.getElementById('vaultMtnMomoVal');
-  const telVal = document.getElementById('vaultTelecelCashVal');
-  const atVal = document.getElementById('vaultAtMoneyVal');
-  const hVal = document.getElementById('vaultHomeVal');
-  const uVal = document.getElementById('vaultUsdVal');
-  const uGhsVal = document.getElementById('vaultUsdGhsVal');
+  const assetTotalEl = document.getElementById('accountsAssetTotal');
+  const liabTotalEl = document.getElementById('accountsLiabilityTotal');
+  const netPosEl = document.getElementById('accountsNetPosition');
 
-  const bankAmt = getBankCash();
-  const mtnAmt = getMtnMomoCash();
-  const telAmt = getTelecelCash();
-  const atAmt = getAtMoneyCash();
-  const homeAmt = getHomeCash();
-  const usdAmt = getUsdHomeCash();
-  const usdGhsAmt = getUsdHomeCashInGhs();
+  const assetsGhs = getSpendableLiquidCash();
+  const liabilitiesGhs = getTotalAccountLiabilities();
+  const netPositionGhs = round2(assetsGhs - liabilitiesGhs);
 
-  if (bVal) bVal.textContent = fmt(bankAmt);
-  if (mtnVal) mtnVal.textContent = fmt(mtnAmt);
-  if (telVal) telVal.textContent = fmt(telAmt);
-  if (atVal) atVal.textContent = fmt(atAmt);
-  if (hVal) hVal.textContent = fmt(homeAmt);
-  if (uVal) uVal.textContent = `$${usdAmt.toFixed(2)}`;
-  if (uGhsVal) uGhsVal.textContent = `(${fmt(usdGhsAmt)})`;
+  if (assetTotalEl) assetTotalEl.textContent = fmt(assetsGhs);
+  if (liabTotalEl) liabTotalEl.textContent = fmt(liabilitiesGhs);
+  if (netPosEl) {
+    netPosEl.textContent = fmt(netPositionGhs);
+    netPosEl.style.color = netPositionGhs < 0 ? 'var(--danger)' : '';
+  }
+
+  const assetGrid = document.getElementById('assetAccountsGrid');
+  const liabGrid = document.getElementById('liabilityAccountsGrid');
+  const active = getActiveAccounts().length > 0 ? getActiveAccounts() : synthesizeAccountsFromSettings();
+  const assetAccs = active.filter(a => !isLiabilityAccount(a));
+  const liabAccs = active.filter(a => isLiabilityAccount(a));
+
+  const legacyVaultIds = {
+    bank_cash: 'vaultBankVal',
+    mtn_momo_cash: 'vaultMtnMomoVal',
+    telecel_cash: 'vaultTelecelCashVal',
+    at_money_cash: 'vaultAtMoneyVal',
+    home_cash: 'vaultHomeVal',
+    usd_home_cash: 'vaultUsdVal'
+  };
+
+  if (assetGrid) {
+    if (assetAccs.length === 0) {
+      assetGrid.innerHTML = '<div class="empty-state span-full"><div class="empty-text">No active cash or bank accounts. Click Add account above to create one.</div></div>';
+    } else {
+      assetGrid.innerHTML = assetAccs.map(acc => {
+        const key = escapeHtml(getAccountKey(acc));
+        const cur = acc.currency || 'GHS';
+        const isUsd = cur === 'USD';
+        const balIdAttr = acc.slug && legacyVaultIds[acc.slug] ? ` id="${legacyVaultIds[acc.slug]}"` : '';
+        const subIdAttr = acc.slug === 'usd_home_cash' ? ' id="vaultUsdGhsVal"' : '';
+        const typeLbl = ACCOUNT_TYPE_LABELS[acc.account_type] || 'Account';
+        return `
+          <div class="card account-vault-card">
+            <div class="account-vault-header">
+              <div>
+                <div class="account-vault-title">${escapeHtml(acc.name)}</div>
+                <div class="account-vault-badges">
+                  <span class="account-badge">${escapeHtml(typeLbl)}</span>
+                  ${acc.provider ? `<span class="account-badge">${escapeHtml(acc.provider)}</span>` : ''}
+                  ${isUsd ? '<span class="account-badge is-usd">US$</span>' : ''}
+                </div>
+              </div>
+              <div class="account-vault-actions">
+                <button type="button" class="btn btn-text btn-sm" data-action="edit-vault-balance" data-id="${key}">Balance</button>
+                ${!acc._synthetic ? `<button type="button" class="btn btn-text btn-sm" data-action="edit-account" data-id="${escapeHtml(acc.id)}">Edit</button>` : ''}
+              </div>
+            </div>
+            <div>
+              <div class="account-vault-balance"${balIdAttr}>${escapeHtml(formatNativeAmount(acc.balance, cur))}</div>
+              ${isUsd ? `<div class="account-vault-subval"${subIdAttr}>(${escapeHtml(fmtGhs(getAccountBalanceInGhs(acc)))})</div>` : ''}
+            </div>
+            <div class="account-vault-meta">${escapeHtml(acc.notes || (acc.provider ? `${acc.provider} ${typeLbl.toLowerCase()}` : `${typeLbl} vault`))}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  if (liabGrid) {
+    if (liabAccs.length === 0) {
+      liabGrid.innerHTML = '<div class="empty-state span-full"><div class="empty-text">No credit cards or loans added. Use "+ Add card or loan" if you want institutional debt factored into your Net Worth.</div></div>';
+    } else {
+      liabGrid.innerHTML = liabAccs.map(acc => {
+        const cur = acc.currency || 'GHS';
+        const isUsd = cur === 'USD';
+        const owed = money(acc.balance);
+        const limit = money(acc.credit_limit || 0);
+        const utilPct = limit > 0 ? Math.min(100, Math.max(0, (owed / limit) * 100)) : 0;
+        const typeLbl = ACCOUNT_TYPE_LABELS[acc.account_type] || 'Liability';
+        return `
+          <div class="card account-vault-card is-liability">
+            <div class="account-vault-header">
+              <div>
+                <div class="account-vault-title">${escapeHtml(acc.name)}</div>
+                <div class="account-vault-badges">
+                  <span class="account-badge is-liability">${escapeHtml(typeLbl)}</span>
+                  ${acc.provider ? `<span class="account-badge">${escapeHtml(acc.provider)}</span>` : ''}
+                  ${isUsd ? '<span class="account-badge is-usd">US$</span>' : ''}
+                  ${acc.interest_rate ? `<span class="account-badge">${money(acc.interest_rate).toFixed(1)}% APR</span>` : ''}
+                </div>
+              </div>
+              <div class="account-vault-actions">
+                <button type="button" class="btn btn-text btn-sm" data-action="pay-liability" data-id="${escapeHtml(getAccountKey(acc))}">Pay down</button>
+                ${!acc._synthetic ? `<button type="button" class="btn btn-text btn-sm" data-action="edit-account" data-id="${escapeHtml(acc.id)}">Edit</button>` : ''}
+              </div>
+            </div>
+            <div>
+              <div class="account-vault-balance amt-danger">${escapeHtml(formatNativeAmount(owed, cur))} owed</div>
+              ${isUsd ? `<div class="account-vault-subval">(${escapeHtml(fmtGhs(getAccountBalanceInGhs(acc)))})</div>` : ''}
+            </div>
+            ${limit > 0 ? `
+              <div class="account-utilization-wrap">
+                <div class="account-vault-meta">${utilPct.toFixed(0)}% of ${escapeHtml(formatNativeAmount(limit, cur))} limit used</div>
+                <div class="account-utilization-bar"><div class="account-utilization-fill" style="width:${utilPct}%;"></div></div>
+              </div>
+            ` : ''}
+            <div class="account-vault-meta">${escapeHtml(acc.notes || `${typeLbl} balance subtracted from Total Net Worth`)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
   updateQuickTransferPreview();
-
   updateEmergencyRunwayBadge();
 }
 
@@ -3766,17 +5367,24 @@ function getSpendingBreakdown(year = new Date().getFullYear()) {
 
   const months = Array(12).fill(0);
   const catTotals = { food: 0, transport: 0, bills: 0, shopping: 0, data_airtime: 0, misc: 0 };
+  (state.settings.customCategories || [])
+    .filter(c => c.mode !== 'income')
+    .forEach(c => {
+      if (!Object.prototype.hasOwnProperty.call(catTotals, c.key)) {
+        catTotals[c.key] = 0;
+      }
+    });
 
   yearExpenses.forEach(e => {
     const d = new Date(e.expense_date || e.created_at);
     const m = d.getMonth();
     const amt = money(e.amount);
     months[m] += amt;
-    if (Object.prototype.hasOwnProperty.call(catTotals, e.category)) {
-      catTotals[e.category] += amt;
-    } else {
-      catTotals.misc += amt;
+    const key = clampText(String(e.category || 'misc'), 50) || 'misc';
+    if (!Object.prototype.hasOwnProperty.call(catTotals, key)) {
+      catTotals[key] = 0;
     }
+    catTotals[key] += amt;
   });
 
   const yearTotal = months.reduce((a, b) => a + b, 0);
@@ -3840,7 +5448,7 @@ function renderReports(year = new Date().getFullYear()) {
   if (catGrid) {
     const catKeys = Object.keys(data.catTotals);
     catGrid.innerHTML = catKeys.map(cat => {
-      const meta = CAT_META[cat] || { label: cat, color: 'var(--text)' };
+      const meta = getCategoryMeta(cat, 'expense');
       const amt = data.catTotals[cat];
       const pct = data.yearTotal > 0 ? ((amt / data.yearTotal) * 100).toFixed(0) : 0;
       return `
@@ -3967,6 +5575,7 @@ function bindEvents() {
     if (actionEl) {
       const action = actionEl.dataset.action;
       const id = actionEl.dataset.id;
+      if (action === 'open-custom-category') { openCategoryModal(state.txnMode || 'expense'); return; }
       if (id) {
         if (action === 'edit-expense') { editExpense(id); return; }
         if (action === 'delete-expense') { deleteExpense(id); return; }
@@ -3975,6 +5584,13 @@ function bindEvents() {
         if (action === 'delete-transfer') { deleteTransfer(id); return; }
         if (action === 'delete-investment') { deleteInvestment(id); return; }
         if (action === 'edit-stock-price') { updatePricePrompt(id); return; }
+        if (action === 'sa-topup') { openSavingsAppActionModal(id, 'deposit'); return; }
+        if (action === 'sa-sync') { openSavingsAppActionModal(id, 'sync'); return; }
+        if (action === 'edit-vault-balance') { openEditBalanceModal(id); return; }
+        if (action === 'edit-account') { openAccountModal(id); return; }
+        if (action === 'pay-liability') { openPayLiabilityModal(id); return; }
+        if (action === 'delete-custom-category') { deleteCustomCategory(id); return; }
+        if (action === 'delete-custom-preset') { deleteCustomPreset(id); return; }
         if (action === 'repay-debt') { openRepayDebtModal(id); return; }
         if (action === 'edit-debt') { editDebt(id); return; }
         if (action === 'delete-debt') { deleteDebt(id); return; }
@@ -4180,12 +5796,19 @@ function bindEvents() {
 
       await withBusy('onboardingSubmit', btn, async () => {
         const snap = snapshotSettings();
+        const accSnap = snapshotAccountsState();
         try {
           state.settings.monthlySalary = salary;
           state.settings.spendingLimit = Math.round(salary * 0.6);
           state.settings.bankCash = cash;
           state.settings.cashBalance = cash;
           state.hasOnboarded = true;
+
+          const bankAcc = getAccountByKey('bank_cash');
+          if (bankAcc) {
+            bankAcc.balance = cash;
+            await persistAccountRow(bankAcc);
+          }
 
           if (investments > 0) {
             const invRow = {
@@ -4216,6 +5839,7 @@ function bindEvents() {
           toast('Wealth OS Baseline saved to cloud!', 'success');
         } catch (err) {
           restoreSettings(snap);
+          restoreAccountsState(accSnap);
           toast(`Failed to save baseline: ${err.message}`, 'error');
         }
       });
@@ -4275,6 +5899,7 @@ function bindEvents() {
       if (editingId) {
         await withBusy('editTxn', addExpBtn, async () => {
           const snap = snapshotSettings();
+          const accSnap = snapshotAccountsState();
           try {
             if (state.txnMode === 'income' || editingType === 'income') {
               const idx = state.incomes.findIndex(i => i.id === editingId);
@@ -4283,8 +5908,8 @@ function bindEvents() {
               const oldAmt = round2(oldRow.amount);
               const oldDest = normalizeVaultKey(oldRow.dest || 'mtn_momo_cash');
 
-              adjustVault(oldDest, -oldAmt);
-              adjustVault(source, amount);
+              const acc1 = applyCashflowToAccount(oldDest, -oldAmt);
+              const acc2 = applyCashflowToAccount(source, amount);
 
               const patch = {
                 category: state.selectedCat,
@@ -4296,7 +5921,7 @@ function bindEvents() {
                 updated_at: new Date().toISOString()
               };
               const updated = await window.AuraCloud.updateRow('incomes', state.authUser.id, editingId, patch);
-              await persistProfile();
+              await persistAccountAndProfile([acc1, acc2]);
 
               state.incomes[idx] = { ...oldRow, ...updated };
               toast('Income entry updated', 'success');
@@ -4307,16 +5932,20 @@ function bindEvents() {
               const oldAmt = round2(oldRow.amount);
               const oldSource = normalizeVaultKey(oldRow.source || 'mtn_momo_cash');
 
-              // Refund old source first, then validate and debit new source
-              adjustVault(oldSource, oldAmt);
-              const availableBalance = getVaultBalance(source);
-              if (amount > availableBalance) {
-                if (!confirm(`Insufficient Funds: ${getVaultName(source)} has ${fmt(availableBalance)} available after reversing the previous amount.\n\nProceed with this edit anyway?`)) {
-                  restoreSettings(snap);
-                  return;
+              // Reverse old source first, then validate and debit/charge new source
+              const acc1 = applyCashflowToAccount(oldSource, oldAmt);
+              const newAcc = getAccountByKey(source);
+              if (!(newAcc && isLiabilityAccount(newAcc))) {
+                const availableGhs = getVaultBalanceInGhs(source);
+                if (amount > availableGhs) {
+                  if (!confirm(`Insufficient Funds: ${getVaultName(source)} has ${fmt(availableGhs)} available after reversing the previous amount.\n\nProceed with this edit anyway?`)) {
+                    restoreSettings(snap);
+                    restoreAccountsState(accSnap);
+                    return;
+                  }
                 }
               }
-              adjustVault(source, -amount);
+              const acc2 = applyCashflowToAccount(source, -amount);
 
               const patch = {
                 category: state.selectedCat,
@@ -4328,7 +5957,7 @@ function bindEvents() {
                 updated_at: new Date().toISOString()
               };
               const updated = await window.AuraCloud.updateRow('expenses', state.authUser.id, editingId, patch);
-              await persistProfile();
+              await persistAccountAndProfile([acc1, acc2]);
 
               state.expenses[idx] = { ...oldRow, ...updated };
               toast('Expense updated', 'success');
@@ -4349,6 +5978,7 @@ function bindEvents() {
             addExpBtn.innerHTML = state.txnMode === 'income' ? `${I.plus}<span>Save income</span>` : `${I.plus}<span>Add expense</span>`;
           } catch (err) {
             restoreSettings(snap);
+            restoreAccountsState(accSnap);
             toast(`Failed to update transaction: ${err.message}`, 'error');
           }
         });
@@ -4368,11 +5998,23 @@ function bindEvents() {
     });
   }
 
-  // Quick Internal Transfer Preview
+  // Quick Internal Transfer, Source Hint & Preset Save Bindings
+  const expSourceEl = document.getElementById('expSource');
+  if (expSourceEl) expSourceEl.addEventListener('change', updateExpSourceHint);
+  const openSavePresetBtn = document.getElementById('openSavePresetBtn');
+  if (openSavePresetBtn) openSavePresetBtn.addEventListener('click', openPresetModal);
+
   const quickFrom = document.getElementById('quickTransferFrom');
   const quickTo = document.getElementById('quickTransferTo');
+  const quickAmt = document.getElementById('quickTransferAmt');
   if (quickFrom) quickFrom.addEventListener('change', updateQuickTransferPreview);
   if (quickTo) quickTo.addEventListener('change', updateQuickTransferPreview);
+  if (quickAmt) quickAmt.addEventListener('input', updateQuickTransferPreview);
+
+  const trfFrom = document.getElementById('trfFromAccount');
+  const trfTo = document.getElementById('trfToAccount');
+  if (trfFrom) trfFrom.addEventListener('change', updateTransferModalPreview);
+  if (trfTo) trfTo.addEventListener('change', updateTransferModalPreview);
 
   // Currency Toggle
   const currBtn = document.getElementById('currencyToggleBtn');
@@ -4515,10 +6157,13 @@ function bindEvents() {
       await withBusy('resetAccountData', confirmResetBtn, async () => {
         try {
           const currentUser = state.authUser;
+          const prevSupported = state.accountsSupported;
           await window.AuraCloud.resetAccountData(currentUser.id);
           resetStateInPlace(true);
           state.authUser = currentUser;
           state.user = currentUser;
+          state.accountsSupported = prevSupported;
+          await ensureUserAccountsInitialized(currentUser.id);
           computeNetWorthHistory();
           closeResetAccountModal();
           updateAuthProfileUI(currentUser);
@@ -4677,6 +6322,26 @@ window.deleteTransfer = deleteTransfer;
 window.openEditBalanceModal = openEditBalanceModal;
 window.closeEditBalanceModal = closeEditBalanceModal;
 window.saveAccountBalanceModal = saveAccountBalanceModal;
+window.openAccountModal = openAccountModal;
+window.closeAccountModal = closeAccountModal;
+window.onAccountTypeChange = onAccountTypeChange;
+window.saveAccountModal = saveAccountModal;
+window.archiveEditingAccount = archiveEditingAccount;
+window.openPayLiabilityModal = openPayLiabilityModal;
+window.updateTransferModalPreview = updateTransferModalPreview;
+window.openCategoryModal = openCategoryModal;
+window.closeCategoryModal = closeCategoryModal;
+window.saveCustomCategory = saveCustomCategory;
+window.openPresetModal = openPresetModal;
+window.closePresetModal = closePresetModal;
+window.populatePresetCategoryOptions = populatePresetCategoryOptions;
+window.saveCustomPreset = saveCustomPreset;
+window.onSavingsProviderChange = onSavingsProviderChange;
+window.openSavingsAppActionModal = openSavingsAppActionModal;
+window.closeSavingsAppActionModal = closeSavingsAppActionModal;
+window.onSavingsAppActionTypeChange = onSavingsAppActionTypeChange;
+window.submitSavingsAppAction = submitSavingsAppAction;
+window.computeSavingsAppMetrics = computeSavingsAppMetrics;
 window.renderReports = renderReports;
 window.checkOnboarding = checkOnboarding;
 window.calculateDefaultFee = calculateDefaultFee;
