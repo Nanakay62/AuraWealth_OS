@@ -66,9 +66,13 @@
     const MIN_TREND_POINTS = 5;
     if (history.length < MIN_TREND_POINTS) {
       row.innerHTML = '';
+      row.hidden = true;
       sparkWrap.innerHTML = '';
+      sparkWrap.hidden = true;
       return;
     }
+    row.hidden = false;
+    sparkWrap.hidden = false;
 
     const sorted = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
     const first = sorted[0].netWorth || 0;
@@ -169,8 +173,14 @@
     const row = byId('nwTrendRow');
     const sparkWrap = byId('nwSparkWrap');
     const ring = byId('remainingRingWrap');
-    if (row) row.innerHTML = '';
-    if (sparkWrap) sparkWrap.innerHTML = '';
+    if (row) {
+      row.innerHTML = '';
+      row.hidden = true;
+    }
+    if (sparkWrap) {
+      sparkWrap.innerHTML = '';
+      sparkWrap.hidden = true;
+    }
     if (ring) ring.innerHTML = '';
   }
 
