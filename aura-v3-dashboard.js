@@ -165,25 +165,26 @@
     `;
   }
 
-  // ---------- 3. Ensure a net-worth snapshot exists for *today*,
-  // even if the user hasn't logged a transaction yet. Without this,
-  // state.history only gains an entry when saveToStorage() runs (i.e.
-  // on a transaction), so quiet days silently have no data point -
-  // that's why the trend/sparkline can look thinner than your actual
-  // number of days using the app. This does not invent any values;
-  // it just makes sure today's real current net worth gets recorded.
-  function ensureTodaySnapshot() {
-    if (typeof window.saveToStorage === 'function' && !window.__v3SnapshotDone) {
-      window.__v3SnapshotDone = true;
-      window.saveToStorage();
-    }
+  function resetV3Extras() {
+    const row = byId('nwTrendRow');
+    const sparkWrap = byId('nwSparkWrap');
+    const ring = byId('remainingRingWrap');
+    if (row) row.innerHTML = '';
+    if (sparkWrap) sparkWrap.innerHTML = '';
+    if (ring) ring.innerHTML = '';
   }
 
   // ---------- Hook into the app's render cycle ----------
   function renderV3Extras() {
+    if (!window.state || !window.state.authUser) {
+      resetV3Extras();
+      return;
+    }
     try { renderNwTrend(); } catch (e) { console.warn('[v3] nwTrend', e); }
     try { renderRemainingRing(); } catch (e) { console.warn('[v3] ring', e); }
   }
+
+  window.__v3ResetExtras = resetV3Extras;
 
   function bootstrap() {
     if (typeof window.renderAll === 'function' && !window.renderAll.__v3Wrapped) {

@@ -11,21 +11,21 @@
   <!-- Primary Search Engine Tags -->
   <title>Dycson EconomicOS | Know Your Worth. Budget Your Life.</title>
   <meta name="title" content="Dycson EconomicOS | Know Your Worth. Budget Your Life.">
-  <meta name="description" content="Track MTN Mobile Money, Telecel Cash, bank accounts, and daily spending in seconds. Features dynamic safe-to-spend allowances, payday countdowns, and offline-first privacy.">
-  <meta name="keywords" content="budget tracker, momo expense tracker, safe to spend app, mobile money manager, personal finance ghana, offline budget app">
+  <meta name="description" content="Track MTN Mobile Money, Telecel Cash, bank accounts, investments, and daily spending in real time. Features dynamic safe-to-spend allowances, payday countdowns, and cloud sync.">
+  <meta name="keywords" content="budget tracker, momo expense tracker, safe to spend app, mobile money manager, personal finance ghana, cloud budget app">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://your-app-name.vercel.app/">
+  <link rel="canonical" href="https://aurawealthos.vercel.app/">
 
   <!-- Open Graph / Facebook / WhatsApp Preview Tags -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://your-app-name.vercel.app/">
+  <meta property="og:url" content="https://aurawealthos.vercel.app/">
   <meta property="og:title" content="Dycson EconomicOS | Know Your Worth. Budget Your Life.">
   <meta property="og:description" content="Log expenses in 2 seconds. Multi-wallet tracking for MoMo, Cash, and Bank accounts with dynamic daily limits.">
-  <meta property="og:image" content="https://your-app-name.vercel.app/og-image.png">
+  <meta property="og:image" content="https://aurawealthos.vercel.app/assets/logo.png">
 
   <!-- Twitter Card Tags -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://your-app-name.vercel.app/">
+  <meta name="twitter:url" content="https://aurawealthos.vercel.app/">
   <meta name="twitter:title" content="Dycson EconomicOS | Know Your Worth. Budget Your Life.">
   <meta name="twitter:description" content="Log expenses in 2 seconds. Multi-wallet tracking for MoMo, Cash, and Bank accounts with dynamic daily limits.">
 
@@ -35,6 +35,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Dycson EconomicOS",
+    "url": "https://aurawealthos.vercel.app/",
     "operatingSystem": "All",
     "applicationCategory": "FinanceApplication",
     "offers": {
@@ -42,7 +43,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Fast multi-wallet personal finance and expense tracking progressive web application."
+    "description": "Fast multi-wallet personal finance and expense tracking web application with real-time cloud sync."
   }
   </script>
 
@@ -56,19 +57,108 @@
   <link rel="stylesheet" href="aura-v3-dashboard.css">
   <link rel="stylesheet" href="aura-ui-theme.css">
 </head>
-<body>
+<body class="auth-locked">
 
-  <!-- Sticky Guest Mode Header Baaanner -->
-  <div class="guest-banner" id="guestBanner">
-    <span>Working locally. Sign in to back up and access your private data across devices.</span>
-    <button class="btn btn-primary" onclick="openAuthModal()" style="font-size:11px; padding:6px 12px; border-radius:8px;">Sign In / Sign Up</button>
+  <!-- Strictly-Online Connectivity Banner -->
+  <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">
+    <span>You are offline. Reconnect to the internet to load live data or save changes.</span>
   </div>
 
-  <!-- Animated Ambient Orbs --->
+  <!-- Animated Ambient Orbs -->
   <div class="bg-canvas">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Full-Screen Boot Splash -->
+  <div class="boot-loader" id="appBootLoader">
+    <img src="assets/logo.png" alt="Dycson EconomicOS" style="height:48px; width:auto; border-radius:8px;" />
+    <div class="boot-spinner" id="bootSpinner"></div>
+    <div id="bootStatusText" style="font-size:13px; color:var(--text-m); font-weight:600;">Connecting to your cloud ledger...</div>
+    <button class="btn btn-primary" id="bootRetryBtn" type="button" style="display:none; margin-top:4px;">Retry Connection</button>
+  </div>
+
+  <!-- Full-Screen Required Sign-In Gateway -->
+  <div class="auth-screen" id="authScreen">
+    <button class="icon-btn auth-screen-theme-btn" id="authThemeToggleBtn" type="button" title="Toggle light / dark"></button>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="assets/logo.png" alt="Dycson EconomicOS" />
+        <div class="auth-brand-title">Dycson EconomicOS</div>
+        <div class="auth-brand-sub">Sign in to access your real-time cloud wealth ledger across all devices.</div>
+      </div>
+
+      <div class="auth-tabs" id="authScreenTabs">
+        <button class="auth-tab-btn active" type="button" data-auth-tab="signin">Sign In</button>
+        <button class="auth-tab-btn" type="button" data-auth-tab="signup">Create Account</button>
+        <button class="auth-tab-btn" type="button" data-auth-tab="magic">Magic Link</button>
+      </div>
+
+      <div class="auth-feedback" id="authFeedback" role="alert"></div>
+
+      <!-- Sign In Form -->
+      <form id="authSignInForm">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="authEmail">Email Address</label>
+          <input type="email" class="form-input" id="authEmail" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom:6px;">
+          <label class="form-label" for="authPassword">Password</label>
+          <input type="password" class="form-input" id="authPassword" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        <div style="text-align:right; margin-bottom:16px;">
+          <button type="button" class="btn btn-ghost" id="forgotPassBtn" style="font-size:11px; padding:4px 8px; border:none;">Forgot Password?</button>
+        </div>
+        <button type="submit" class="btn btn-primary" id="signInBtn" style="width:100%;">Sign In</button>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="authSignUpForm" style="display:none;">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="signUpName">Display Name (optional)</label>
+          <input type="text" class="form-input" id="signUpName" maxlength="60" placeholder="e.g. Nanakay">
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="signUpEmail">Email Address</label>
+          <input type="email" class="form-input" id="signUpEmail" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="signUpPassword">Password (min 6 characters)</label>
+          <input type="password" class="form-input" id="signUpPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        </div>
+        <div class="form-group" style="margin-bottom:18px;">
+          <label class="form-label" for="signUpPasswordConfirm">Confirm Password</label>
+          <input type="password" class="form-input" id="signUpPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="signUpBtn" style="width:100%;">Create Account</button>
+      </form>
+
+      <!-- Magic Link Form -->
+      <form id="authMagicForm" style="display:none;">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="magicEmail">Email Address for Magic Link</label>
+          <input type="email" class="form-input" id="magicEmail" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="sendMagicBtn" style="width:100%;">Send Magic Sign-In Link</button>
+      </form>
+
+      <!-- Password Recovery Form -->
+      <form id="authRecoveryForm" style="display:none;">
+        <div style="font-size:13px; color:var(--text-m); margin-bottom:14px;">Enter a new password for your account:</div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label class="form-label" for="recoveryPassword">New Password (min 6 characters)</label>
+          <input type="password" class="form-input" id="recoveryPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        </div>
+        <div class="form-group" style="margin-bottom:18px;">
+          <label class="form-label" for="recoveryPasswordConfirm">Confirm New Password</label>
+          <input type="password" class="form-input" id="recoveryPasswordConfirm" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="saveRecoveryPassBtn" style="width:100%;">Update Password</button>
+      </form>
+
+      <div class="auth-footer-note">Encrypted cloud sync powered by Supabase Auth &amp; Row-Level Security</div>
+    </div>
   </div>
 
   <div class="app-window">
@@ -77,7 +167,7 @@
       <div class="brand-container flex items-center gap-3" style="display:flex; align-items:center; gap:12px; padding:12px 8px; margin-bottom:16px;">
         <img src="assets/logo.png" alt="Dycson EconomicOS" class="h-9 w-auto" style="height:36px; width:auto; border-radius:6px;" />
         <div>
-          <div class="font-bold text-lg leading-tight text-white" style="font-weight:700; font-size:16px; line-height:1.25; color:#ffffff;">Dycson <span class="text-emerald-500" style="color:var(--emerald, #10b981);">EconomicOS</span></div>
+          <div class="font-bold text-lg leading-tight" style="font-weight:700; font-size:16px; line-height:1.25; color:var(--text, #ffffff);">Dycson <span class="text-emerald-500" style="color:var(--emerald, #10b981);">EconomicOS</span></div>
           <div class="text-xs text-slate-400" style="font-size:11px; color:var(--text-m, #94a3b8); margin-top:2px;">Know Your Worth. Budget Your Life.</div>
         </div>
       </div>
@@ -92,11 +182,11 @@
       <div class="sidebar-footer">
         <button class="nav-item" data-view="settings"><span>Settings</span></button>
         <button class="btn btn-ghost pwa-install-btn" onclick="triggerPwaInstall()" style="font-size:11px; padding:6px 12px; margin-top:6px; width:100%; display:none;">📱 Install App</button>
-        <div class="user-card" id="userCard" title="Manage Account & Sync">
-          <div class="user-avatar" id="userAvatar">G</div>
+        <div class="user-card" id="userCard" title="Manage Account & Security">
+          <div class="user-avatar" id="userAvatar">U</div>
           <div>
-            <div class="user-name" id="userName">Guest</div>
-            <div class="user-status" id="userStatus">Personal (Local)</div>
+            <div class="user-name" id="userName">Account</div>
+            <div class="user-status" id="userStatus">Cloud Synchronized</div>
           </div>
         </div>
         <div style="font-size: 10px; color: var(--text-d); margin-top: 14px; text-align: center; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.5;">
@@ -110,11 +200,11 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <div class="greeting" id="greeting">Good morning, Guest</div>
+          <div class="greeting" id="greeting">Welcome back</div>
           <div class="date-text" id="currentDate"></div>
         </div>
         <div style="display:flex; gap:8px; align-items:center;">
-          <button class="btn btn-ghost" id="transferTopBtn" onclick="openTransferModal()" style="font-size:12px; padding:8px 12px; color:var(--gold);">+ Transfer</button>
+          <button class="btn btn-ghost" id="transferTopBtn" style="font-size:12px; padding:8px 12px; color:var(--gold);">+ Transfer</button>
           <button class="btn btn-emerald" id="addIncomeTopBtn" style="font-size:12px; padding:8px 14px;">+ Add Income</button>
           <button class="btn btn-ghost" id="currencyToggleBtn" title="Toggle GH₵ / USD Display" style="font-size:12px; padding:8px 12px;">GH₵</button>
           <button class="icon-btn" id="themeToggleBtn" title="Toggle light / dark"></button>
@@ -127,7 +217,7 @@
         <!-- ===== Dashboard View ===== -->
         <section class="view active" id="view-dashboard">
           <div class="dash-grid">
-            
+
             <!-- Card 1 (Top): Net Worth Card with Liquid vs Total Pill Switch -->
             <div class="net-worth-card">
               <div class="nw-content">
@@ -140,7 +230,7 @@
                 </div>
                 <div class="net-worth-value" id="net-worth-val">GH₵0.00</div>
                 <div class="net-worth-sub" id="netWorthSecondary">USD $0.00</div>
-                
+
                 <div class="nw-breakdown">
                   <div class="bd-item">
                     <div class="bd-label"><div class="bd-dot" style="background:var(--gold);color:var(--gold)"></div>Liquid Cash</div>
@@ -227,7 +317,7 @@
               </div>
             </div>
 
-            <!-- Card 3: Liquid Assets Location Breakdown Card with Emergency Runway Badge -->
+            <!-- Card 4: Liquid Assets Location Breakdown Card with Emergency Runway Badge -->
             <div class="card liquid-breakdown-card" style="grid-column: 1 / -1; background: rgba(255,255,255,0.03);">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                 <div class="card-label">Cash & Accounts</div>
@@ -384,15 +474,15 @@
               <button class="cat-pill" data-cat="data_airtime">Data & Airtime</button>
               <button class="cat-pill" data-cat="misc">Misc</button>
             </div>
-            
+
             <!-- One-Tap Quick Log Presets -->
             <div style="margin-bottom:16px;">
               <div class="form-label" id="presetLabel" style="margin-bottom:6px;">One-Tap Quick Presets:</div>
               <div class="quick-preset-row" id="quickPresetRow">
-                <button class="quick-preset-btn" type="button" onclick="prefillPreset(10, 'transport', 'Tro-tro / Bus')">+ GH₵10 Transport</button>
-                <button class="quick-preset-btn" type="button" onclick="prefillPreset(25, 'food', 'Lunch')">+ GH₵25 Lunch</button>
-                <button class="quick-preset-btn" type="button" onclick="prefillPreset(50, 'shopping', 'Groceries')">+ GH₵50 Groceries</button>
-                <button class="quick-preset-btn" type="button" onclick="prefillPreset(15, 'data_airtime', 'Data / Airtime')">+ GH₵15 Data & Airtime</button>
+                <button class="quick-preset-btn" type="button" data-amount="10" data-cat="transport" data-notes="Tro-tro / Bus">+ GH₵10 Transport</button>
+                <button class="quick-preset-btn" type="button" data-amount="25" data-cat="food" data-notes="Lunch">+ GH₵25 Lunch</button>
+                <button class="quick-preset-btn" type="button" data-amount="50" data-cat="shopping" data-notes="Groceries">+ GH₵50 Groceries</button>
+                <button class="quick-preset-btn" type="button" data-amount="15" data-cat="data_airtime" data-notes="Data / Airtime">+ GH₵15 Data & Airtime</button>
               </div>
             </div>
 
@@ -421,7 +511,7 @@
 
             <div class="form-group" style="margin-bottom:16px;">
               <label class="form-label">Notes (optional)</label>
-              <input type="text" class="form-input" id="expNotes" placeholder="What was this for?">
+              <input type="text" class="form-input" id="expNotes" maxlength="500" placeholder="What was this for?">
             </div>
             <button class="btn btn-primary" id="addExpBtn">Add Expense</button>
           </div>
@@ -466,7 +556,7 @@
               <div class="exp-list" id="incList">
                 <div class="empty-state">
                   <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-                  <div class="empty-text">No transactions logged yet. Tap a preset above to log your first expense!</div>
+                  <div class="empty-text">No income entries logged yet. Switch to Income above to log money coming in.</div>
                 </div>
               </div>
             </div>
@@ -474,7 +564,7 @@
               <div class="exp-list" id="trfList">
                 <div class="empty-state">
                   <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
-                  <div class="empty-text">No transactions logged yet. Tap a preset above to log your first expense!</div>
+                  <div class="empty-text">No internal transfers recorded yet.</div>
                 </div>
               </div>
             </div>
@@ -501,8 +591,8 @@
                 <span style="color:var(--pink)">MoMo: <strong id="quickTransferMomoVal">GH₵0.00</strong></span>
               </div>
               <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                <input type="number" class="form-input" id="quickTransferAmt" placeholder="Amount (GH₵)" style="width:140px; padding:6px 12px; font-size:13px;">
-                <button class="btn btn-emerald" onclick="executeQuickBankToMomo()" style="font-size:12px; padding:8px 14px;">Transfer to MoMo Now</button>
+                <input type="number" class="form-input" id="quickTransferAmt" placeholder="Amount (GH₵)" style="width:140px; padding:6px 12px; font-size:13px;" min="0.01" step="0.01">
+                <button class="btn btn-emerald" id="quickBankToMomoBtn" onclick="executeQuickBankToMomo()" style="font-size:12px; padding:8px 14px;">Transfer to MoMo Now</button>
               </div>
             </div>
           </div>
@@ -631,12 +721,8 @@
               <div style="font-size:20px; font-weight:700; color:var(--text); margin-top:2px;">Yearly Breakdown & Insights</div>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-              <label class="form-label" style="margin:0;">Select Year:</label>
-              <select class="form-input" id="reportYearSelect" onchange="renderReports(parseInt(this.value))" style="width:110px; padding:6px 12px; font-size:13px;">
-                <option value="2026" selected>2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-              </select>
+              <label class="form-label" for="reportYearSelect" style="margin:0;">Select Year:</label>
+              <select class="form-input" id="reportYearSelect" onchange="renderReports(parseInt(this.value, 10))" style="width:110px; padding:6px 12px; font-size:13px;"></select>
             </div>
           </div>
 
@@ -691,11 +777,9 @@
           <div class="card">
             <div class="card-label" style="margin-bottom:14px;">Data & Reports Management</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button class="btn btn-ghost" id="loadSampleBtn">Load Sample Data</button>
               <button class="btn btn-ghost" id="exportCsvBtn">Export CSV Report</button>
               <button class="btn btn-ghost" id="exportPdfBtn">Export PDF Report</button>
               <button class="btn btn-ghost" id="export-statement-btn-quick">Export Statement PDF</button>
-              <button class="btn btn-ghost" id="clearDataBtn" onclick="clearAllData()" style="color:var(--rose);">Clear All Data</button>
             </div>
           </div>
         </section>
@@ -709,8 +793,8 @@
               <div class="form-group" style="margin-bottom:14px;">
                 <label class="form-label">Display Username</label>
                 <div style="display:flex; gap:10px;">
-                  <input type="text" class="form-input" id="username-input" placeholder="e.g. Nanakay" style="flex:1;">
-                  <button class="btn btn-primary" onclick="updateUsername(document.getElementById('username-input').value)" style="white-space:nowrap;">Save Username</button>
+                  <input type="text" class="form-input" id="username-input" maxlength="60" placeholder="e.g. Nanakay" style="flex:1;">
+                  <button class="btn btn-primary" id="saveUsernameBtn" onclick="updateUsername(document.getElementById('username-input').value)" style="white-space:nowrap;">Save Username</button>
                 </div>
               </div>
               <div class="form-group" style="margin-bottom:14px;">
@@ -727,7 +811,7 @@
               </div>
               <div class="form-group" style="margin-bottom:18px;">
                 <label class="form-label">USD Conversion Rate (1 GH₵ = X USD)</label>
-                <input type="number" class="form-input" id="setUsdRate" step="0.0001" min="0" placeholder="0.065">
+                <input type="number" class="form-input" id="setUsdRate" step="0.0001" min="0.0001" placeholder="0.065">
               </div>
               <button class="btn btn-primary" id="saveSettingsBtn">Save Preferences</button>
             </div>
@@ -759,7 +843,7 @@
             <!-- Native PWA App Installation -->
             <div class="card" style="margin-bottom:18px;">
               <div class="card-label" style="margin-bottom:12px;">App Installation</div>
-              <p style="font-size:13px; color:var(--text-m); margin-bottom:14px; line-height:1.5;">Install Dycson EconomicOS directly onto your home screen for quick 1-tap launch and full offline access.</p>
+              <p style="font-size:13px; color:var(--text-m); margin-bottom:14px; line-height:1.5;">Install Dycson EconomicOS directly onto your home screen for quick 1-tap launch across mobile and desktop.</p>
               <button class="btn btn-emerald" id="pwa-install-btn" onclick="triggerPwaInstall()">Install App on Device</button>
               <div style="font-size:11px; color:var(--text-d); margin-top:10px;">
                 * On iOS Safari, tap the <strong>Share</strong> icon and select <strong>'Add to Home Screen'</strong>.
@@ -784,20 +868,35 @@
 
             <!-- Account & Cloud Synchronization Status -->
             <div class="card" style="margin-bottom:18px;">
-              <div class="card-label" style="margin-bottom:18px;">Account & Cloud Synchronization</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <div class="card-label" style="margin-bottom:18px;">Account &amp; Cloud Synchronization</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
-                  <div style="font-size:14px; font-weight:600;" id="settingsAccountName">Guest (Local Profile)</div>
-                  <div style="font-size:12px; color:var(--text-d); margin-top:2px;" id="settingsAccountStatus">Data saved locally on this device</div>
+                  <div style="font-size:14px; font-weight:600;" id="settingsAccountName">Account</div>
+                  <div style="font-size:12px; color:var(--emerald); margin-top:2px;" id="settingsAccountStatus">Live Cloud Sync via Supabase Realtime</div>
                 </div>
-                <button class="btn btn-ghost" id="authModalBtn">Manage Cloud Auth</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-ghost" id="authModalBtn" style="font-size:12px; padding:8px 12px;">Account &amp; Security</button>
+                  <button class="btn btn-ghost" id="settingsSignOutBtn" data-action="sign-out" style="font-size:12px; padding:8px 12px; color:var(--rose);">Sign Out</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Danger Zone: Confirmed Cloud Account Reset -->
+            <div class="card danger-zone-card" style="margin-bottom:18px;">
+              <div class="card-label" style="color:var(--rose); margin-bottom:10px;">Danger Zone</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div style="max-width:440px;">
+                  <div style="font-size:14px; font-weight:600;">Reset All Account Data</div>
+                  <div style="font-size:12px; color:var(--text-m); margin-top:3px; line-height:1.45;">Permanently delete all your cloud expenses, incomes, transfers, investments, debts, and reset wallet balances to GH₵0.00.</div>
+                </div>
+                <button class="btn btn-ghost" id="resetAccountDataBtn" style="color:var(--rose); border:1px solid rgba(251,113,133,0.35) !important; font-size:12px; padding:8px 14px;">Reset Account Data</button>
               </div>
             </div>
 
             <!-- Whole-Project Simple User Guide (Easy Manual) in Settings Tab -->
             <section id="user-guide-section" class="mica-card settings-group card" style="margin-bottom:18px;">
               <div class="card-label" style="margin-bottom:14px;">Complete Dycson EconomicOS User Guide (User Manual)</div>
-              
+
               <details class="mica-accordion help-accordion" style="margin-bottom:10px;" open>
                 <summary>1. 🎛️ Dashboard (Your Money Home Screen)</summary>
                 <div class="accordion-body">
@@ -858,7 +957,7 @@
                   <ul class="guide-list">
                     <li><strong>Lent (Money Owed to You):</strong> Keep track of money you gave to friends or family. You can log partial repayments until they pay you back completely.</li>
                     <li><strong>Borrowed (Money You Owe):</strong> Track loans or money you borrowed, complete with due dates so you pay them back on time.</li>
-                    <li><strong>Wallet Boost:</strong> When someone pays back a debt, that money goes right back into your cash wallets.</li>
+                    <li><strong>Isolated Ledger:</strong> Debts &amp; receivables are tracked separately from your liquid cash and net worth until you log actual cash repayments in Transactions or Accounts.</li>
                   </ul>
                 </div>
               </details>
@@ -870,7 +969,7 @@
                   <ul class="guide-list">
                     <li><strong>Yearly Overview:</strong> See your total spending for the year, your average monthly spend, and your highest spending month.</li>
                     <li><strong>12-Month Grid:</strong> A month-by-month chart (Jan-Dec) showing which times of the year you spend the most.</li>
-                    <li><strong>Category Breakdown:</strong> Pie charts showing what percentage of your money goes to Food vs. Transport vs. Bills.</li>
+                    <li><strong>Category Breakdown:</strong> Summaries showing what percentage of your money goes to Food vs. Transport vs. Bills vs. Data &amp; Airtime.</li>
                   </ul>
                 </div>
               </details>
@@ -881,7 +980,7 @@
                   <p class="guide-intro">Customize how your app works and looks.</p>
                   <ul class="guide-list">
                     <li><strong>Budget & Payday Setup:</strong> Change your baseline daily allowance, salary targets, and payday dates.</li>
-                    <li><strong>Cloud Sync Status:</strong> Shows if your data is safely backed up to the cloud (Cloud Synchronized) or saved offline on your device (Local Mode). It syncs automatically whenever you have internet.</li>
+                    <li><strong>Real-Time Cloud Sync:</strong> Every change saves directly to your private Supabase cloud account and updates all your signed-in devices live.</li>
                     <li><strong>Dark / Light Mode:</strong> Switch between Obsidian Dark Mode and Light Mode anytime.</li>
                   </ul>
                 </div>
@@ -935,7 +1034,7 @@
           <span style="font-weight:600; font-size:15px;">Reports & Summaries</span>
         </button>
         <button class="nav-item more-option-item" data-view="settings" onclick="closeMoreMenuModal(); switchView('settings');">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span style="font-weight:600; font-size:15px;">Settings</span>
         </button>
       </div>
@@ -958,25 +1057,8 @@
     </div>
   </div>
 
-
-
-  <!-- Initial App Gateway Modal -->
-  <div class="modal-overlay" id="authGatewayModalOverlay">
-    <div class="modal" id="auth-gateway-modal" style="max-width:440px; text-align:center; padding:32px 28px;">
-      <div style="margin-bottom:24px;">
-        <img src="assets/logo.png" alt="Dycson EconomicOS" style="margin:0 auto 14px; height:48px; width:auto;" />
-        <div style="font-family:'Fraunces',serif; font-size:26px; font-weight:600; letter-spacing:-0.02em;">Welcome to Dycson EconomicOS</div>
-        <div style="font-size:14px; color:var(--text-m); margin-top:8px;">Select how you would like to proceed:</div>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <button class="btn btn-primary" id="gatewaySignInBtn" style="width:100%; padding:14px; font-size:15px; font-weight:700;">Sign In / Create Account</button>
-        <button class="btn btn-ghost" id="gatewayGuestBtn" style="width:100%; padding:14px; font-size:15px; font-weight:700; border:1px solid var(--glass-h) !important;">Use as Guest</button>
-      </div>
-    </div>
-  </div>
-
   <!-- First-Time 10-Second Onboarding Modal -->
-  <div class="modal-overlay" id="onboardingModalOverlay">
+  <div class="modal-overlay" id="onboardingModalOverlay" data-locked="true">
     <div class="modal" id="onboarding-modal" style="max-width:440px;">
       <div style="text-align:center; margin-bottom:20px;">
         <img src="assets/logo.png" alt="Dycson EconomicOS" style="margin:0 auto 12px; height:44px; width:auto;" />
@@ -996,57 +1078,67 @@
           <label class="form-label">3. Total Locked Investments (GH₵)</label>
           <input type="number" class="form-input" id="onboardInvestments" placeholder="e.g. 25000" step="0.01" min="0" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Calculate Net Worth & Launch</button>
+        <button type="submit" class="btn btn-primary" id="onboardSubmitBtn" style="width:100%; margin-bottom:10px;">Calculate Net Worth &amp; Launch</button>
+        <button type="button" class="btn btn-ghost" id="skipOnboardingBtn" style="width:100%; font-size:12px;">Skip for now (Start at GH₵0.00)</button>
       </form>
     </div>
   </div>
 
-  <!-- Cloud Auth Modal -->
+  <!-- Account & Security Modal -->
   <div class="modal-overlay" id="authModalOverlay">
     <div class="modal" style="max-width:440px;">
       <div class="modal-header">
-        <div class="modal-title">Cloud Authentication</div>
+        <div class="modal-title">Account &amp; Security</div>
         <button class="modal-close" id="authModalClose"></button>
       </div>
 
-      <div class="tabs" style="margin-bottom:16px; width:100%;">
-        <button class="tab active" id="authTabPass" onclick="switchAuthTab('password')" style="flex:1; text-align:center;">Password Login</button>
-        <button class="tab" id="authTabMagic" onclick="switchAuthTab('magic')" style="flex:1; text-align:center;">Magic Link / OTP</button>
+      <div style="background:var(--glass); padding:14px 16px; border-radius:12px; margin-bottom:18px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-d); font-weight:700;">Signed In As</div>
+        <div style="font-size:14px; font-weight:600; margin-top:4px;" id="accountModalEmail">-</div>
+        <div style="font-size:12px; color:var(--emerald); margin-top:2px;">Live Cloud Sync Active</div>
       </div>
 
-      <!-- Password Auth View -->
-      <div id="authPassView">
+      <form id="changePasswordForm" style="margin-bottom:16px;">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" for="newAccountPassword">New Password (min 6 characters)</label>
+          <input type="password" class="form-input" id="newAccountPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
+        </div>
         <div class="form-group" style="margin-bottom:12px;">
-          <label class="form-label">Email Address</label>
-          <input type="email" class="form-input" id="authEmail" placeholder="user@example.com">
+          <label class="form-label" for="confirmAccountPassword">Confirm New Password</label>
+          <input type="password" class="form-input" id="confirmAccountPassword" autocomplete="new-password" minlength="6" placeholder="••••••••" required>
         </div>
-        <div class="form-group" style="margin-bottom:6px;">
-          <label class="form-label">Password</label>
-          <input type="password" class="form-input" id="authPassword" placeholder="••••••••">
-        </div>
-        <div style="text-align:right; margin-bottom:16px;">
-          <button type="button" class="btn btn-ghost" id="forgotPassBtn" style="font-size:11px; padding:4px 8px; border:none;">Forgot Password?</button>
-        </div>
-        <div style="display:flex; gap:10px; margin-bottom:14px;">
-          <button class="btn btn-primary" id="signInBtn" style="flex:1;">Sign In</button>
-          <button class="btn btn-ghost" id="signUpBtn" style="flex:1;">Sign Up</button>
-        </div>
-      </div>
-
-      <!-- Magic Link / OTP View -->
-      <div id="authMagicView" style="display:none;">
-        <div class="form-group" style="margin-bottom:16px;">
-          <label class="form-label">Email Address for Magic Link / OTP</label>
-          <input type="email" class="form-input" id="magicEmail" placeholder="user@example.com">
-        </div>
-        <button class="btn btn-primary" id="sendMagicBtn" style="width:100%; margin-bottom:14px;">Send Magic Link / OTP</button>
-      </div>
+        <button type="submit" class="btn btn-primary" id="updatePasswordBtn" style="width:100%;">Update Password</button>
+      </form>
 
       <div style="text-align:center;">
-        <button class="btn btn-ghost" id="signOutBtn" style="width:100%; color:var(--rose); display:none;">Sign Out Current User</button>
+        <button class="btn btn-ghost" id="signOutBtn" data-action="sign-out" style="width:100%; color:var(--rose);">Sign Out Current User</button>
       </div>
     </div>
   </div>
+
+  <!-- Confirmed Reset Account Data Modal -->
+  <div class="modal-overlay" id="resetAccountModalOverlay">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <div class="modal-title" style="color:var(--rose);">Reset All Account Data</div>
+        <button class="modal-close" id="resetModalClose"></button>
+      </div>
+      <p style="font-size:13px; color:var(--text-m); line-height:1.5; margin-bottom:14px;">
+        This will permanently delete all your cloud expenses, incomes, transfers, investments, and debts, and reset your wallet balances to <strong>GH₵0.00</strong>. This action cannot be undone.
+      </p>
+      <form id="resetAccountForm">
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="resetConfirmInput">Type <strong>RESET</strong> to confirm</label>
+          <input type="text" class="form-input" id="resetConfirmInput" placeholder="RESET" autocomplete="off" required>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-ghost" id="cancelResetAccountBtn" style="flex:1;">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmResetAccountBtn" style="flex:1; background:var(--rose); color:#fff;" disabled>Permanently Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Internal Transfer Modal -->
   <div class="modal-overlay" id="transferModalOverlay">
     <div class="modal" style="max-width:440px;">
@@ -1090,9 +1182,9 @@
         </div>
         <div class="form-group" style="margin-bottom:16px;">
           <label class="form-label">Notes (optional)</label>
-          <input type="text" class="form-input" id="trfNotes" placeholder="e.g. Weekly MoMo allocation">
+          <input type="text" class="form-input" id="trfNotes" maxlength="500" placeholder="e.g. Weekly MoMo allocation">
         </div>
-        <button type="submit" class="btn btn-emerald" style="width:100%;">Execute Transfer</button>
+        <button type="submit" class="btn btn-emerald" id="executeTransferBtn" style="width:100%;">Execute Transfer</button>
       </form>
     </div>
   </div>
@@ -1110,7 +1202,7 @@
           <label class="form-label" id="editBalanceLabel">New Balance Amount</label>
           <input type="number" class="form-input" id="editBalanceInput" step="0.01" min="0" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Save Balance</button>
+        <button type="submit" class="btn btn-primary" id="saveBalanceBtn" style="width:100%;">Save Balance</button>
       </form>
     </div>
   </div>
@@ -1138,7 +1230,7 @@
           <label class="form-label">MoMo Active Spending</label>
           <input type="number" class="form-input" id="modalAllocMomo" step="0.01" min="0" required>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm & Route Salary</button>
+        <button type="submit" class="btn btn-primary" id="confirmAllocBtn" style="width:100%;">Confirm &amp; Route Salary</button>
       </form>
     </div>
   </div>
@@ -1160,7 +1252,7 @@
         </div>
         <div class="form-group" style="margin-bottom:12px;">
           <label class="form-label">Counterparty (Borrower / Lender Name)</label>
-          <input type="text" class="form-input" id="debtCounterparty" placeholder="e.g. Kwame Mensah" required>
+          <input type="text" class="form-input" id="debtCounterparty" maxlength="100" placeholder="e.g. Kwame Mensah" required>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -1174,9 +1266,9 @@
         </div>
         <div class="form-group" style="margin-bottom:18px;">
           <label class="form-label">Notes (optional)</label>
-          <input type="text" class="form-input" id="debtNotes" placeholder="e.g. Emergency loan for car repairs">
+          <input type="text" class="form-input" id="debtNotes" maxlength="500" placeholder="e.g. Emergency loan for car repairs">
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">Save Record</button>
+        <button type="submit" class="btn btn-primary" id="saveDebtBtn" style="width:100%;">Save Record</button>
       </form>
     </div>
   </div>
@@ -1194,7 +1286,7 @@
           <label class="form-label" id="repayDebtLabel">Repayment Amount (GH₵)</label>
           <input type="number" class="form-input" id="repayDebtInput" step="0.01" min="0.01" required>
         </div>
-        <button type="submit" class="btn btn-emerald" style="width:100%;">Record Repayment</button>
+        <button type="submit" class="btn btn-emerald" id="confirmRepayDebtBtn" style="width:100%;">Record Repayment</button>
       </form>
     </div>
   </div>
@@ -1205,7 +1297,7 @@
       <div class="slide-over-content">
         <div class="help-drawer-header">
           <div class="help-drawer-title">Dycson EconomicOS Quick Guide</div>
-          <button class="modal-close" id="helpModalClose" onclick="window.closeHelpModal()">✕</button>
+          <button class="modal-close" id="helpModalClose">✕</button>
         </div>
         <div class="help-drawer-body">
           <details class="help-accordion" open>
@@ -1248,31 +1340,12 @@
     </div>
   </div>
 
-  <!-- Transaction List Item Template -->
-  <template id="transactionItemTemplate">
-    <div class="exp-item" data-id="${item.id}">
-      <div class="exp-icon"></div>
-      <div class="exp-info">
-        <div class="exp-cat"></div>
-        <div class="exp-notes"></div>
-        <div class="exp-time"></div>
-      </div>
-      <div class="exp-amt"></div>
-      <button class="edit-btn" data-action="edit-expense" data-id="${item.id}" title="Edit Expense">✏️</button>
-      <button class="del-btn" data-action="delete-expense" data-id="${item.id}" title="Delete Expense">🗑️</button>
-    </div>
-  </template>
-
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Scripts -->
+  <script src="supabase-api.js"></script>
   <script src="app.js"></script>
-  <script src="supabase.js"></script>
-  <script src="aura-hardening-v2.js"></script>
-  <script src="aura-sync-fix.js"></script>
-  <script src="aura-sync-race-fix.js"></script>
-  <script src="aura-realtime-v3.js"></script>
   <script src="aura-v3-dashboard.js"></script>
 </body>
 </html>

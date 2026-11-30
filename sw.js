@@ -1,114 +1,103 @@
 /* ============================================================
-   AURA WEALTH OS - SERVICE WORKER (OFFLINE PWA ENGINE)
+   DYCSON ECONOMICOS - SERVICE WORKER (NETWORK-ONLY ONLINE MODE)
+   Purges all legacy offline caches so users always receive
+   the latest deployed scripts, styles, and security fixes.
    ============================================================ */
 
-// IMPORTANT: bump this version string every time you change
-// index.html, styles.css, or app.js. Changing this string is what
-// forces every installed browser to drop its stale cache and
-// re-fetch fresh files. Forgetting to bump it is exactly what
-// caused the "white text in light mode" bug.
-const CACHE_NAME = 'aura-wealth-v6';
+const CACHE_NAME = 'aura-wealth-v7-online';
 
-// Files that change frequently - always try network first so users
-// get updates immediately, falling back to cache only if offline.
-const APP_SHELL = [
-  './',
-  './index.html',
-  './styles.css',
-  './app.js',
-  './supabase.js',
-  './aura-hardening-v2.js',
-  './aura-sync-fix.js',
-  './aura-sync-race-fix.js',
-  './aura-realtime-v3.js',
-  './aura-v3-dashboard.js',
-  './aura-ui-theme.css',
-  './aura-v3-dashboard.css'
-];
+const OFFLINE_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internet Connection Required | Dycson EconomicOS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #090c10;
+      color: #f5f5f7;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .card {
+      max-width: 420px;
+      width: 100%;
+      background: #131822;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(230,57,70,0.16);
+      color: #fb7185;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+    p { font-size: 14px; color: rgba(245,245,247,0.68); line-height: 1.55; margin-bottom: 22px; }
+    button {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: #fbbf24;
+      color: #15161c;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">Offline</div>
+    <h1>Internet Connection Required</h1>
+    <p>Dycson EconomicOS requires an active internet connection to keep your accounts, balances, and transactions synced securely in real time.</p>
+    <button onclick="window.location.reload()">Retry Connection</button>
+  </div>
+</body>
+</html>`;
 
-// Files that rarely/never change - safe to serve cache-first.
-const STATIC_ASSETS = [
-  './manifest.json',
-  'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300..800&display=swap',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
-];
-
-// Install Event - Pre-cache everything, but don't let a failed
-// network fetch during install block activation.
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll([...APP_SHELL, ...STATIC_ASSETS]).catch((err) => {
-        console.warn('SW cache.addAll non-critical asset warning:', err);
-      });
-    }).then(() => self.skipWaiting())
-  );
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
-// Activate Event - Clean out every cache that isn't the current version.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
 });
 
-// Fetch Event - Network-first for the app shell (HTML/CSS/JS),
-// cache-first for static assets, with offline fallback either way.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Ignore non-http/https schemes (e.g. chrome-extension://, data:)
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return;
-  }
-
-  const isAppShell = event.request.mode === 'navigate' ||
-    APP_SHELL.some((path) => url.pathname.endsWith(path.replace('./', '/')) || url.pathname.endsWith('/'));
-
-  if (isAppShell) {
-    // Network-first: always try to get the latest file. Only fall
-    // back to whatever's cached if the network request fails.
+  if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
-          }
-          return networkResponse;
+      fetch(event.request).catch(() =>
+        new Response(OFFLINE_HTML, {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
         })
-        .catch(() => caches.match(event.request).then((cached) => {
-          if (cached) return cached;
-          if (event.request.headers.get('accept')?.includes('text/html')) {
-            return caches.match('./index.html');
-          }
-        }))
+      )
     );
-    return;
   }
-
-  // Cache-first for static assets (fonts, CDN libs, manifest, icons).
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) return cachedResponse;
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
-          return networkResponse;
-        }
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
-        return networkResponse;
-      }).catch(() => {
-        if (event.request.headers.get('accept')?.includes('text/html')) {
-          return caches.match('./index.html');
-        }
-      });
-    })
-  );
 });
