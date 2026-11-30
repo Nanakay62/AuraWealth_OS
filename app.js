@@ -1530,12 +1530,34 @@ async function executeTransfer(fromAccRaw, toAccRaw, amt, notes = '', feeAmt = 0
   });
 }
 
+function updateQuickTransferPreview() {
+  const fromEl = document.getElementById('quickTransferFrom');
+  const toEl = document.getElementById('quickTransferTo');
+  const fromKey = normalizeVaultKey(fromEl ? fromEl.value : 'bank_cash');
+  const toKey = normalizeVaultKey(toEl ? toEl.value : 'mtn_momo_cash');
+
+  const fromLbl = document.getElementById('quickTransferFromLabel');
+  const toLbl = document.getElementById('quickTransferToLabel');
+  const qBank = document.getElementById('quickTransferBankVal');
+  const qMomo = document.getElementById('quickTransferMomoVal');
+
+  if (fromLbl) fromLbl.textContent = getVaultName(fromKey);
+  if (toLbl) toLbl.textContent = getVaultName(toKey);
+  if (qBank) qBank.textContent = fmt(getVaultBalance(fromKey));
+  if (qMomo) qMomo.textContent = fmt(getVaultBalance(toKey));
+}
+
 async function executeQuickBankToMomo() {
   const el = document.getElementById('quickTransferAmt');
   const btn = document.getElementById('quickBankToMomoBtn');
+  const fromEl = document.getElementById('quickTransferFrom');
+  const toEl = document.getElementById('quickTransferTo');
+  const fromAcc = fromEl ? fromEl.value : 'bank_cash';
+  const toAcc = toEl ? toEl.value : 'mtn_momo_cash';
   const amt = parseFloat(el ? el.value : 0);
   if (!amt || amt <= 0) { toast('Enter a valid transfer amount', 'error'); return; }
-  const ok = await executeTransfer('bank_cash', 'mtn_momo_cash', amt, 'Quick Bank to MoMo Transfer', 0, btn);
+  const note = `Quick Transfer: ${getVaultName(fromAcc)} to ${getVaultName(toAcc)}`;
+  const ok = await executeTransfer(fromAcc, toAcc, amt, note, 0, btn);
   if (ok && el) el.value = '';
 }
 
@@ -3664,14 +3686,11 @@ function renderAccounts() {
   const hVal = document.getElementById('vaultHomeVal');
   const uVal = document.getElementById('vaultUsdVal');
   const uGhsVal = document.getElementById('vaultUsdGhsVal');
-  const qBank = document.getElementById('quickTransferBankVal');
-  const qMomo = document.getElementById('quickTransferMomoVal');
 
   const bankAmt = getBankCash();
   const mtnAmt = getMtnMomoCash();
   const telAmt = getTelecelCash();
   const atAmt = getAtMoneyCash();
-  const momoAmt = getMomoCash();
   const homeAmt = getHomeCash();
   const usdAmt = getUsdHomeCash();
   const usdGhsAmt = getUsdHomeCashInGhs();
@@ -3683,8 +3702,7 @@ function renderAccounts() {
   if (hVal) hVal.textContent = fmt(homeAmt);
   if (uVal) uVal.textContent = `$${usdAmt.toFixed(2)}`;
   if (uGhsVal) uGhsVal.textContent = `(${fmt(usdGhsAmt)})`;
-  if (qBank) qBank.textContent = fmt(bankAmt);
-  if (qMomo) qMomo.textContent = fmt(momoAmt);
+  updateQuickTransferPreview();
 
   updateEmergencyRunwayBadge();
 }
@@ -4341,6 +4359,12 @@ function bindEvents() {
       }
     });
   }
+
+  // Quick Internal Transfer Preview
+  const quickFrom = document.getElementById('quickTransferFrom');
+  const quickTo = document.getElementById('quickTransferTo');
+  if (quickFrom) quickFrom.addEventListener('change', updateQuickTransferPreview);
+  if (quickTo) quickTo.addEventListener('change', updateQuickTransferPreview);
 
   // Currency Toggle
   const currBtn = document.getElementById('currencyToggleBtn');

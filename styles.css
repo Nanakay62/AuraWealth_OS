@@ -2273,13 +2273,19 @@ body.auth-locked .bottom-nav {
 .quick-transfer-controls {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-2);
+  gap: var(--space-3);
   flex-wrap: wrap;
+  width: 100%;
+}
+
+.quick-transfer-select-wrap {
+  flex: 1 1 170px;
+  min-width: 150px;
 }
 
 .quick-transfer-amount-wrap {
-  width: 160px;
-  min-width: 140px;
+  flex: 0 1 150px;
+  min-width: 130px;
 }
 
 .accounts-grid {

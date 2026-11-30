@@ -586,23 +586,43 @@
             <button type="button" class="btn btn-primary" onclick="openTransferModal()">Transfer money</button>
           </div>
 
-          <!-- Quick Bank -> MoMo Transfer Widget -->
+          <!-- Quick Internal Transfer Widget -->
           <div class="card quick-transfer-card">
             <div class="card-header-row">
-              <div class="card-label">Quick internal transfer (Bank to MoMo)</div>
+              <div class="card-label">Quick internal transfer</div>
             </div>
             <div class="quick-transfer-body">
               <div class="quick-transfer-balances">
-                <span class="quick-balance-chip">Bank <strong id="quickTransferBankVal">GH₵0.00</strong></span>
+                <span class="quick-balance-chip"><span id="quickTransferFromLabel">Bank Account</span> <strong id="quickTransferBankVal">GH₵0.00</strong></span>
                 <span class="quick-balance-arrow" aria-hidden="true">→</span>
-                <span class="quick-balance-chip">MoMo <strong id="quickTransferMomoVal">GH₵0.00</strong></span>
+                <span class="quick-balance-chip"><span id="quickTransferToLabel">MTN Mobile Money</span> <strong id="quickTransferMomoVal">GH₵0.00</strong></span>
               </div>
               <div class="quick-transfer-controls">
+                <div class="quick-transfer-select-wrap">
+                  <label class="form-label" for="quickTransferFrom">From</label>
+                  <select class="form-input" id="quickTransferFrom">
+                    <option value="bank_cash" selected>Bank Account (Savings)</option>
+                    <option value="mtn_momo_cash">MTN Mobile Money</option>
+                    <option value="telecel_cash">Telecel Cash</option>
+                    <option value="at_money_cash">AT Money</option>
+                    <option value="home_cash">Physical Home Cash</option>
+                  </select>
+                </div>
+                <div class="quick-transfer-select-wrap">
+                  <label class="form-label" for="quickTransferTo">To</label>
+                  <select class="form-input" id="quickTransferTo">
+                    <option value="mtn_momo_cash" selected>MTN Mobile Money</option>
+                    <option value="telecel_cash">Telecel Cash</option>
+                    <option value="at_money_cash">AT Money</option>
+                    <option value="bank_cash">Bank Account (Savings)</option>
+                    <option value="home_cash">Physical Home Cash</option>
+                  </select>
+                </div>
                 <div class="quick-transfer-amount-wrap">
                   <label class="form-label" for="quickTransferAmt">Amount (GH₵)</label>
                   <input type="number" class="form-input" id="quickTransferAmt" placeholder="0.00" min="0.01" step="0.01">
                 </div>
-                <button type="button" class="btn btn-secondary" id="quickBankToMomoBtn" onclick="executeQuickBankToMomo()">Transfer to MoMo</button>
+                <button type="button" class="btn btn-secondary" id="quickBankToMomoBtn" onclick="executeQuickBankToMomo()">Transfer now</button>
               </div>
             </div>
           </div>
