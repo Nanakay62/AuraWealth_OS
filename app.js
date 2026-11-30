@@ -3162,8 +3162,8 @@ function renderDashboard() {
     const sDay = cycleStart.getDate();
     const eMonth = cycleEnd.toLocaleDateString('en-US', { month: 'short' });
     const eDay = cycleEnd.getDate();
-    countdownEl.innerHTML = `${I.calendar}<span>${escapeHtml(`${sMonth} ${sDay} – ${eMonth} ${eDay}`)}</span>`;
-    countdownEl.setAttribute('title', `Cycle resets automatically on the ${payday}${getOrdinalSuffix(payday)} (${daysRemaining} days left)`);
+    countdownEl.textContent = `${sDay} ${sMonth} – ${eDay} ${eMonth}`;
+    countdownEl.setAttribute('title', `Cycle resets automatically on the ${payday}${getOrdinalSuffix(payday)} (${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} left)`);
   }
 
   const salDisp = document.getElementById('salaryDisplay');
@@ -3176,10 +3176,7 @@ function renderDashboard() {
   if (spentAmt) spentAmt.textContent = fmt(paydayCycleExp);
   if (spLimit) spLimit.textContent = fmt(limit);
   if (progPct) progPct.textContent = `${pct.toFixed(0)}% used`;
-  if (dLeft) dLeft.textContent = `${daysRemaining} days until payday (${payday}${getOrdinalSuffix(payday)})`;
-
-  const paydayLabelEl = document.getElementById('paydayCycleLabel');
-  if (paydayLabelEl) paydayLabelEl.textContent = `Payday Countdown (${payday}${getOrdinalSuffix(payday)} Cycle)`;
+  if (dLeft) dLeft.textContent = `${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'} to payday`;
 
   // Dual-Limit Daily Spending Engine
   const todaySpent = sumExp(getTodayExpenses());
@@ -3190,57 +3187,31 @@ function renderDashboard() {
   const staticTarget = limit / 30;
 
   const safeAllowanceEl = document.getElementById('remaining-today-val');
-  const safeSpendLimitEl = document.getElementById('safe-spend-limit');
   const staticTargetEl = document.getElementById('staticDailyTarget');
-  const staticDailyTargetAlias = document.getElementById('static-daily-target');
-  const baselineSubtextEl = document.getElementById('baselineAnchorSubtext');
   const todaySpentBadgeEl = document.getElementById('todaySpentBadge');
-  const todayLimitBadgeEl = document.getElementById('todayLimitBadge');
   const pacingBadgeEl = document.getElementById('pacing-status-badge');
-  const safeAllowanceStatusEl = document.getElementById('safeAllowanceStatus');
-
-  const formattedRemaining = `${fmt(safeToSpendRemaining)} remaining`;
-  const formattedDynamic = `${fmt(todayStartingAllowance)} / day`;
-  const formattedStatic = `${fmt(staticTarget)} / day`;
 
   if (safeAllowanceEl) {
-    safeAllowanceEl.textContent = formattedRemaining;
+    safeAllowanceEl.textContent = fmt(safeToSpendRemaining);
     safeAllowanceEl.style.color = safeToSpendRemaining < 0 ? 'var(--danger)' : '';
   }
-  if (safeSpendLimitEl) safeSpendLimitEl.textContent = formattedDynamic;
-  if (staticTargetEl) staticTargetEl.textContent = formattedStatic;
-  if (staticDailyTargetAlias) staticDailyTargetAlias.textContent = formattedStatic;
+  if (staticTargetEl) staticTargetEl.textContent = fmt(staticTarget);
   if (todaySpentBadgeEl) todaySpentBadgeEl.textContent = fmt(todaySpent);
-  if (todayLimitBadgeEl) todayLimitBadgeEl.textContent = fmt(todayStartingAllowance);
-
-  if (baselineSubtextEl) {
-    baselineSubtextEl.textContent = `Target: ${fmt(staticTarget)}/day across 30 days to hit ${fmt(limit)} budget.`;
-  }
 
   let pacingText = 'On track';
-  let statusText = 'On track';
   let pacingClass = 'pacing-badge on-track';
-  let statusColor = 'var(--primary-text)';
 
   if (limit > 0 && paydayCycleExp >= limit) {
     pacingText = 'Exhausted';
-    statusText = 'Payday budget exhausted';
     pacingClass = 'pacing-badge exhausted';
-    statusColor = 'var(--danger)';
   } else if (todayStartingAllowance < staticTarget) {
     pacingText = 'Behind pace';
-    statusText = 'Behind pace';
     pacingClass = 'pacing-badge behind-pace';
-    statusColor = 'var(--text-muted)';
   }
 
   if (pacingBadgeEl) {
     pacingBadgeEl.textContent = pacingText;
     pacingBadgeEl.className = pacingClass;
-  }
-  if (safeAllowanceStatusEl) {
-    safeAllowanceStatusEl.textContent = statusText;
-    safeAllowanceStatusEl.style.color = statusColor;
   }
 
   const netCashFlow = paydayCycleInc - paydayCycleExp;
@@ -3269,30 +3240,47 @@ function renderDashboard() {
     else fill.style.background = 'var(--danger)';
   }
 
-  // 7-day Sparkline Bars
+  // 7-day Spending Chart
   const miniChart = document.getElementById('miniChart');
+  const miniChartScale = document.getElementById('miniChartScale');
   if (miniChart) {
-    const chartHtml = [];
-    let maxVal = 1;
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(Date.now() - i * 864e5);
-      const dayExp = state.expenses.filter(e => new Date(e.created_at).toDateString() === d.toDateString());
-      maxVal = Math.max(maxVal, sumExp(dayExp));
-    }
+    const days = [];
+    let maxVal = 0;
     for (let i = 6; i >= 0; i--) {
       const d = new Date(Date.now() - i * 864e5);
       const dayExp = state.expenses.filter(e => new Date(e.created_at).toDateString() === d.toDateString());
       const total = sumExp(dayExp);
-      const h = (total / maxVal) * 100;
-      const isToday = d.toDateString() === new Date().toDateString();
-      const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-      const spentStr = `${fmt(total)} spent`;
-      const dayStatus = total === 0 ? 'No Spend' : (staticTarget > 0 && total > staticTarget ? 'Above Baseline' : 'On Track');
-      const payload = `${dateStr} - ${spentStr} (${dayStatus})`;
-      chartHtml.push(`<div class="chart-bar day-bar-item" data-date="${escapeHtml(dateStr)}" data-spent="${escapeHtml(spentStr)}" data-payload="${escapeHtml(payload)}"><div class="bar-fill${isToday ? ' is-today' : ''}" style="height:${Math.max(6, h)}%;"></div><div class="bar-label">${escapeHtml(d.toLocaleDateString('en', { weekday: 'narrow' }))}</div></div>`);
+      maxVal = Math.max(maxVal, total);
+      days.push({ d, total });
     }
-    miniChart.innerHTML = chartHtml.join('');
-    setupDayBarTooltips(miniChart);
+
+    if (maxVal <= 0) {
+      if (miniChartScale) {
+        miniChartScale.textContent = '';
+        miniChartScale.hidden = true;
+      }
+      miniChart.innerHTML = '<div class="mini-chart-empty">No spending in the last 7 days</div>';
+    } else {
+      if (miniChartScale) {
+        miniChartScale.textContent = `Peak ${fmt(maxVal)}`;
+        miniChartScale.hidden = false;
+      }
+      const chartHtml = days.map(({ d, total }) => {
+        const isToday = d.toDateString() === new Date().toDateString();
+        const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const dayShort = d.toLocaleDateString('en-US', { weekday: 'short' });
+        const spentStr = `${fmt(total)} spent`;
+        const dayStatus = total === 0 ? 'No spend' : (staticTarget > 0 && total > staticTarget ? 'Above baseline' : 'On track');
+        const payload = `${dateStr} - ${spentStr} (${dayStatus})`;
+        const barFill = total > 0
+          ? `<div class="bar-fill${isToday ? ' is-today' : ''}" style="height:${Math.max(6, (total / maxVal) * 100)}%;"></div>`
+          : '';
+        const barVal = total > 0 ? `<div class="bar-value">${escapeHtml(fmt(total))}</div>` : '';
+        return `<div class="chart-bar day-bar-item" data-date="${escapeHtml(dateStr)}" data-spent="${escapeHtml(spentStr)}" data-payload="${escapeHtml(payload)}">${barVal}<div class="bar-track">${barFill}</div><div class="bar-label">${escapeHtml(dayShort)}</div></div>`;
+      });
+      miniChart.innerHTML = chartHtml.join('');
+      setupDayBarTooltips(miniChart);
+    }
   }
 
   // Asset Totals

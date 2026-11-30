@@ -104,45 +104,9 @@
     `;
   }
 
-  // ---------- 2. Circular "Remaining Today" ring ----------
-  function renderRemainingRing() {
-    const header = document.querySelector('.safe-spend-card .safe-spend-header');
-    if (!header) return;
-    header.classList.add('with-ring');
-
-    const spent = parseMoney(byId('todaySpentBadge') && byId('todaySpentBadge').textContent);
-    const limit = parseMoney(byId('todayLimitBadge') && byId('todayLimitBadge').textContent);
-    const pct = limit > 0 ? Math.max(0, Math.min(100, ((limit - spent) / limit) * 100)) : 0;
-
-    let ring = byId('remainingRingWrap');
-    if (!ring) {
-      ring = document.createElement('div');
-      ring.id = 'remainingRingWrap';
-      ring.className = 'remaining-ring-wrap';
-      header.appendChild(ring);
-    }
-
-    const R = 40, C = 2 * Math.PI * R;
-    const offset = C - (pct / 100) * C;
-    const color = pct >= 50 ? 'var(--emerald)' : pct >= 20 ? 'var(--gold)' : 'var(--rose)';
-
-    ring.innerHTML = `
-      <svg viewBox="0 0 96 96">
-        <circle class="remaining-ring-track" cx="48" cy="48" r="${R}"/>
-        <circle class="remaining-ring-fill" cx="48" cy="48" r="${R}"
-          stroke="${color}" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/>
-      </svg>
-      <div class="remaining-ring-center">
-        <div class="remaining-ring-pct">${pct.toFixed(0)}%</div>
-        <div class="remaining-ring-label">Remaining</div>
-      </div>
-    `;
-  }
-
   function resetV3Extras() {
     const row = byId('nwTrendRow');
     const sparkWrap = byId('nwSparkWrap');
-    const ring = byId('remainingRingWrap');
     if (row) {
       row.innerHTML = '';
       row.hidden = true;
@@ -151,7 +115,6 @@
       sparkWrap.innerHTML = '';
       sparkWrap.hidden = true;
     }
-    if (ring) ring.innerHTML = '';
   }
 
   // ---------- Hook into the app's render cycle ----------
@@ -161,7 +124,6 @@
       return;
     }
     try { renderNwTrend(); } catch (e) { console.warn('[v3] nwTrend', e); }
-    try { renderRemainingRing(); } catch (e) { console.warn('[v3] ring', e); }
   }
 
   window.__v3ResetExtras = resetV3Extras;

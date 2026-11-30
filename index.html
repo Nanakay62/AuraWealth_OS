@@ -296,89 +296,49 @@
               </div>
             </div>
 
-            <!-- Card 2: Daily Allowance & Pacing -->
-            <div class="card safe-spend-card">
-              <div class="safe-spend-header">
-                <div>
-                  <div class="card-label">Remaining today</div>
-                  <div class="safe-spend-amount" id="remaining-today-val">GH₵0.00 remaining</div>
-                  <div id="safe-spend-limit" style="display:none;"></div>
+            <!-- Card 2: Unified Budget Panel -->
+            <div class="card budget-panel progress-card budget-cycle-card">
+              <div class="budget-panel-header">
+                <div class="budget-panel-title-wrap">
+                  <span class="card-label">Budget</span>
+                  <span class="budget-title-sep" aria-hidden="true">·</span>
+                  <span id="paydayCountdownBadge" class="budget-cycle-dates" title="Cycle resets automatically">30 Nov – 29 Dec</span>
                 </div>
-                <div class="safe-spend-status-wrap">
-                  <div id="pacing-status-badge" class="pacing-badge on-track">On track</div>
+                <div id="pacing-status-badge" class="pacing-badge on-track">On track</div>
+              </div>
+
+              <div class="budget-figures-grid">
+                <div class="budget-figure-col">
+                  <div class="budget-figure-label">Left today</div>
+                  <div class="budget-figure-value" id="remaining-today-val">GH₵0.00</div>
+                  <div class="budget-figure-sub"><span id="todaySpentBadge">GH₵0.00</span> spent today</div>
+                </div>
+                <div class="budget-figure-col">
+                  <div class="budget-figure-label">Left this cycle</div>
+                  <div class="budget-figure-value" id="activeSpendRemaining">GH₵0.00</div>
+                  <div class="budget-figure-sub"><span id="spentAmount">GH₵0.00</span> of <span id="spendLimit">GH₵0.00</span> spent</div>
                 </div>
               </div>
 
-              <div class="safe-spend-stats">
-                <div class="safe-spend-stat">
-                  <span class="safe-spend-stat-label">Today's limit</span>
-                  <span id="todayLimitBadge" class="safe-spend-stat-val">GH₵0.00</span>
-                </div>
-                <div class="safe-spend-stat">
-                  <span class="safe-spend-stat-label">Spent today</span>
-                  <span id="todaySpentBadge" class="safe-spend-stat-val">GH₵0.00</span>
-                </div>
+              <div class="progress-bar budget-progress-bar">
+                <div class="progress-fill" id="spendProgress" style="width:0%;"></div>
               </div>
 
-              <div class="baseline-anchor-box">
-                <div class="baseline-row">
-                  <div class="baseline-target-group">
-                    <span class="baseline-label">Daily baseline:</span>
-                    <span class="static-target-value" id="staticDailyTarget">GH₵0.00 / day</span>
-                    <span id="static-daily-target" style="display:none;"></span>
-                  </div>
-                  <span id="safeAllowanceStatus" class="baseline-status">On track</span>
-                </div>
-                <div class="baseline-subtext" id="baselineAnchorSubtext">
-                  Target: GH₵0.00/day across 30 days to hit GH₵0.00 budget.
-                </div>
-              </div>
-            </div>
-
-            <!-- Card 3: Unified Monthly Budget & Payday Cycle -->
-            <div class="card active-spending-card progress-card budget-cycle-card">
-              <div class="card-header-row">
-                <div class="card-label">Monthly budget</div>
-                <div class="badge-group">
-                  <div id="paydayCountdownBadge" class="tracker-glass-badge" title="Cycle resets automatically on the 25th">Cycle</div>
-                  <div id="activeSpendBadge" class="tracker-glass-badge">100% Available</div>
-                </div>
-              </div>
-              <div class="cashflow-grid cashflow-grid-3">
-                <div>
-                  <div class="metric-label">Spending target</div>
-                  <div class="metric-val" id="activeSpendTarget">GH₵0.00</div>
-                </div>
-                <div>
-                  <div class="metric-label">Spent so far</div>
-                  <div class="metric-val" id="activeSpendSpent">GH₵0.00</div>
-                </div>
-                <div>
-                  <div class="metric-label">Remaining available</div>
-                  <div class="metric-val metric-val-lg" id="activeSpendRemaining">GH₵0.00</div>
-                </div>
-              </div>
-              <div class="progress-bar progress-bar-spaced">
-                <div class="progress-fill" id="activeSpendGaugeFill" style="width:0%;"></div>
-              </div>
-
-              <div class="budget-section-divider">
-                <div class="progress-header">
-                  <div>
-                    <div class="card-label" id="paydayCycleLabel">Payday countdown</div>
-                  </div>
-                  <div class="cycle-figures">
-                    <span class="cycle-figure-item"><span class="cycle-figure-label">Spent</span> <strong id="spentAmount">GH₵0.00</strong></span>
-                    <span class="cycle-figure-sep">of</span>
-                    <span class="cycle-figure-item"><span class="cycle-figure-label">Limit</span> <strong id="spendLimit">GH₵0.00</strong></span>
-                  </div>
-                </div>
-                <div class="progress-bar">
-                  <div class="progress-fill" id="spendProgress" style="width:0%;"></div>
-                </div>
-                <div class="progress-meta">
+              <div class="budget-progress-meta">
+                <div class="budget-meta-left">
                   <span id="progressPct">0% used</span>
-                  <span id="daysLeft">- days left until payday</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="daysLeft">0 days to payday</span>
+                </div>
+                <div class="budget-meta-right">
+                  Daily baseline <span id="staticDailyTarget">GH₵0.00</span>
+                </div>
+              </div>
+
+              <div class="budget-chart-section">
+                <div class="budget-chart-header">
+                  <div class="budget-chart-title">Spending, last 7 days</div>
+                  <div class="budget-chart-scale" id="miniChartScale" hidden></div>
                 </div>
                 <div class="mini-chart" id="miniChart"></div>
               </div>
